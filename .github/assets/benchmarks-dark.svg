@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356" role="img" aria-label="Measured Apple M4 runtime and benchmark telemetry">
+  <defs>
+    <linearGradient id="bmD-card" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#181B22"/>
+      <stop offset="100%" stop-color="#111319"/>
+    </linearGradient>
+    <linearGradient id="bmD-hub" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#1D212B"/>
+      <stop offset="100%" stop-color="#12151C"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="298" height="118" rx="20" fill="url(#bmD-card)" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+  <line x1="23" y1="2" x2="277" y2="2" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <text x="23" y="29" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">NATIVE TELEMETRY</text>
+  <text x="23" y="76" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="36" font-weight="500" letter-spacing="-0.035em" fill="#F7F8FA">0.81<tspan font-size="18" font-weight="400" dx="5" fill="#8E939E">ms</tspan></text>
+  <text x="23" y="101" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">45x faster vs 36.4 ms ioreg+ps</text>
+  <rect x="311" y="1" width="298" height="118" rx="20" fill="url(#bmD-card)" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+  <line x1="333" y1="2" x2="587" y2="2" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <text x="333" y="29" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">GPU GUARD RECLAIM</text>
+  <text x="333" y="76" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="36" font-weight="500" letter-spacing="-0.035em" fill="#F7F8FA">58 &#x2192; 0<tspan font-size="18" font-weight="400" dx="5" fill="#8E939E">%</tspan></text>
+  <text x="333" y="101" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">idle M4 GPU · 6 browser helpers</text>
+  <rect x="621" y="1" width="298" height="118" rx="20" fill="url(#bmD-card)" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+  <line x1="643" y1="2" x2="897" y2="2" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <text x="643" y="29" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">STEAM RAM OVERHEAD</text>
+  <text x="643" y="76" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="36" font-weight="500" letter-spacing="-0.035em" fill="#F7F8FA">0<tspan font-size="18" font-weight="400" dx="5" fill="#8E939E">MB</tspan></text>
+  <text x="643" y="101" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">native ARM64 DepotDownloader</text>
+  <rect x="1" y="133" width="918" height="222" rx="20" fill="url(#bmD-card)" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+  <line x1="23" y1="134" x2="897" y2="134" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <text x="23" y="162" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">MEASURED OPERATION</text>
+  <text x="305" y="162" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">RELATIVE SCALE</text>
+  <text x="720" y="162" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">RESULT</text>
+  <text x="897" y="162" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#8E939E">CONTEXT</text>
+  <line x1="23" y1="173" x2="897" y2="173" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="23" y="196" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12.5" font-weight="500" fill="#F7F8FA">Legacy ioreg + ps fork/exec</text>
+  <rect x="305" y="189" width="310" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="305" y="189" width="310" height="6" rx="3" fill="#F2F4F8"/>
+  <text x="720" y="196" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="12" font-weight="600" fill="#F7F8FA">36.43 ms</text>
+  <text x="897" y="196" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">2 forks / sample</text>
+  <line x1="23" y1="214" x2="897" y2="214" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="23" y="234" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12.5" font-weight="500" fill="#F7F8FA">Native IOKit + libproc scan</text>
+  <rect x="305" y="227" width="310" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="305" y="227" width="9" height="6" rx="3" fill="#F2F4F8"/>
+  <text x="720" y="234" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="12" font-weight="600" fill="#F7F8FA">0.81 ms</text>
+  <text x="897" y="234" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">0 forks · 45x faster</text>
+  <line x1="23" y1="252" x2="897" y2="252" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="23" y="272" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12.5" font-weight="500" fill="#F7F8FA">Native IOKit GPU read only</text>
+  <rect x="305" y="265" width="310" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="305" y="265" width="6" height="6" rx="3" fill="#F2F4F8"/>
+  <text x="720" y="272" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="12" font-weight="600" fill="#F7F8FA">0.02 ms</text>
+  <text x="897" y="272" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">direct kernel dict</text>
+  <line x1="23" y1="290" x2="897" y2="290" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="23" y="310" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12.5" font-weight="500" fill="#F7F8FA">D3DMetal 3.0 (Death's Door 1080p)</text>
+  <rect x="305" y="303" width="310" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="305" y="303" width="232" height="6" rx="3" fill="#F2F4F8"/>
+  <text x="720" y="310" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="12" font-weight="600" fill="#F7F8FA">44.9 FPS</text>
+  <text x="897" y="310" text-anchor="end" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" fill="#8E939E">85% bg browser load</text>
+</svg>
