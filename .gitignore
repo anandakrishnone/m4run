@@ -1,0 +1,7 @@
+/target/
+*.dylib
+*.o
+.DS_Store
+*.log
+*.bak
+.m4run/
