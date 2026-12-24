@@ -1,0 +1,33 @@
+# Game Profile: It Takes Two (Steam AppID 1426210)
+# Target hardware: Apple M4 (4P+6E, 10-core Metal 4 GPU, 16 GB Unified RAM)
+# Frame budget: 16.67 ms (locked 60 FPS split-screen)
+
+name = "It Takes Two"
+engine = "Unreal Engine 4"
+graphics_api = "DX12"
+preferred_backend = "metal4"
+sync = "esync"
+direct_launch = true
+install_dir_name = "ItTakesTwo"
+exe_rel_path = "Nuts/Binaries/Win64/ItTakesTwo.exe"
+target_fps = 60
+internal_res = "1920x1080"
+metalfx_scale = 1.0
+ignore_barriers = false
+uncap_displaysync = true
+triple_buffer = true
+config_preset = "ue4"
+ue_config_subpath = "AppData/Local/ItTakesTwo/Saved/Config/WindowsNoEditor/GameUserSettings.ini"
+launch_args = ["-dx12"]
+status = "testing"
+
+[env]
+DXMT_ENABLE_NVEXT = "0"
+
+[ue_engine_ini]
+r.Streaming.PoolSize = "2048"
+r.FinishCurrentFrame = "0"
+r.CreateShadersOnLoad = "1"
+r.ShaderPipelineCache.Enabled = "1"
+r.ShaderPipelineCache.StartupMode = "3"
+r.VSync = "0"
