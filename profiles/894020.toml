@@ -1,0 +1,23 @@
+# Game Profile: Death's Door (Steam AppID 894020)
+# Lightweight Unity DX11 verification benchmark (~1.77 GB download)
+
+name = "Death's Door"
+engine = "Unity"
+graphics_api = "DX11"
+preferred_backend = "dxmt"
+sync = "msync"
+direct_launch = true
+install_dir_name = "DeathsDoor"
+exe_rel_path = "DeathsDoor.exe"
+target_fps = 60
+internal_res = "1920x1080"
+metalfx_scale = 1.0
+ignore_barriers = false
+uncap_displaysync = true
+triple_buffer = true
+config_preset = "unity_xml"
+launch_args = []
+status = "verified"
+
+[env]
+DXMT_ENABLE_NVEXT = "0"
