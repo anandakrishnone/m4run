@@ -1,0 +1,30 @@
+# m4run
+
+> Apple Silicon 60 FPS Steam game runner, safe background GPU guard, and nanosecond Metal frametime profiler written in zero-dependency Rust + Objective-C.
+
+## Repository Map
+
+- [README.md](README.md): Overview, architecture, benchmarks, CLI reference, and quick start.
+- [SKILL.md](SKILL.md): Complete AI agent workflow for adding, benchmarking, diagnosing, and verifying Steam game profiles.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Pull request checklist for submitting verified game profiles.
+- [profiles/TEMPLATE.toml](profiles/TEMPLATE.toml): Annotated schema template for `profiles/<steam_appid>.toml`.
+- [profiles/1426210.toml](profiles/1426210.toml): It Takes Two (Unreal Engine 4, DX12/Metal 4 + Engine.ini preset).
+- [profiles/894020.toml](profiles/894020.toml): Death's Door (Unity, DX11/DXMT + MSync verified smoke test).
+- [src/main.rs](src/main.rs): CLI entrypoint (`doctor`, `init-dxmt`, `download`, `profiles`, `profile init|validate`, `run`, `gpu-guard`, `resume`, `compare`, `clone`, `tune`, `kill`).
+- [src/engine.rs](src/engine.rs): Multi-engine runner (`raw`, `dxmt`, `tuned`, `metal4`), APFS clone prefixes, UE4 `GameUserSettings.ini` + `Engine.ini` writer, Unity XML tuner.
+- [src/gpu_guard.rs](src/gpu_guard.rs): Async-signal-safe `SIGSTOP`/`SIGCONT` background browser GPU pause/resume guard with protected denylist.
+- [src/profile.rs](src/profile.rs): TOML profile loader, schema validator, and scaffolder.
+- [src/native.rs](src/native.rs) & [src/macos_native.m](src/macos_native.m): Zero-fork in-process IOKit (`IOAccelerator`), `libproc`, and `NSProcessInfo` thermal/power bindings (`0.81 ms` vs `36.43 ms` `ioreg`+`ps`).
+- [src/telemetry.rs](src/telemetry.rs): Condvar-paced zero-fork GPU + process sampler, nanosecond CSV parser, percentile calculator, JSON/table comparator.
+- [src/apfs.rs](src/apfs.rs): Zero-copy macOS `clonefile(2)` binding.
+- [bench/m4bench.m](bench/m4bench.m): Universal (`x86_64` + `arm64`) `CAMetalLayer nextDrawable` hook with zero-lock thread-local batching, M4 P-core QoS pinning, triple buffering, displaySync unlock, and Mach `mach_wait_until()` frame pacer.
+- [scripts/setup.sh](scripts/setup.sh): One-command Apple Silicon build and open-source engine installer.
+
+## Key Commands for Agents
+
+- `m4run doctor`: Inspect host hardware and installed engines.
+- `m4run profile init <appid> --name "<Name>" --engine "<Engine>" --backend <dxmt|metal4>`: Scaffold a profile.
+- `m4run profile validate [appid]`: Validate TOML profile schema.
+- `m4run run <appid> --mode <dxmt|metal4> --gpu-guard --uncap`: Run with live frame telemetry.
+- `m4run compare <appid> --json`: Export benchmark history as JSON.
+- `cargo test`: Run unit test suite (zero external dependencies).
