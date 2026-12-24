@@ -1,0 +1,20 @@
+[package]
+name = "m4run"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Apple Silicon 60 FPS Steam game runner, GPU guard, and nanosecond Metal frametime profiler"
+repository = "https://github.com/anandakrishnone/m4run"
+keywords = ["macos", "apple-silicon", "metal", "steam", "gaming"]
+categories = ["command-line-utilities", "games"]
+
+[[bin]]
+name = "m4run"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
