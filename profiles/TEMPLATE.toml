@@ -1,0 +1,32 @@
+# m4run Game Profile Template
+# Copy to profiles/<steam_appid>.toml or run: m4run profile init <steam_appid>
+# Validate with: m4run profile validate <steam_appid>
+
+name = "Example Game"
+engine = "Unreal Engine 4"          # Unreal Engine 4 | Unreal Engine 5 | Unity | RE Engine | Custom
+graphics_api = "DX11"               # DX11 | DX12
+preferred_backend = "dxmt"          # dxmt (1-hop DX11->Metal + MSync) | metal4 (1-hop DX12->Metal 4) | tuned (D3DMetal 3)
+sync = "msync"                      # msync (native Mach ulock) | esync | none
+direct_launch = true                # true bypasses Windows steam.exe Chromium bloat (0 MB Steam RAM)
+install_dir_name = "ExampleGame"    # Folder under ~/.m4run/steamapps/common/
+exe_rel_path = "Binaries/Game.exe"  # Relative path to Windows x64 executable
+target_fps = 60                     # 60 for 60 Hz displays, 120 for ProMotion XDR
+internal_res = "1920x1080"          # WxH render resolution
+metalfx_scale = 1.0                 # 1.0 = native, 1.3-1.5 = MetalFX Spatial Upscaling (DXMT)
+ignore_barriers = false             # true enables D3DM_IGNORE_D3D11_RENDER_BARRIERS=1 (D3DMetal)
+uncap_displaysync = true            # true sets CAMetalLayer.displaySyncEnabled = NO to prevent 30 FPS VSync cliffs
+triple_buffer = true                # true sets CAMetalLayer.maximumDrawableCount = 3
+config_preset = "none"              # ue4 | unity_xml | none
+launch_args = []                    # e.g. ["-dx12"] for UE4/UE5 Metal 4 path
+status = "draft"                    # draft | testing | verified
+
+# Optional: Unreal Engine GameUserSettings.ini relative to Wine user profile
+# ue_config_subpath = "AppData/Local/ExampleGame/Saved/Config/WindowsNoEditor/GameUserSettings.ini"
+
+[env]
+DXMT_ENABLE_NVEXT = "0"
+
+[ue_engine_ini]
+# Optional Unreal Engine [SystemSettings] CVars written alongside GameUserSettings.ini
+# r.Streaming.PoolSize = "2048"
+# r.FinishCurrentFrame = "0"
