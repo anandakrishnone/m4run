@@ -202,6 +202,67 @@ private struct SnapshotRunner {
             theme: .dark,
             filename: "16_home_controller_active_dark.png"
         )
+
+        // Adaptive Library Count States: 1 Game & 2 Games (Left / Right Boundaries) in Dark & Light
+        let singleGame = Array(snapshotGames.prefix(1))
+        let twoGames = Array(snapshotGames.prefix(2))
+
+        try render(
+            HomeStageView(
+                games: singleGame,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .dark,
+            filename: "home_1_game_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: singleGame,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .light,
+            filename: "home_1_game_light.png"
+        )
+
+        try render(
+            HomeStageView(
+                games: twoGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .dark,
+            filename: "home_2_games_left_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: twoGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .light,
+            filename: "home_2_games_left_light.png"
+        )
+
+        try render(
+            HomeStageView(
+                games: twoGames,
+                activeGameIndex: .constant(1),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .dark,
+            filename: "home_2_games_right_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: twoGames,
+                activeGameIndex: .constant(1),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .light,
+            filename: "home_2_games_right_light.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
