@@ -103,7 +103,7 @@
       position: relative;
       width: 196px;
       height: 196px;
-      border-radius: 44px;
+      border-radius: 9999px;
       overflow: hidden;
       transform-style: preserve-3d;
       transition: transform 520ms var(--spring-glide), box-shadow 520ms var(--spring-glide);
@@ -122,7 +122,7 @@
     .hero-icon-glare {
       position: absolute;
       inset: 0;
-      border-radius: 44px;
+      border-radius: 9999px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 320ms ease;
@@ -351,15 +351,14 @@
     /* DIRECTION 01: PURE CENTER (Apple / AirPods - Logo Circle Sweeps 0 -> 100%) */
     .c0-orb {
       position: relative;
-      width: 116px;
-      height: 116px;
-      border-radius: 27px;
-      transition: width 640ms var(--spring-glide), height 640ms var(--spring-glide), border-radius 640ms var(--spring-glide), transform 640ms var(--spring-glide), margin 640ms var(--spring-glide);
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      transition: width 640ms var(--spring-glide), height 640ms var(--spring-glide), transform 640ms var(--spring-glide), margin 640ms var(--spring-glide);
     }
     .c0-orb.is-compact {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
+      width: 58px;
+      height: 58px;
       margin-bottom: 20px;
     }
     .theme-dark .c0-orb { box-shadow: 0 28px 68px -18px rgba(0, 0, 0, 0.85); }
@@ -694,8 +693,8 @@
                       <polygon points="31,13 24.5,24.5 19.5,19.5" fill="#ff453a"/>
                     </svg>
                   </div>
-                  <!-- LIVE STEAMETAL ICON -->
-                  <div id="dockLiveSteaMetal" class="dock-app shadow-xl" title="SteaMetal (Active Concept)" onclick="enterOnboarding()"></div>
+                  <!-- LIVE STEAMETAL ICON (Pure Round Badge) -->
+                  <div id="dockLiveSteaMetal" class="dock-app rounded-full overflow-hidden shadow-xl" title="SteaMetal (Active Concept)" onclick="enterOnboarding()"></div>
                   <!-- Terminal -->
                   <div class="dock-app overflow-hidden shadow-md" title="Terminal">
                     <svg viewBox="0 0 44 44" class="w-full h-full">
@@ -772,11 +771,11 @@
         <div class="clean-ambient"></div>
 
         <div class="relative z-10 w-full h-full flex flex-col items-center justify-center px-8 text-center">
-          <!-- Locked 1.07x Logo + Silent Luminous Calibration Arc Around Its Own Circle -->
+          <!-- Locked 1.07x Round Logo + Silent Luminous Calibration Arc Sweeping Its Outer Rim -->
           <div id="c0Orb" class="k-rise kd1 c0-orb mb-8" onclick="triggerIconAssembly('c0Icon')" title="Click to assemble logo">
-            <div id="c0Icon" class="w-full h-full rounded-[27px] overflow-hidden cursor-pointer"></div>
+            <div id="c0Icon" class="w-full h-full rounded-full overflow-hidden cursor-pointer"></div>
             <svg viewBox="0 0 120 120" class="c0-ring-svg">
-              <circle id="c0Arc" class="c0-ring-arc" cx="60" cy="60" r="46.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="292.2" stroke-dashoffset="292.2" opacity="0"/>
+              <circle id="c0Arc" class="c0-ring-arc" cx="60" cy="60" r="58.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="365.7" stroke-dashoffset="365.7" opacity="0"/>
             </svg>
           </div>
 
@@ -845,7 +844,7 @@
           <div class="relative min-h-[340px] flex items-center my-auto">
             <!-- Beat 0: Welcome -->
             <div id="c1Phase0" class="phase-pane is-on flex flex-col justify-center space-y-6">
-              <div id="c1Icon" class="k-rise kd1 w-16 h-16 rounded-[17px] shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c1Icon')"></div>
+              <div id="c1Icon" class="k-rise kd1 w-16 h-16 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c1Icon')"></div>
               <div class="space-y-3">
                 <h1 class="k-rise kd2 text-[40px] sm:text-[48px] font-semibold tracking-[-0.035em] leading-[1.06]">
                   Welcome to SteaMetal
@@ -937,7 +936,7 @@
             <!-- Beat 0: Welcome Sheet -->
             <div id="c2Phase0" class="phase-pane is-on flex flex-col justify-between p-8">
               <div class="flex flex-col items-center text-center pt-3 space-y-4">
-                <div id="c2Icon" class="k-rise kd1 w-20 h-20 rounded-[20px] shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c2Icon')"></div>
+                <div id="c2Icon" class="k-rise kd1 w-20 h-20 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c2Icon')"></div>
                 <div class="space-y-1.5">
                   <h1 class="k-rise kd2 text-[28px] font-semibold tracking-[-0.03em]">SteaMetal</h1>
                   <p class="k-rise kd3 text-sm muted max-w-[270px] leading-relaxed">
@@ -958,7 +957,7 @@
             <!-- Beat 1: Concentric Liquid Progress Inside Same Sheet -->
             <div id="c2Phase1" class="phase-pane flex flex-col justify-between p-8">
               <div class="flex flex-col items-center text-center pt-5 space-y-4">
-                <div id="c2IconSetup" class="w-20 h-20 rounded-[20px] shadow-xl"></div>
+                <div id="c2IconSetup" class="w-20 h-20 rounded-full shadow-xl"></div>
                 <div class="space-y-1.5">
                   <h2 class="text-[24px] font-semibold tracking-[-0.03em]">Preparing Mac</h2>
                   <p id="c2Status" class="text-sm muted transition-opacity duration-200">Installing Metal runtime...</p>
@@ -974,7 +973,7 @@
             <!-- Beat 2: Smoothly Widened 2-Column Steam QR Sheet -->
             <div id="c2Phase2" class="phase-pane flex flex-col sm:flex-row items-center justify-between gap-7 p-8 sm:p-9">
               <div class="flex-1 space-y-3.5 text-left">
-                <div id="c2MiniIcon" class="w-10 h-10 rounded-[11px] shadow-md"></div>
+                <div id="c2MiniIcon" class="w-10 h-10 rounded-full shadow-md"></div>
                 <h2 class="text-[26px] font-semibold tracking-[-0.03em] leading-tight">Sign in with Steam</h2>
                 <p class="text-sm muted leading-relaxed">
                   Scan using Steam Mobile to access your games natively.
@@ -1008,7 +1007,7 @@
           <!-- Beat 0: Pure Typographic Arrival -->
           <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center px-8 sm:px-14 space-y-8">
             <div class="k-rise kd1 flex items-center gap-3.5">
-              <div id="c3Icon" class="w-12 h-12 rounded-[13px] shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c3Icon')"></div>
+              <div id="c3Icon" class="w-12 h-12 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c3Icon')"></div>
               <span class="text-lg font-semibold tracking-tight">SteaMetal</span>
             </div>
             <h1 class="k-rise kd2 text-[48px] sm:text-[68px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-3xl">
@@ -1083,7 +1082,7 @@
         <!-- Top Floating Nav Bar -->
         <div class="bloom d1 flex items-center justify-between">
           <div class="flex items-center gap-3 cursor-pointer" onclick="enterLogoStudio()" title="Change logo in Studio">
-            <div id="homeTopIcon" class="w-10 h-10 rounded-[11px] shadow-lg tactile"></div>
+            <div id="homeTopIcon" class="w-10 h-10 rounded-full shadow-lg tactile"></div>
             <span class="text-base font-semibold tracking-tight">SteaMetal</span>
           </div>
 
@@ -1178,7 +1177,7 @@
         rim1: "rgba(255,255,255,0.16)", rim2: "rgba(255,255,255,0.03)",
         glow: "rgba(255,255,255,0.06)",
         mainColor: "#ffffff", crankColor: "#ffffff",
-        desc: "Zero metal texture. Matte obsidian macOS squircle with the pure white 3-piece detached M and Steam crank anchored cleanly into a subtle filled circular disc."
+        desc: "Zero metal texture. Matte obsidian circular badge with the pure white 3-piece detached M and Steam crank anchored cleanly into its filled disc."
       },
       {
         id: "twotone",
@@ -1217,7 +1216,7 @@
         rim1: "rgba(255,255,255,0.98)", rim2: "rgba(16,18,24,0.09)",
         glow: "rgba(255,255,255,0.8)",
         mainColor: "#2c313d", crankColor: "#0e1015",
-        desc: "Pure ceramic white squircle with a calm tonal disc and crisp deep carbon-ink 3-piece detached geometry."
+        desc: "Pure ceramic white circular badge with a calm tonal disc and crisp deep carbon-ink 3-piece detached geometry."
       },
       {
         id: "liquidink",
@@ -1267,14 +1266,17 @@
       let clipAttr = "";
 
       if (!isGlyph) {
-        const s = scale || 1.26;
-        // Auto-center vertically so the lower white hub stays cleanly inside the bottom ring across all zooms
-        const ty = Math.min(2.5, 43.5 - 30.8 * s);
-        innerTransform = `transform="translate(60 ${(60 + ty).toFixed(2)}) scale(${s.toFixed(2)}) translate(-60 -60)"`;
+        // Pure round circle icon (r=58.2, zero outer box!): scale proportionally so 1.07x keeps exact locked crop!
+        const ratio = 58.2 / 46.5;
+        const s = (scale || 1.07) * ratio;
+        const ty = Math.min(2.5, 43.5 - 30.8 * (scale || 1.07)) * ratio;
+        innerTransform = `transform="translate(60 ${(60 + ty).toFixed(2)}) scale(${s.toFixed(4)}) translate(-60 -60)"`;
         if (discFill) {
-          discLayer = `<circle cx="60" cy="60" r="46.5" fill="url(#disc_${uid})"/>`;
+          discLayer = `<circle cx="60" cy="60" r="58.2" fill="url(#disc_${uid})"/>`;
+        } else {
+          discLayer = `<circle cx="60" cy="60" r="58.2" fill="url(#bg_${uid})"/>`;
         }
-        ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="2.0"/>`;
+        ringOverlay = `<circle cx="60" cy="60" r="58.2" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
         clipAttr = `clip-path="url(#cclip_${uid})"`;
       }
 
@@ -1285,12 +1287,12 @@
       return `
         <defs>
           ${!isGlyph ? `
-          <linearGradient id="disc_${uid}" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="100" y2="106">
+          <linearGradient id="disc_${uid}" gradientUnits="userSpaceOnUse" x1="16" y1="8" x2="104" y2="112">
             <stop offset="0%" stop-color="${logo.disc1}"/>
             <stop offset="100%" stop-color="${logo.disc2}"/>
           </linearGradient>
           <clipPath id="cclip_${uid}">
-            <circle cx="60" cy="60" r="46.5"/>
+            <circle cx="60" cy="60" r="58.2"/>
           </clipPath>` : ""}
           <mask id="cut_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
             <rect width="120" height="120" fill="white"/>
@@ -1330,19 +1332,8 @@
               <stop offset="0%" stop-color="${logo.bg1}"/>
               <stop offset="100%" stop-color="${logo.bg2}"/>
             </linearGradient>
-            <radialGradient id="gl_${uid}" gradientUnits="userSpaceOnUse" cx="56" cy="18" r="82">
-              <stop offset="0%" stop-color="${logo.glow}"/>
-              <stop offset="100%" stop-color="${logo.glow}" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="rm_${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
-              <stop offset="0%" stop-color="${logo.rim1}"/>
-              <stop offset="100%" stop-color="${logo.rim2}"/>
-            </linearGradient>
           </defs>
-          <rect x="0.5" y="0.5" width="119" height="119" rx="27.5" fill="url(#bg_${uid})"/>
-          <rect x="0.5" y="0.5" width="119" height="119" rx="27.5" fill="url(#gl_${uid})"/>
           ${buildDetachedMarkParts(uid, logo, { scale: zoomScale, discFill: useDiscFill, animatable, isGlyph: false })}
-          <rect x="1.15" y="1.15" width="117.7" height="117.7" rx="26.85" fill="none" stroke="url(#rm_${uid})" stroke-width="1.3"/>
         </svg>`;
     }
 
@@ -1398,7 +1389,7 @@
       const strip = document.getElementById("conceptStrip");
       strip.innerHTML = LOGOS.map((l, idx) => `
         <button id="concept-${idx}" onclick="selectLogo(${idx})" class="concept-card ${idx === activeLogoIdx ? 'is-active' : ''} flex flex-col items-center gap-3 p-4 text-center">
-          <div id="stripIcon-${idx}" class="w-[74px] h-[74px] rounded-[17px] shadow-xl overflow-hidden">
+          <div id="stripIcon-${idx}" class="w-[74px] h-[74px] rounded-full shadow-xl overflow-hidden">
             ${renderIconSVG(l, 'strip_' + idx, false)}
           </div>
           <div class="min-w-0 w-full">
@@ -1546,7 +1537,7 @@
     function resetClean0() {
       const arc = document.getElementById("c0Arc");
       arc.style.opacity = "0";
-      arc.style.strokeDashoffset = "292.2";
+      arc.style.strokeDashoffset = "365.7";
       document.getElementById("c0Status").textContent = "Setting up Metal...";
       setClean0Phase(0);
       timers.push(setTimeout(() => triggerIconAssembly("c0Icon"), 120));
@@ -1556,7 +1547,7 @@
       setClean0Phase(1);
       const arc = document.getElementById("c0Arc");
       arc.style.opacity = "1";
-      const C = 292.2;
+      const C = 365.7;
       const steps = [
         [140, "Setting up Metal...", 30],
         [940, "Configuring controllers...", 68],
