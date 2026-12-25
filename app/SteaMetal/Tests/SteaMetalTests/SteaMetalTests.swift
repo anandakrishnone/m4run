@@ -1473,4 +1473,128 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertTrue(signInTapped)
         XCTAssertTrue(center.items.isEmpty)
     }
+
+    // MARK: - 21. Locked Controllers Side Drawer + Native Dual Stream Empty State
+
+    func testNativeDualStreamOrdersSizingAndZeroSeamModuloMath() {
+        // Both rows contain all 6 unique authentic MIT hardware controller kinds in distinct orders
+        let topOrder = NativeDualStreamMath.topRowOrder
+        let bottomOrder = NativeDualStreamMath.bottomRowOrder
+        XCTAssertEqual(topOrder.count, 6)
+        XCTAssertEqual(bottomOrder.count, 6)
+        XCTAssertEqual(Set(topOrder), Set(HardwareControllerKind.allCases))
+        XCTAssertEqual(Set(bottomOrder), Set(HardwareControllerKind.allCases))
+        XCTAssertNotEqual(topOrder, bottomOrder)
+        XCTAssertEqual(bottomOrder, [.switchPro, .generic, .dualsense, .joycon, .xbox, .ds4])
+
+        // Exact locked geometry, opacity, and duration tokens
+        XCTAssertEqual(NativeDualStreamMath.topIconWidth, 44.0, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.bottomIconWidth, 34.0, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.rowVerticalSpacing, 20.0, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.topRowOpacity, 0.95, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.bottomRowOpacity, 0.88, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.topCycleDuration, 22.0, accuracy: 1e-6)
+        XCTAssertEqual(NativeDualStreamMath.bottomCycleDuration, 29.0, accuracy: 1e-6)
+
+        // Exact locked drawer container & header tokens
+        XCTAssertEqual(ControllersDrawerSpec.width, 372.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.topInset, 80.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.trailingInset, 18.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.bottomInset, 18.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.cornerRadius, 28.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.darkSurfaceHex, 0x13151B)
+        XCTAssertEqual(ControllersDrawerSpec.lightSurfaceHex, 0xFFFFFF)
+        XCTAssertEqual(ControllersDrawerSpec.closeGlyphSize, 13.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.closeStrokeWidth, 1.85, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.closeHitTarget, 28.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.closeBaseOpacity, 0.56, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.ctaHeight, 40.0, accuracy: 1e-6)
+
+        // Seamless modulo offset math: leftward (0 -> -setWidth) & rightward (-setWidth -> 0)
+        let topSetW = NativeDualStreamMath.singleSetWidth(
+            count: topOrder.count,
+            iconWidth: NativeDualStreamMath.topIconWidth,
+            spacing: NativeDualStreamMath.topItemSpacing
+        )
+        XCTAssertGreaterThan(topSetW, ControllersDrawerSpec.width)
+
+        let leftStart = NativeDualStreamMath.seamlessOffset(elapsed: 0.0, duration: 22.0, setWidth: topSetW, reverse: false)
+        let leftMid = NativeDualStreamMath.seamlessOffset(elapsed: 11.0, duration: 22.0, setWidth: topSetW, reverse: false)
+        let leftWrap = NativeDualStreamMath.seamlessOffset(elapsed: 22.0, duration: 22.0, setWidth: topSetW, reverse: false)
+        let leftNearlyEnd = NativeDualStreamMath.seamlessOffset(elapsed: 21.9999, duration: 22.0, setWidth: topSetW, reverse: false)
+        XCTAssertEqual(leftStart, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(leftMid, -topSetW * 0.5, accuracy: 1e-4)
+        XCTAssertEqual(leftWrap, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(leftNearlyEnd, -topSetW, accuracy: 0.05)
+
+        let bottomSetW = NativeDualStreamMath.singleSetWidth(
+            count: bottomOrder.count,
+            iconWidth: NativeDualStreamMath.bottomIconWidth,
+            spacing: NativeDualStreamMath.bottomItemSpacing
+        )
+        let rightStart = NativeDualStreamMath.seamlessOffset(elapsed: 0.0, duration: 29.0, setWidth: bottomSetW, reverse: true)
+        let rightMid = NativeDualStreamMath.seamlessOffset(elapsed: 14.5, duration: 29.0, setWidth: bottomSetW, reverse: true)
+        let rightWrap = NativeDualStreamMath.seamlessOffset(elapsed: 29.0, duration: 29.0, setWidth: bottomSetW, reverse: true)
+        let rightNearlyEnd = NativeDualStreamMath.seamlessOffset(elapsed: 28.9999, duration: 29.0, setWidth: bottomSetW, reverse: true)
+        XCTAssertEqual(rightStart, -bottomSetW, accuracy: 1e-6)
+        XCTAssertEqual(rightMid, -bottomSetW * 0.5, accuracy: 1e-4)
+        XCTAssertGreaterThan(rightMid, rightStart, "Reverse stream glides smoothly rightward")
+        XCTAssertEqual(rightWrap, -bottomSetW, accuracy: 1e-6)
+        XCTAssertEqual(rightNearlyEnd, 0.0, accuracy: 0.05)
+    }
+
+    @MainActor
+    func testControllersDrawerStateBluetoothCallbackAndConsumerCleanCopy() {
+        var openedBluetoothSettingsCount = 0
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(
+            games: GameLibraryCatalog.defaultGames(resolveLocalArt: false),
+            toastCenter: center,
+            initialBeat: .home,
+            onOpenBluetoothSettings: {
+                openedBluetoothSettingsCount += 1
+            }
+        )
+
+        // Open/close drawer state transitions via alias, toggle, close, and Card 01 Setup action
+        XCTAssertFalse(model.isControllerDrawerOpen)
+        model.toggleControllersPanel()
+        XCTAssertTrue(model.isControllerDrawerOpen)
+        model.closeControllersPanel()
+        XCTAssertFalse(model.isControllerDrawerOpen)
+
+        model.notifyControllerConnected(controller: .xbox, batteryPercent: 84, connection: .bluetooth)
+        if let setupID = center.items.last?.id {
+            center.triggerAction(for: setupID)
+        }
+        XCTAssertTrue(model.isControllerDrawerOpen)
+
+        // Injectable Bluetooth Settings handler fires purely without launching System Settings
+        XCTAssertEqual(
+            ControllersDrawerSpec.bluetoothSettingsURLString,
+            "x-apple.systempreferences:com.apple.BluetoothSettings"
+        )
+        model.openBluetoothSettings()
+        XCTAssertEqual(openedBluetoothSettingsCount, 1)
+
+        // Consumer-clean empty drawer copy: zero HID / XInput / P1 / P2 / middot
+        let copyStrings = [
+            ControllersDrawerSpec.headerTitle,
+            ControllersDrawerSpec.emptyTitle,
+            ControllersDrawerSpec.emptySubtitle,
+            ControllersDrawerSpec.bluetoothButtonLabel
+        ]
+        let forbidden = ["HID", "XInput", "P1", "P2", "·"]
+        for copy in copyStrings {
+            for token in forbidden {
+                XCTAssertFalse(copy.contains(token), "\(copy) must not contain \(token)")
+            }
+        }
+        XCTAssertEqual(ControllersDrawerSpec.emptyTitle, "No controller connected")
+        XCTAssertEqual(
+            ControllersDrawerSpec.emptySubtitle,
+            "Supports wireless Bluetooth and wired USB-C controllers natively."
+        )
+        XCTAssertEqual(ControllersDrawerSpec.bluetoothButtonLabel, "Open Bluetooth Settings")
+    }
 }
