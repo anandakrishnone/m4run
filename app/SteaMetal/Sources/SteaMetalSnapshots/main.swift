@@ -323,7 +323,7 @@ private struct SnapshotRunner {
             filename: "home_popup_steam_navy_light.png"
         )
 
-        // Card 01 Controller Gallery: Xbox Wireless (BT 84%), DualSense (USB-C Charging 92%), Switch Pro (Low Battery 14%)
+        // Card 01 Controller Gallery: Xbox Wireless (BT 84%), DualSense (USB-C Connected), Switch Pro (Low Battery BT 14%)
         let ctrlGalleryCenter = PopupToastCenter(
             initialItems: [
                 PopupToastItem.controllerConnected(
@@ -334,7 +334,6 @@ private struct SnapshotRunner {
                 ),
                 PopupToastItem.controllerConnected(
                     controller: .dualsense,
-                    batteryPercent: 92,
                     connection: .usbC,
                     progress: 0.64
                 ),
@@ -426,13 +425,13 @@ private struct SnapshotRunner {
 private struct ControllerVectorContactSheet: View {
     @Environment(\.steametalTheme) private var theme
 
-    private let specs: [(HardwareControllerKind, Int, ControllerConnectionType, Double)] = [
+    private let specs: [(HardwareControllerKind, Int?, ControllerConnectionType, Double)] = [
         (.xbox, 84, .bluetooth, 0.78),
-        (.dualsense, 92, .usbC, 0.70),
+        (.dualsense, nil, .usbC, 0.70),
         (.ds4, 78, .bluetooth, 0.62),
         (.switchPro, 14, .bluetooth, 0.44),
         (.joycon, 64, .bluetooth, 0.82),
-        (.generic, 100, .usbC, 0.90)
+        (.generic, nil, .usbC, 0.90)
     ]
 
     var body: some View {
@@ -482,7 +481,7 @@ private struct ControllerVectorContactSheet: View {
                                 Circle()
                                     .trim(from: 0, to: CGFloat(entry.3))
                                     .stroke(
-                                        entry.1 < 20 && entry.2 == .bluetooth
+                                        (entry.1 ?? 100) < 20 && entry.2 == .bluetooth
                                             ? SteamNavyPopupSpec.warningAccent
                                             : Color.white,
                                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
