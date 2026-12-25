@@ -1984,6 +1984,9 @@
         <button onclick="enterPopupsStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           Popups
         </button>
+        <button onclick="enterOvernightStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
+          Overnight
+        </button>
       </div>
       <button id="themeBtn" onclick="toggleTheme()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
         Dark
@@ -2884,6 +2887,39 @@
       </div>
     </div>
 
+    <!-- ================================================================ -->
+    <!-- SCENE 6: OVERNIGHT MORNING SELECTION HUB (5 x 6 ITERATIONS)      -->
+    <!-- ================================================================ -->
+    <div id="sceneOvernight" class="scene overflow-y-auto">
+      <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-8 gap-5">
+
+        <!-- Top Identity Header + 5 Morning Studio Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-3">
+            <div id="ovTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
+              <span class="text-xs muted">Morning Selection Studio · 5 Areas · 6 Iterations Each</span>
+            </div>
+          </div>
+
+          <div class="glass p-1 rounded-full flex flex-wrap items-center gap-0.5 text-xs font-medium">
+            <button id="ovTab-0" onclick="selectOvernightTab(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Splash</button>
+            <button id="ovTab-1" onclick="selectOvernightTab(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Tester</button>
+            <button id="ovTab-2" onclick="selectOvernightTab(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Playability</button>
+            <button id="ovTab-3" onclick="selectOvernightTab(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Performance</button>
+            <button id="ovTab-4" onclick="selectOvernightTab(4)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Gamepad Nav</button>
+          </div>
+        </div>
+
+        <!-- Centerpiece Live Interactive Studio Stage -->
+        <div id="ovMainStage" class="my-auto py-1"></div>
+
+        <!-- Bottom 6-Up Iteration Strip for Current Studio -->
+        <div id="ovVariantStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+    </div>
+
     <!-- Global Bottom-Right Slide-In Popup Stack (Works across Popups Studio & Home) -->
     <div id="smPopupStack" class="pop-stack" aria-live="polite"></div>
 
@@ -2985,11 +3021,11 @@
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
     let activeProgTask = 0; // Locked Card 02 demo task
-    let activeDrawerDir = 0; // Connected Controllers Drawer direction 0..5 (ready for next step)
-    let drawerDevCount = 0; // 0 = Native Dual Stream Empty State (refining compact Bluetooth-blue CTA)
-    let activeBtCtaVar = 0; // 0..5 Compact Bluetooth-Blue Gradient CTA iterations
-    let btCtaShortLabel = false; // false: "Open Bluetooth Settings" | true: "Bluetooth Settings"
-    let btCtaShowIcon = true; // Leading crisp Bluetooth bind-rune inside pill
+    let activeDrawerDir = 0; // Connected Controllers Drawer direction 0..5
+    let drawerDevCount = 0; // 0 = Locked Native Dual Stream Empty State
+    let activeBtCtaVar = 3; // LOCKED Button 04: Navy Bridge (#1C72E2 -> #12459B)
+    let btCtaShortLabel = true; // LOCKED shorter copy: "Bluetooth Settings"
+    let btCtaShowIcon = true; // LOCKED leading crisp Bluetooth bind-rune symbol
     let drawerSelIdx = 0;
     let drawerPrompts = "Auto";
     let drawerVib = true;
@@ -3690,6 +3726,14 @@
         if (e.key === "6") selectBtCtaVar(5);
       } else if (activeStage === 5) {
         if (e.key >= "1" && e.key <= "8") fireLockedPopupCard(parseInt(e.key, 10) - 1);
+      } else if (activeStage === 6) {
+        if (e.key === "ArrowRight") selectOvernightVariant((ovVarIdx[ovActiveTab] + 1) % 6);
+        if (e.key === "ArrowLeft") selectOvernightVariant((ovVarIdx[ovActiveTab] + 5) % 6);
+        if (e.key >= "1" && e.key <= "6") selectOvernightVariant(parseInt(e.key, 10) - 1);
+        if (e.key === " " && ovActiveTab === 0) {
+          e.preventDefault();
+          replaySplashAnim();
+        }
       }
     });
 
@@ -4167,7 +4211,7 @@
     }
 
     function setLiveScene(id) {
-      ["sceneLogo", "sceneQR", "sceneOnboarding", "sceneHome", "sceneCtrl", "scenePopups"].forEach(s => {
+      ["sceneLogo", "sceneQR", "sceneOnboarding", "sceneHome", "sceneCtrl", "scenePopups", "sceneOvernight"].forEach(s => {
         document.getElementById(s).classList.toggle("is-live", s === id);
       });
     }
@@ -6416,7 +6460,759 @@
       document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
       syncAllQRs(false);
       syncDrawerStudioRender(false);
+      if (activeStage === 6) renderOvernightStudio();
       layoutCenterCarousels();
+    }
+
+    // =========================================================================
+    // SCENE 6: OVERNIGHT MORNING SELECTION STUDIOS (5 AREAS x 6 ITERATIONS)
+    // =========================================================================
+    let ovActiveTab = 0; // 0: Splash, 1: Tester, 2: Playability, 3: Performance, 4: Gamepad Nav
+    let ovVarIdx = [0, 0, 0, 0, 0];
+
+    // Splash animation state
+    let ovSplashProgress = 0;
+    let ovSplashSlow = false;
+    let ovSplashRaf = null;
+    let ovSplashStart = 0;
+
+    // Live Gamepad Tester state (idea from hardwaretester.com & webcammictest.com)
+    let ovTestPressed = new Set(["south", "rb"]);
+    let ovTestLeftStick = { x: 0.62, y: -0.44 };
+    let ovTestRightStick = { x: -0.26, y: 0.34 };
+    let ovTestLT = 0.24;
+    let ovTestRT = 0.82;
+    let ovTestDeadzone = 8;
+    let ovTestPrompts = "Auto";
+    let ovTestVib = true;
+    let ovTestRumbleMsg = "A + RB";
+    let ovTestCirc = Array.from({ length: 36 }, (_, i) => {
+      const th = (i / 36) * Math.PI * 2;
+      return +(1.0 + 0.068 * Math.abs(Math.sin(2 * th)) - 0.012).toFixed(3);
+    });
+    let ovSweepRaf = null;
+
+    // Pre-Install Playability Studio state
+    let ovMacTier = 0; // 0: M4 16GB, 1: M1 8GB, 2: M4 Max 64GB, 3: Low Disk 12GB
+    let ovPlayGame = 1; // 0: It Takes Two, 1: Cyberpunk 2077, 2: Hollow Knight, 3: Apex Legends (EAC)
+
+    // Performance & Logs Studio state
+    let ovPerfLogFilter = "All";
+    let ovPerfLogQuery = "";
+    let ovPerfFrames = Array.from({ length: 48 }, (_, i) => (i === 18 || i === 37) ? 21.4 : +(16.45 + ((i * 19) % 9) * 0.08).toFixed(2));
+
+    // Gamepad Navigation Studio state
+    let ovNavPrompt = "Xbox"; // Xbox | PS | Switch
+    let ovNavTabIdx = 0; // 0: Library, 1: Performance, 2: System
+    let ovNavCardIdx = 0; // 0..3
+    let ovNavDrawerOpen = false;
+    let ovNavLastAction = "Move D-Pad or press A / LB / RB";
+
+    const OV_SPLASH_VARS = [
+      { id: "sym-lock", idx: "01", name: "Symmetric Lock", short: "Symmetric Lock", desc: "Pure white Steam piston crank emerges first on the obsidian disc; after a poised pause, twin machined titanium M pillars glide inward symmetrically carving the 6.8pt halo moat." },
+      { id: "piston-rise", idx: "02", name: "Piston Rise", short: "Piston Rise", desc: "Steam crank materializes calmly at center, then the titanium M columns rise smoothly upward from the base like precision-milled Apple Silicon hardware." },
+      { id: "curtain-unveil", idx: "03", name: "Curtain Unveil", short: "Curtain Unveil", desc: "The obsidian disc expands cleanly with the floating Steam crank, followed by a crisp centered horizontal aperture unveiling the M pillars outward." },
+      { id: "orbital-settle", idx: "04", name: "Orbital Settle", short: "Orbital Settle", desc: "Steam crank glides in with a subtle -16 degree mechanical rotation settle, then the titanium M scales softly from 1.16x to 1.00x with zero overshoot." },
+      { id: "ring-forge", idx: "05", name: "Ring Forge", short: "Ring Forge", desc: "A hairline perimeter ring draws clockwise around the floating Steam crank; as the ring nears 360 degrees, the titanium M locks crisply into place." },
+      { id: "quiet-breath", idx: "06", name: "Quiet Breath", short: "Quiet Breath", desc: "Ultra-restrained editorial cadence: solo Steam crank holds cleanly for 0.9s before the titanium M cross-emerges with subtle wordmark tracking." }
+    ];
+
+    const OV_TESTER_VARS = [
+      { id: "split-bench", idx: "01", name: "Split Instrument", short: "Split Bench", desc: "Matched to our native SwiftUI build: minimal connected drawer with Configure launching a flat split tester (triggers + live schematic left, dual 36-sector circularity radars + deadzone right)." },
+      { id: "wide-stage", idx: "02", name: "Wide Schematic", short: "Wide Stage", desc: "Centers a generous interactive hardware schematic across the top with live pressed buttons, placing twin circularity radars and analog trigger gauges balanced directly beneath." },
+      { id: "navy-deck", idx: "03", name: "Steam Navy Deck", short: "Navy Deck", desc: "Anchors the live controller identity, Bluetooth/USB-C badge, and native 250 Hz polling strip inside our locked opaque Steam Navy (#162A45) header bar." },
+      { id: "precision-3col", idx: "04", name: "Precision Trio", short: "Precision Trio", desc: "Symmetrical 3-column Apple Diagnostics bench: Left Stick + LT on left, interactive controller schematic + polling Hz dead center, Right Stick + RT on right." },
+      { id: "drawer-inline", idx: "05", name: "Compact Drawer", short: "Compact Drawer", desc: "Ultra-tight companion inspector built directly beside the minimal connected list so checking drift or vibration never covers the Home library." },
+      { id: "tv-console", idx: "06", name: "10-Foot Console", short: "10-Foot TV", desc: "Large-scale living room diagnostic layout designed to be read from a couch while holding your controller, with oversized active button & circularity error readouts." }
+    ];
+
+    const OV_PLAY_VARS = [
+      { id: "readiness-sheet", idx: "01", name: "Readiness Sheet", short: "Readiness Sheet", desc: "Pre-install modal sheet showing instant Verdict, predicted FPS & 1% Low, recommended resolution/backend/MetalFX, Unified Memory + Storage bars, and honest plain-English tips." },
+      { id: "hero-whisper", idx: "02", name: "Hero Whisper", short: "Hero Whisper", desc: "Ultra-light readiness strip tucked directly below the game title before clicking Install, giving instant Apple Silicon clarity without a heavy dialog." },
+      { id: "navy-verdict", idx: "03", name: "Steam Navy Banner", short: "Navy Banner", desc: "Opens with an opaque Steam Navy (#162A45) verdict header carrying the predicted FPS and Mac chip tier, transitioning into flat memory and disk fit bars below." },
+      { id: "side-inspector", idx: "04", name: "372px Inspector", short: "Side Drawer", desc: "Mirrors our locked Controllers Side Drawer geometry (372px, 1px hairline header, bare quiet cross) for a unified right-edge inspector rhythm." },
+      { id: "score-dial", idx: "05", name: "Readiness Ring", short: "Score Ring", desc: "Leads with a crisp 0 to 100 circular hardware compatibility ring alongside predicted FPS and immediate bottleneck callout." },
+      { id: "fit-checklist", idx: "06", name: "4-Gate Checklist", short: "4-Gate Check", desc: "Scannable 4-row consumer check before downloading: Anti-Cheat Gate, Predicted FPS, Unified Memory Pool, and APFS Disk Headroom." }
+    ];
+
+    const OV_PERF_VARS = [
+      { id: "bento-grid", idx: "01", name: "Bento Telemetry", short: "Bento Grid", desc: "Matched to our native SwiftUI Performance tab: staggered flat bento pairing Frame Pacing & FPS + Current Usage above Background Activity + Filterable Logs." },
+      { id: "oscilloscope", idx: "02", name: "Timeline First", short: "Timeline First", desc: "Full-width high-precision frametime oscilloscope across the top with 16.67ms 60 FPS reference line, 3 clean hardware columns below, and quiet log drawer." },
+      { id: "hud-split", idx: "03", name: "HUD + Stream", short: "HUD + Stream", desc: "Pairs a live compact FPS + thermal telemetry card on the left with a continuous real-time structured log stream and background task list on the right." },
+      { id: "editorial-flat", idx: "04", name: "Editorial Hairline", short: "Editorial Flat", desc: "Radical borderless minimalism: zero nested boxes, separating FPS, GPU/CPU/UMA usage, background tasks, and logs purely by crisp 1px hairlines." },
+      { id: "corner-hud", idx: "05", name: "In-Game Overlay", short: "Overlay HUD", desc: "Live preview of the compact flat 2D in-game corner HUD (FPS, 16.6ms sparkline, GPU %, Unified Memory, Thermal) fed via lock-free m4bench mmap shared memory." },
+      { id: "activity-table", idx: "06", name: "Activity Bench", short: "Activity Bench", desc: "Clean macOS Activity Monitor clarity: focuses on active SteaMetal & Wine processes, resident MB, CPU %, and instant one-click log bundle copy." }
+    ];
+
+    const OV_NAV_VARS = [
+      { id: "whisper-corner", idx: "01", name: "Whisper Corner", short: "Whisper Pill", desc: "Matched to our native SwiftUI ControllerNavHintBar: quiet bottom-left pill adapting live to Xbox, PlayStation, or Switch glyphs without touching the carousel segments." },
+      { id: "edge-rail", idx: "02", name: "Slim Edge Rail", short: "Edge Rail", desc: "Ultra-thin bottom console legend separating navigation glyphs left and primary actions right with calm 1px hairline framing." },
+      { id: "focus-ring", idx: "03", name: "Navy Focus Ring", short: "Focus Ring", desc: "Highlights the active controller-focused game card or tab with a sharp 2px Navy Bridge outline and inline A-button prompt directly on Play." },
+      { id: "steam-navy-bar", idx: "04", name: "Steam Navy Legend", short: "Navy Legend", desc: "Opaque #162A45 Steam Navy floating legend matching our locked popups, appearing softly only when stick or D-pad input arrives." },
+      { id: "two-action", idx: "05", name: "Two-Action Minimal", short: "Two Actions", desc: "Radical restraint showing only the 2 contextual controller buttons that matter right now (Play and Back), eliminating legend noise." },
+      { id: "split-corners", idx: "06", name: "Split Corners", short: "Split Corners", desc: "Tucks tab bumpers (LB / RB) cleanly at top-right and Confirm / Back at bottom-left, leaving the entire center frame untouched." }
+    ];
+
+    const OV_MAC_TIERS = [
+      { name: "Apple M4", ram: 16, gpu: "10-Core", tf: 4.3, bw: 120, free: 148, bonus: 1.18, ws: 10.7 },
+      { name: "Apple M1", ram: 8, gpu: "8-Core", tf: 2.6, bw: 68.25, free: 62, bonus: 1.00, ws: 5.3 },
+      { name: "Apple M4 Max", ram: 64, gpu: "40-Core", tf: 17.5, bw: 410, free: 512, bonus: 1.18, ws: 48.0 },
+      { name: "Apple M4 (Low Disk)", ram: 16, gpu: "10-Core", tf: 4.3, bw: 120, free: 12, bonus: 1.18, ws: 10.7 }
+    ];
+
+    const OV_PLAY_GAMES = [
+      { id: "1426210", title: "It Takes Two", api: "DX11", eff: 0.84, ac: null, size: 48.4, mem: 7.4, demand: 0.78, bw: 88, backend: "DXMT + MSync", heavyShader: true },
+      { id: "1091500", title: "Cyberpunk 2077", api: "DX12", eff: 0.78, ac: null, size: 70.0, mem: 11.8, demand: 1.38, bw: 148, backend: "D3DMetal 4", heavyShader: true },
+      { id: "367520", title: "Hollow Knight", api: "Native", eff: 1.00, ac: null, size: 9.2, mem: 1.8, demand: 0.14, bw: 20, backend: "Native Metal", heavyShader: false },
+      { id: "1172470", title: "Apex Legends", api: "DX11", eff: 0.84, ac: "Easy Anti-Cheat (Kernel)", size: 75.0, mem: 8.0, demand: 0.85, bw: 95, backend: "Blocked", heavyShader: true }
+    ];
+
+    const OV_SAMPLE_LOGS = [
+      { cat: "Metal", level: "info", msg: "DXMT shader cache warmed (142 pipelines, 0 compilation hitches)." },
+      { cat: "Spec Check", level: "notice", msg: "Verified It Takes Two: Runs Great (60 FPS, DXMT + MSync)." },
+      { cat: "Updates", level: "info", msg: "Background update check hit 304 ETag cache (v0.4.0 current)." },
+      { cat: "Controller", level: "notice", msg: "Connected Xbox Wireless via Bluetooth (250 Hz polling active)." },
+      { cat: "Engine", level: "info", msg: "Direct Darwin posix_spawn launcher ready (P-core User Interactive QoS)." },
+      { cat: "Metal", level: "info", msg: "Cached IOAccelerator handle reading GPU counters in 15.7 us." },
+      { cat: "Steam", level: "info", msg: "Linked shared steamapps library with zero duplicated game bytes." }
+    ];
+
+    function ovEaseOutQuint(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 5); }
+    function ovEaseOutExpo(x) { const c = Math.max(0, Math.min(1, x)); return c >= 1 ? 1 : 1 - Math.pow(2, -9 * c); }
+    function ovSeg(p, s, e) { return Math.max(0, Math.min(1, (p - s) / Math.max(0.001, e - s))); }
+
+    function renderChoreographedSplashSVG(varIdx, p, uid = "ovsp") {
+      const discT = ovEaseOutQuint(ovSeg(p, 0.0, 0.22));
+      const crankT = ovEaseOutQuint(ovSeg(p, 0.08, 0.40));
+      const mT = ovEaseOutExpo(ovSeg(p, 0.36, 0.78));
+      const ringT = ovEaseOutQuint(ovSeg(p, 0.45, 0.88));
+
+      let lTx = 0, rTx = 0, mTy = 0, mScale = 1, mOp = mT, cRot = 0, cScale = 0.85 + 0.15 * crankT, cTy = 6 * (1 - crankT);
+      let clipW = 120;
+
+      if (varIdx === 0) { // Symmetric Lock
+        lTx = -22 * (1 - mT); rTx = 22 * (1 - mT); mTy = 8 * (1 - mT);
+      } else if (varIdx === 1) { // Piston Rise
+        mTy = 36 * (1 - mT);
+      } else if (varIdx === 2) { // Curtain Unveil
+        clipW = 120 * mT;
+        mOp = mT > 0.02 ? 1 : 0;
+      } else if (varIdx === 3) { // Orbital Settle
+        cRot = -18 * (1 - crankT);
+        mScale = 1.16 - 0.16 * mT;
+      } else if (varIdx === 4) { // Ring Forge
+        const lateM = ovEaseOutExpo(ovSeg(p, 0.52, 0.86));
+        mOp = lateM;
+        lTx = -10 * (1 - lateM); rTx = 10 * (1 - lateM);
+      } else { // Quiet Breath
+        const slowM = ovEaseOutQuint(ovSeg(p, 0.46, 0.88));
+        mOp = slowM;
+        cTy = 2 * (1 - crankT);
+        cScale = 0.94 + 0.06 * crankT;
+      }
+
+      const ringCirc = 2 * Math.PI * 58.2;
+      const dashOff = ringCirc * (1 - (varIdx === 4 ? ovEaseOutQuint(ovSeg(p, 0.14, 0.62)) : ringT));
+      const zoomScale = 1.07;
+      const ratio = 58.2 / 46.5;
+      const innerScale = +(zoomScale * ratio).toFixed(4);
+      const ty = +(Math.min(2.5, 43.5 - 30.8 * zoomScale) * ratio).toFixed(2);
+      const clipX = +((120 - clipW) / 2).toFixed(2);
+
+      return `<svg width="128" height="128" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${uid}_disc" x1="16" y1="8" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1b1e26"/><stop offset="100%" stop-color="#0c0e13"/>
+          </linearGradient>
+          <clipPath id="${uid}_clip"><circle cx="60" cy="60" r="58.2"/></clipPath>
+          <clipPath id="${uid}_curt"><rect x="${clipX}" y="0" width="${clipW.toFixed(2)}" height="120"/></clipPath>
+          <mask id="${uid}_mcut">
+            <rect width="120" height="120" fill="white"/>
+            <g transform="translate(65,${(62 + cTy).toFixed(2)}) rotate(${cRot.toFixed(2)}) scale(${cScale.toFixed(3)}) translate(-65,-62)">
+              <circle cx="58.2" cy="76.8" r="14" fill="black" stroke="black" stroke-width="6.8"/>
+              <circle cx="75.2" cy="49.2" r="10.2" fill="black" stroke="black" stroke-width="6.8"/>
+              <path d="M49.4 71.4 Q60.2 59.2 68.8 45.2 L81.6 53.0 Q73.6 67.2 67.2 82.0 Z" fill="black" stroke="black" stroke-width="6.8" stroke-linejoin="round"/>
+            </g>
+          </mask>
+        </defs>
+        <g opacity="${discT.toFixed(3)}" transform="translate(60,60) scale(${(0.92 + 0.08 * discT).toFixed(3)}) translate(-60,-60)">
+          <circle cx="60" cy="60" r="58.2" fill="url(#${uid}_disc)"/>
+        </g>
+        <g clip-path="url(#${uid}_clip)">
+          <g transform="translate(60,${(60 + ty).toFixed(2)}) scale(${innerScale}) translate(-60,-60)">
+            <g clip-path="url(#${uid}_curt)" opacity="${mOp.toFixed(3)}" mask="url(#${uid}_mcut)" transform="translate(60,60) scale(${mScale.toFixed(3)}) translate(-60,-60)">
+              <path d="M10 132 V29 H38.4 C40.7 29 42.6 30.2 43.7 32.3 L61.5 67.5 L50.5 82 L40 57.5 V132 Z" fill="#cad0dc" transform="translate(${lTx.toFixed(2)},${mTy.toFixed(2)})"/>
+              <path d="M67.6 37.6 L71.8 30.8 C72.7 29.6 74.0 29 75.5 29 H110 V132 H80 V58.5 Z" fill="#cad0dc" transform="translate(${rTx.toFixed(2)},${mTy.toFixed(2)})"/>
+            </g>
+            <g opacity="${crankT.toFixed(3)}" transform="translate(65,${(62 + cTy).toFixed(2)}) rotate(${cRot.toFixed(2)}) scale(${cScale.toFixed(3)}) translate(-65,-62)">
+              <circle cx="58.2" cy="76.8" r="14" fill="#ffffff"/>
+              <circle cx="75.2" cy="49.2" r="10.2" fill="#ffffff"/>
+              <path d="M49.4 71.4 Q60.2 59.2 68.8 45.2 L81.6 53.0 Q73.6 67.2 67.2 82.0 Z" fill="#ffffff"/>
+              <circle cx="58.2" cy="76.8" r="6.2" fill="#12151c"/>
+              <circle cx="75.2" cy="49.2" r="6.4" fill="#12151c"/>
+              <circle cx="75.2" cy="49.2" r="3.4" fill="#ffffff"/>
+            </g>
+          </g>
+        </g>
+        <circle cx="60" cy="60" r="58.2" stroke="rgba(255,255,255,0.20)" stroke-width="1.8" stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${dashOff.toFixed(2)}" transform="rotate(-90 60 60)"/>
+      </svg>`;
+    }
+
+    function updateSplashStageFrame(p) {
+      ovSplashProgress = Math.max(0, Math.min(1, p));
+      const mount = document.getElementById("ovSplashCanvas");
+      const word = document.getElementById("ovSplashWordmark");
+      const phaseEl = document.getElementById("ovSplashPhase");
+      const slider = document.getElementById("ovSplashScrub");
+      const pctEl = document.getElementById("ovSplashPct");
+      if (mount) mount.innerHTML = renderChoreographedSplashSVG(ovVarIdx[0], ovSplashProgress, "ovsp_live");
+      const textT = ovEaseOutQuint(ovSeg(ovSplashProgress, 0.68, 0.96));
+      if (word) {
+        word.style.opacity = textT.toFixed(3);
+        word.style.transform = `translateY(${(8 * (1 - textT)).toFixed(2)}px)`;
+      }
+      if (phaseEl) {
+        phaseEl.textContent = ovSplashProgress < 0.36
+          ? "Phase 1 · Official Steam Crank Appears"
+          : (ovSplashProgress < 0.74 ? "Phase 2 · Machined Titanium M Locks In" : "Phase 3 · SteaMetal Resolved");
+      }
+      if (slider) slider.value = String(Math.round(ovSplashProgress * 100));
+      if (pctEl) pctEl.textContent = Math.round(ovSplashProgress * 100) + "%";
+    }
+
+    function replaySplashAnim() {
+      if (ovSplashRaf) cancelAnimationFrame(ovSplashRaf);
+      const dur = ovSplashSlow ? 4400 : 2250;
+      ovSplashStart = performance.now();
+      function step(now) {
+        if (activeStage !== 6 || ovActiveTab !== 0) { ovSplashRaf = null; return; }
+        const p = Math.min(1, (now - ovSplashStart) / dur);
+        updateSplashStageFrame(p);
+        if (p < 1) ovSplashRaf = requestAnimationFrame(step);
+        else ovSplashRaf = null;
+      }
+      ovSplashRaf = requestAnimationFrame(step);
+    }
+
+    function toggleSplashSlow() {
+      ovSplashSlow = !ovSplashSlow;
+      const b = document.getElementById("ovSplashSlowBtn");
+      if (b) {
+        b.classList.toggle("is-on", ovSplashSlow);
+        b.textContent = ovSplashSlow ? "0.5x Slow-Mo: On" : "0.5x Slow-Mo";
+      }
+      replaySplashAnim();
+    }
+
+    function scrubSplashAnim(pct) {
+      if (ovSplashRaf) { cancelAnimationFrame(ovSplashRaf); ovSplashRaf = null; }
+      updateSplashStageFrame(pct / 100);
+    }
+
+    function computeOvCircAvgErr() {
+      let s = 0, c = 0;
+      for (const r of ovTestCirc) { if (r > 0.01) { s += Math.abs(r - 1.0); c++; } }
+      return c ? (s / c) * 100 : 0;
+    }
+
+    function renderOvRadarSVG(vec, showCirc, size = 112) {
+      const cx = size / 2, cy = size / 2, rad = size * 0.41;
+      const dzR = +(rad * Math.max(0.05, ovTestDeadzone / 100)).toFixed(2);
+      const dx = +(cx + vec.x * rad).toFixed(2);
+      const dy = +(cy - vec.y * rad).toFixed(2);
+      let polyPts = "";
+      if (showCirc) {
+        const pts = [];
+        for (let i = 0; i < 36; i++) {
+          const r = ovTestCirc[i];
+          if (r > 0.01) {
+            const th = (i / 36) * Math.PI * 2;
+            pts.push(`${(cx + Math.cos(th) * r * rad).toFixed(1)},${(cy - Math.sin(th) * r * rad).toFixed(1)}`);
+          }
+        }
+        if (pts.length >= 3) polyPts = `<polygon points="${pts.join(" ")}" fill="rgba(28,114,226,0.18)" stroke="#1c72e2" stroke-width="1.4"/>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none">
+        <circle cx="${cx}" cy="${cy}" r="${rad}" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+        <line x1="${cx - rad}" y1="${cy}" x2="${cx + rad}" y2="${cy}" stroke="currentColor" stroke-opacity="0.11" stroke-width="1"/>
+        <line x1="${cx}" y1="${cy - rad}" x2="${cx}" y2="${cy + rad}" stroke="currentColor" stroke-opacity="0.11" stroke-width="1"/>
+        <circle cx="${cx}" cy="${cy}" r="${dzR}" fill="rgba(28,114,226,0.14)" stroke="rgba(28,114,226,0.45)" stroke-width="1"/>
+        ${polyPts}
+        <line x1="${cx}" y1="${cy}" x2="${dx}" y2="${dy}" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.2"/>
+        <circle cx="${dx}" cy="${dy}" r="4.5" fill="currentColor"/>
+      </svg>`;
+    }
+
+    function toggleOvTestBtn(id) {
+      if (ovTestPressed.has(id)) ovTestPressed.delete(id);
+      else ovTestPressed.add(id);
+      ovTestRumbleMsg = ovTestPressed.size ? Array.from(ovTestPressed).join(" + ").toUpperCase() : "Ready";
+      renderOvernightStudio();
+    }
+
+    function triggerOvRumble(label) {
+      ovTestRumbleMsg = label + " Motor Active";
+      renderOvernightStudio();
+    }
+
+    function setOvTestDeadzone(v) {
+      ovTestDeadzone = v;
+      renderOvernightStudio();
+    }
+
+    function simulateOvCircularitySweep() {
+      if (ovSweepRaf) cancelAnimationFrame(ovSweepRaf);
+      ovTestCirc = Array(36).fill(0);
+      let step = 0;
+      function tick() {
+        if (activeStage !== 6 || ovActiveTab !== 1 || step >= 36) { ovSweepRaf = null; return; }
+        const th = (step / 36) * Math.PI * 2;
+        const r = 1.0 + 0.068 * Math.abs(Math.sin(2 * th)) - 0.012;
+        ovTestCirc[step] = +r.toFixed(3);
+        ovTestLeftStick = { x: +(Math.cos(th) * Math.min(1, r)).toFixed(2), y: +(Math.sin(th) * Math.min(1, r)).toFixed(2) };
+        ovTestRumbleMsg = `Circularity Sweep ${Math.round(((step + 1) / 36) * 100)}%`;
+        step++;
+        renderOvernightStudio();
+        ovSweepRaf = requestAnimationFrame(tick);
+      }
+      ovSweepRaf = requestAnimationFrame(tick);
+    }
+
+    function evalOvPlayability(macIdx, gameIdx) {
+      const mac = OV_MAC_TIERS[macIdx];
+      const g = OV_PLAY_GAMES[gameIdx];
+      const pool = Math.max(2.4, Math.min(mac.ram - 3.2 - (g.api === "Native" ? 0 : 1.7), mac.ws));
+      const reqDisk = g.size + (g.api === "Native" ? 0.5 : 2.5);
+      if (g.ac) {
+        return { verdict: "Not Supported", color: "#f26d78", fps: 0, low1: 0, res: "N/A", mfx: "Off", score: 0, pool, reqDisk, headline: "Blocked before install", summary: `${g.ac} requires a Windows kernel driver that macOS blocks. Saves ${Math.round(g.size)} GB.`, tips: ["Skip local installation on macOS.", "Online matches cannot start under Wine or VMs."] };
+      }
+      const cRoof = 60 * ((mac.tf / 4.3) / g.demand) * g.eff * mac.bonus;
+      const bRoof = 60 * (mac.bw / g.bw) * g.eff;
+      let fps = Math.min(cRoof, bRoof);
+      const memRatio = g.mem / pool;
+      fps *= memRatio <= 0.82 ? 1.0 : (memRatio <= 1.0 ? 0.88 : (memRatio <= 1.25 ? 0.68 : 0.45));
+      let res = "1080p", mfx = "Off";
+      if (fps >= 92 && memRatio <= 0.78) { res = "1440p"; fps = Math.min(120, fps * 0.74); }
+      else if (fps < 54 && g.api !== "Native") {
+        mfx = "Quality (1.3x)"; fps = Math.min(75, fps * 1.28);
+        if (fps < 46) { res = "900p"; mfx = "Balanced (1.5x)"; fps = Math.min(65, fps * 1.18); }
+      } else { fps = Math.min(120, fps); }
+      const avg = Math.max(18, Math.round(fps));
+      const low1 = Math.max(12, Math.round(avg * (g.heavyShader ? 0.76 : 0.86)));
+      const score = Math.max(10, Math.min(100, Math.round(Math.min(70, (avg / 60) * 65) + Math.max(0, Math.min(20, (1.25 - memRatio) * 35)) + (mac.free >= reqDisk ? 10 : 0))));
+      if (mac.free < reqDisk) {
+        const need = Math.ceil(reqDisk - mac.free);
+        return { verdict: "Low Storage", color: "#f5a623", fps: avg, low1, res, mfx, score, pool, reqDisk, headline: `Free ${need} GB before installing`, summary: `Your ${mac.name} can run this at ~${avg} FPS (${res}), but needs ${reqDisk.toFixed(1)} GB including shader cache.`, tips: [`Free at least ${need} GB on startup volume.`, `Recommended backend: ${g.backend}.`] };
+      }
+      if (avg >= 58 && memRatio <= 0.92) {
+        return { verdict: "Runs Great", color: "#30c48d", fps: avg, low1, res, mfx, score, pool, reqDisk, headline: `Smooth ${avg} FPS on ${mac.name}`, summary: `Ready to install at ${res} with ${g.backend} and generous ${mac.ram} GB unified memory headroom.`, tips: [`Default ${g.backend} profile is pre-tuned for ${mac.name}.`] };
+      }
+      if (avg >= 42 && memRatio <= 1.08) {
+        return { verdict: "Playable", color: "#1c72e2", fps: avg, low1, res, mfx, score, pool, reqDisk, headline: `Playable at ~${avg} FPS`, summary: `Runs smoothly at ${res} via ${g.backend}${mfx !== "Off" ? " with MetalFX " + mfx : ""}.`, tips: [`Enable MetalFX ${mfx} for steady frame pacing.`] };
+      }
+      return { verdict: "Needs Tweaks", color: "#f5a623", fps: avg, low1, res, mfx, score, pool, reqDisk, headline: `Playable with tuned settings (~${avg} FPS)`, summary: memRatio > 1.05 ? `Unified memory is tight on ${mac.ram} GB; turn on GPU Guard and medium textures before launching.` : `Use ${res} and MetalFX ${mfx} for smoother pacing on ${mac.name}.`, tips: [`Enable MetalFX ${mfx}.`, `Turn on GPU Guard to free browser memory.`] };
+    }
+
+    function setOvMacTier(idx) { ovMacTier = idx; renderOvernightStudio(); }
+    function setOvPlayGame(idx) { ovPlayGame = idx; renderOvernightStudio(); }
+    function setOvPerfFilter(cat) { ovPerfLogFilter = cat; renderOvernightStudio(); }
+    function setOvPerfQuery(q) { ovPerfLogQuery = q; renderOvernightStudio(); }
+    function setOvNavPrompt(p) { ovNavPrompt = p; renderOvernightStudio(); }
+
+    function sendOvNavCmd(cmd) {
+      if (cmd === "left") ovNavCardIdx = (ovNavCardIdx + 3) % 4;
+      if (cmd === "right") ovNavCardIdx = (ovNavCardIdx + 1) % 4;
+      if (cmd === "lb") ovNavTabIdx = (ovNavTabIdx + 2) % 3;
+      if (cmd === "rb") ovNavTabIdx = (ovNavTabIdx + 1) % 3;
+      if (cmd === "y") ovNavDrawerOpen = !ovNavDrawerOpen;
+      if (cmd === "b") ovNavDrawerOpen = false;
+      const labels = { left: "Carousel Left", right: "Carousel Right", lb: "Previous Tab", rb: "Next Tab", a: "Confirm / Play", b: "Back / Close", x: "Open Spec Tune", y: "Toggle Controllers" };
+      ovNavLastAction = labels[cmd] || cmd;
+      renderOvernightStudio();
+    }
+
+    function renderOvSparklineSVG(frames, h = 92) {
+      const w = 480;
+      const maxMs = 34;
+      const y16 = +(h * (1 - 16.67 / maxMs)).toFixed(1);
+      const pts = frames.map((ms, i) => {
+        const x = +((i / (frames.length - 1)) * w).toFixed(1);
+        const y = +(h * (1 - Math.min(maxMs, ms) / maxMs)).toFixed(1);
+        return `${x},${y}`;
+      }).join(" ");
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full" style="height:${h}px" fill="none">
+        <line x1="0" y1="${y16}" x2="${w}" y2="${y16}" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4" stroke-width="1"/>
+        <polyline points="${pts}" stroke="#1c72e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function getOvCurrentList() {
+      return [OV_SPLASH_VARS, OV_TESTER_VARS, OV_PLAY_VARS, OV_PERF_VARS, OV_NAV_VARS][ovActiveTab];
+    }
+
+    function selectOvernightTab(tabIdx) {
+      if (ovSplashRaf) { cancelAnimationFrame(ovSplashRaf); ovSplashRaf = null; }
+      if (ovSweepRaf) { cancelAnimationFrame(ovSweepRaf); ovSweepRaf = null; }
+      ovActiveTab = tabIdx;
+      renderOvernightStudio();
+      if (tabIdx === 0) replaySplashAnim();
+    }
+
+    function selectOvernightVariant(idx) {
+      ovVarIdx[ovActiveTab] = idx;
+      renderOvernightStudio();
+      if (ovActiveTab === 0) replaySplashAnim();
+    }
+
+    function renderOvernightStudio() {
+      [0, 1, 2, 3, 4].forEach(i => {
+        const b = document.getElementById("ovTab-" + i);
+        if (b) { b.classList.toggle("is-on", i === ovActiveTab); b.classList.toggle("muted", i !== ovActiveTab); }
+      });
+
+      const list = getOvCurrentList();
+      const vIdx = ovVarIdx[ovActiveTab];
+      const spec = list[vIdx];
+      const stage = document.getElementById("ovMainStage");
+      const strip = document.getElementById("ovVariantStrip");
+      if (!stage || !strip) return;
+
+      // Render active studio stage
+      if (ovActiveTab === 0) {
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+            <div class="lg:col-span-6 flex flex-col items-center gap-4">
+              <div class="w-full max-w-[460px] h-[340px] rounded-[28px] border border-[var(--drawer-hairline)] bg-[#0b0d12] flex flex-col items-center justify-center gap-5 px-6">
+                <div id="ovSplashCanvas" class="w-[128px] h-[128px]">${renderChoreographedSplashSVG(vIdx, ovSplashProgress, "ovsp_live")}</div>
+                <p id="ovSplashWordmark" class="text-[22px] font-semibold tracking-[-0.03em] text-white" style="opacity:0">SteaMetal</p>
+                <p id="ovSplashPhase" class="text-[11px] text-white/50 tracking-wide">Phase 1 · Official Steam Crank Appears</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="replaySplashAnim()" class="tactile cta-solid px-4 py-2 rounded-full text-xs font-semibold cursor-pointer">Replay (Space)</button>
+                <button id="ovSplashSlowBtn" onclick="toggleSplashSlow()" class="tactile glass pill-toggle ${ovSplashSlow ? "is-on" : ""} px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">${ovSplashSlow ? "0.5x Slow-Mo: On" : "0.5x Slow-Mo"}</button>
+                <div class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs">
+                  <span class="muted">Scrub</span>
+                  <input id="ovSplashScrub" type="range" min="0" max="100" value="${Math.round(ovSplashProgress * 100)}" oninput="scrubSplashAnim(parseInt(this.value,10))" class="w-24 accent-[#1c72e2] cursor-pointer"/>
+                  <span id="ovSplashPct" class="tabular-nums font-semibold w-8 text-right">${Math.round(ovSplashProgress * 100)}%</span>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-6 space-y-5">
+              <div class="space-y-2.5">
+                <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Splash ${spec.idx} of 06 · Steam Appears, Then M Arrives</p>
+                <h1 class="text-[38px] sm:text-[42px] font-semibold tracking-[-0.032em] leading-[1.06]">${spec.name}</h1>
+                <p class="text-[15px] muted leading-relaxed max-w-lg">${spec.desc}</p>
+              </div>
+              <p class="text-xs muted max-w-md leading-relaxed">Built with your exact 1.07x pure round SteaMetal vector and destinationOut 6.8pt halo moat. Drag the Scrub slider to inspect the exact handoff between Steam and titanium M.</p>
+            </div>
+          </div>`;
+      } else if (ovActiveTab === 1) {
+        const errPct = computeOvCircAvgErr().toFixed(1);
+        const btnCls = id => ovTestPressed.has(id)
+          ? "bg-[#1c72e2] text-white"
+          : "bg-[var(--drawer-pill-bg)] opacity-85 hover:opacity-100";
+        const navyTop = vIdx === 2 ? "bg-[#162a45] text-white" : "bg-[var(--drawer-soft-bg)]";
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-start gap-6">
+            <!-- Minimal Connected Controllers Drawer (Just Listed + Configure) -->
+            <div class="lg:col-span-4 rounded-[26px] border border-[var(--drawer-hairline)] p-5 flex flex-col justify-between gap-5" style="background:var(--drawer-bg-cut)">
+              <div>
+                <div class="pb-3.5 border-b border-[var(--drawer-hairline)] flex items-center justify-between">
+                  <h3 class="text-[16px] font-semibold tracking-tight">Controllers</h3>
+                  <span class="opacity-55 text-sm">×</span>
+                </div>
+                <div class="space-y-2.5 pt-4">
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-3 flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background:var(--drawer-bg-cut)">${renderDrawerHwSVG(0, 24, false, "var(--drawer-bg-cut)")}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5"><span class="text-[13px] font-semibold truncate">Xbox Wireless</span>${renderDrawerConnSVG(false, false, 0.84)}</div>
+                      <div class="text-[11px] muted flex items-center gap-1">${renderDrawerBattSVG(84, false)}<span>84%</span></div>
+                    </div>
+                    <button onclick="simulateOvCircularitySweep()" class="tactile px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--drawer-pill-bg)] cursor-pointer">Configure</button>
+                  </div>
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-3 flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background:var(--drawer-bg-cut)">${renderDrawerHwSVG(1, 24, false, "var(--drawer-bg-cut)")}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5"><span class="text-[13px] font-semibold truncate">DualSense</span>${renderDrawerConnSVG(true, false, 0.84)}</div>
+                      <div class="text-[11px] muted">Connected</div>
+                    </div>
+                    <button onclick="simulateOvCircularitySweep()" class="tactile px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--drawer-pill-bg)] cursor-pointer">Configure</button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-center pt-4">
+                <span class="bt-cta-btn bt-cta-navy px-5 py-2 text-[12px]">${renderBtRuneSolidSVG(0.84)}<span>Bluetooth Settings</span></span>
+              </div>
+            </div>
+
+            <!-- Live Gamepad Tester Window (HardwareTester + WebCamMicTest idea, pure SteaMetal flat 2D) -->
+            <div class="lg:col-span-8 rounded-[26px] border border-[var(--drawer-hairline)] p-5 space-y-4" style="background:var(--drawer-bg-cut)">
+              <div class="rounded-[18px] ${navyTop} px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  ${renderDrawerHwSVG(0, 26, vIdx === 2, vIdx === 2 ? "#162a45" : "var(--drawer-stage-cut)")}
+                  <div>
+                    <p class="text-[14px] font-semibold leading-tight">Xbox Wireless · ${spec.name}</p>
+                    <p class="text-[11px] ${vIdx === 2 ? "text-white/70" : "muted"} tabular-nums">84% Battery · 250 Hz (4.0 ms) · Click buttons or Sweep 360°</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold ${vIdx === 2 ? "bg-white/15 text-white" : "bg-[var(--drawer-pill-bg)]"}">${ovTestRumbleMsg}</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-6 space-y-3">
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-3.5 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3 text-[11px]">
+                      <div><div class="flex justify-between mb-1"><span class="font-semibold">LT</span><span class="muted tabular-nums">${ovTestLT.toFixed(2)}</span></div><div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full bg-[#1c72e2]" style="width:${ovTestLT * 100}%"></div></div></div>
+                      <div><div class="flex justify-between mb-1"><span class="font-semibold">RT</span><span class="muted tabular-nums">${ovTestRT.toFixed(2)}</span></div><div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full bg-[#1c72e2]" style="width:${ovTestRT * 100}%"></div></div></div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+                      ${["lb", "view", "menu", "rb"].map(b => `<button onclick="toggleOvTestBtn('${b}')" class="py-1 rounded-full cursor-pointer ${btnCls(b)}">${b.toUpperCase()}</button>`).join("")}
+                    </div>
+                  </div>
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-4 flex items-center justify-between gap-2">
+                    <div class="grid grid-cols-3 gap-1 w-[74px] text-[9px]">
+                      <span></span><button onclick="toggleOvTestBtn('up')" class="w-6 h-6 rounded-md cursor-pointer ${btnCls("up")}">▲</button><span></span>
+                      <button onclick="toggleOvTestBtn('left')" class="w-6 h-6 rounded-md cursor-pointer ${btnCls("left")}">◀</button><span class="w-6 h-6 rounded-md bg-current/5"></span><button onclick="toggleOvTestBtn('right')" class="w-6 h-6 rounded-md cursor-pointer ${btnCls("right")}">▶</button>
+                      <span></span><button onclick="toggleOvTestBtn('down')" class="w-6 h-6 rounded-md cursor-pointer ${btnCls("down")}">▼</button><span></span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                      ${renderDrawerHwSVG(0, 74, false, "var(--drawer-stage-cut)")}
+                      <div class="flex gap-1.5 text-[10px] font-semibold">
+                        <button onclick="toggleOvTestBtn('l3')" class="px-2.5 py-0.5 rounded-full cursor-pointer ${btnCls("l3")}">L3</button>
+                        <button onclick="toggleOvTestBtn('r3')" class="px-2.5 py-0.5 rounded-full cursor-pointer ${btnCls("r3")}">R3</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1 w-[82px] text-[11px] font-semibold">
+                      <span></span><button onclick="toggleOvTestBtn('north')" class="w-6 h-6 rounded-full cursor-pointer ${btnCls("north")}">Y</button><span></span>
+                      <button onclick="toggleOvTestBtn('west')" class="w-6 h-6 rounded-full cursor-pointer ${btnCls("west")}">X</button><span></span><button onclick="toggleOvTestBtn('east')" class="w-6 h-6 rounded-full cursor-pointer ${btnCls("east")}">B</button>
+                      <span></span><button onclick="toggleOvTestBtn('south')" class="w-6 h-6 rounded-full cursor-pointer ${btnCls("south")}">A</button><span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="md:col-span-6 space-y-3">
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-[12px] font-semibold">Stick Circularity &amp; Drift</span>
+                      <button onclick="simulateOvCircularitySweep()" class="text-[11px] font-semibold text-[#1c72e2] cursor-pointer">Simulate 360° Sweep</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                      <div class="flex flex-col items-center">${renderOvRadarSVG(ovTestLeftStick, true, 102)}<p class="text-[10.5px] muted tabular-nums">L · Avg Err ${errPct}%</p></div>
+                      <div class="flex flex-col items-center">${renderOvRadarSVG(ovTestRightStick, true, 102)}<p class="text-[10.5px] muted tabular-nums">R · X ${ovTestRightStick.x} Y ${ovTestRightStick.y}</p></div>
+                    </div>
+                  </div>
+                  <div class="rounded-[18px] bg-[var(--drawer-soft-bg)] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between text-[11.5px]"><span class="font-medium">Stick Deadzone</span><span class="muted font-semibold tabular-nums">${ovTestDeadzone}%</span></div>
+                    <input type="range" min="0" max="25" value="${ovTestDeadzone}" oninput="setOvTestDeadzone(parseInt(this.value,10))" class="w-full accent-[#1c72e2] cursor-pointer"/>
+                    <div class="flex items-center justify-between text-[11.5px] pt-1">
+                      <span class="font-medium">Haptic Rumble Test</span>
+                      <div class="flex gap-1.5">
+                        <button onclick="triggerOvRumble('Left Heavy')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-pill-bg)] text-[10.5px] font-semibold cursor-pointer">Left</button>
+                        <button onclick="triggerOvRumble('Right Light')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-pill-bg)] text-[10.5px] font-semibold cursor-pointer">Right</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11.5px] muted">${spec.desc}</p>
+            </div>
+          </div>`;
+      } else if (ovActiveTab === 2) {
+        const mac = OV_MAC_TIERS[ovMacTier];
+        const g = OV_PLAY_GAMES[ovPlayGame];
+        const r = evalOvPlayability(ovMacTier, ovPlayGame);
+        const memPct = Math.min(100, Math.round((g.mem / r.pool) * 100));
+        const diskPct = Math.min(100, Math.round((r.reqDisk / Math.max(1, mac.free)) * 100));
+        const isNavy = vIdx === 2;
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+            <div class="lg:col-span-7 space-y-3.5">
+              <div class="rounded-[26px] border border-[var(--drawer-hairline)] overflow-hidden" style="background:var(--drawer-bg-cut)">
+                <div class="${isNavy ? "bg-[#162a45] text-white" : ""} px-6 pt-5 pb-4 border-b border-[var(--drawer-hairline)] flex items-center justify-between gap-3">
+                  <div>
+                    <h3 class="text-[18px] font-semibold tracking-tight">${g.title}</h3>
+                    <p class="text-[11.5px] ${isNavy ? "text-white/70" : "muted"}">${mac.name} · ${mac.ram} GB Unified · ${mac.gpu} GPU · ${mac.free} GB free</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-[11.5px] font-semibold" style="background:${r.color}22;color:${r.color}">${r.verdict}</span>
+                </div>
+                <div class="p-6 space-y-4">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <p class="text-[20px] font-semibold tracking-tight">${r.headline}</p>
+                      <p class="text-[12.5px] muted leading-relaxed mt-1">${r.summary}</p>
+                    </div>
+                    ${vIdx === 4 ? `<div class="shrink-0 w-14 h-14 rounded-full border-2 flex items-center justify-center text-sm font-semibold tabular-nums" style="border-color:${r.color};color:${r.color}">${r.score}</div>` : ""}
+                  </div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-[16px] bg-[var(--drawer-soft-bg)] p-3"><p class="text-[10.5px] muted">Estimated FPS</p><p class="text-[15px] font-semibold tabular-nums mt-0.5">${r.fps ? r.fps + " FPS" : "Blocked"}</p><p class="text-[10.5px] muted">${r.low1 ? "1% Low " + r.low1 : "Kernel Gate"}</p></div>
+                    <div class="rounded-[16px] bg-[var(--drawer-soft-bg)] p-3"><p class="text-[10.5px] muted">Recommended</p><p class="text-[15px] font-semibold mt-0.5">${r.res}</p><p class="text-[10.5px] muted">${g.backend}</p></div>
+                    <div class="rounded-[16px] bg-[var(--drawer-soft-bg)] p-3"><p class="text-[10.5px] muted">MetalFX</p><p class="text-[15px] font-semibold mt-0.5">${r.mfx}</p><p class="text-[10.5px] muted">Score ${r.score}/100</p></div>
+                  </div>
+                  <div class="rounded-[16px] bg-[var(--drawer-soft-bg)] p-3.5 space-y-2.5 text-[11.5px]">
+                    <div>
+                      <div class="flex justify-between mb-1"><span>Unified Memory Pool</span><span class="tabular-nums ${g.mem > r.pool * 0.94 ? "text-[#f26d78]" : "muted"}">${g.mem.toFixed(1)} GB needed / ${r.pool.toFixed(1)} GB usable</span></div>
+                      <div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full" style="width:${memPct}%;background:${g.mem > r.pool * 0.94 ? "#f26d78" : "#1c72e2"}"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between mb-1"><span>Storage (Game + Shaders)</span><span class="tabular-nums ${r.reqDisk > mac.free ? "text-[#f26d78]" : "muted"}">${r.reqDisk.toFixed(1)} GB needed / ${mac.free} GB free</span></div>
+                      <div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full" style="width:${diskPct}%;background:${r.reqDisk > mac.free ? "#f26d78" : "#1c72e2"}"></div></div>
+                    </div>
+                  </div>
+                  <div class="space-y-1 text-[12px] opacity-85">${r.tips.map(t => `<p>${t}</p>`).join("")}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="glass p-1 rounded-full flex flex-wrap gap-0.5 text-[11px] font-medium">
+                  ${OV_MAC_TIERS.map((m, i) => `<button onclick="setOvMacTier(${i})" class="pill-toggle ${i === ovMacTier ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${m.name}</button>`).join("")}
+                </div>
+                <div class="glass p-1 rounded-full flex flex-wrap gap-0.5 text-[11px] font-medium">
+                  ${OV_PLAY_GAMES.map((gm, i) => `<button onclick="setOvPlayGame(${i})" class="pill-toggle ${i === ovPlayGame ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${gm.title}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-4">
+              <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Playability ${spec.idx} of 06 · 5-Loop Pre-Install Spec Engine</p>
+              <h1 class="text-[36px] sm:text-[40px] font-semibold tracking-[-0.032em] leading-[1.06]">${spec.name}</h1>
+              <p class="text-[14.5px] muted leading-relaxed">${spec.desc}</p>
+              <p class="text-xs muted leading-relaxed">Switch Mac tiers (M1 8GB, M4 16GB, M4 Max 64GB, Low Disk) and games (including Kernel EAC Apex Legends) to see all 5 optimization loops evaluate live before installation.</p>
+            </div>
+          </div>`;
+      } else if (ovActiveTab === 3) {
+        const filteredLogs = OV_SAMPLE_LOGS.filter(l => (ovPerfLogFilter === "All" || l.cat === ovPerfLogFilter) && (!ovPerfLogQuery || l.msg.toLowerCase().includes(ovPerfLogQuery.toLowerCase())));
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Performance ${spec.idx} of 06 · Live FPS, Usage, Background &amp; Logs</p>
+                <h2 class="text-[28px] font-semibold tracking-[-0.03em]">${spec.name}</h2>
+              </div>
+              <p class="text-xs muted max-w-md">${spec.desc}</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7 rounded-[24px] border border-[var(--drawer-hairline)] p-5 space-y-3" style="background:var(--drawer-bg-cut)">
+                <div class="flex items-baseline justify-between">
+                  <div><p class="text-[14px] font-semibold">Frame Pacing &amp; FPS</p><p class="text-[11px] muted">Apple M4 · 1920x1080 · L1 Ring Quickselect (18.4 us)</p></div>
+                  <div class="flex items-baseline gap-1"><span class="text-[30px] font-semibold tabular-nums tracking-tight">60</span><span class="text-xs muted font-semibold">FPS</span></div>
+                </div>
+                <div class="rounded-[16px] bg-[var(--drawer-soft-bg)] px-3 py-2">${renderOvSparklineSVG(ovPerfFrames, 88)}</div>
+                <div class="grid grid-cols-5 gap-2 text-[11px]">
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] p-2"><p class="muted">Avg FPS</p><p class="font-semibold tabular-nums">59.6</p></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] p-2"><p class="muted">1% Low</p><p class="font-semibold tabular-nums">46.7</p></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] p-2"><p class="muted">p50</p><p class="font-semibold tabular-nums">16.72 ms</p></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] p-2"><p class="muted">p99</p><p class="font-semibold tabular-nums">21.40 ms</p></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] p-2"><p class="muted">Stutters</p><p class="font-semibold tabular-nums">0</p></div>
+                </div>
+              </div>
+              <div class="lg:col-span-5 rounded-[24px] border border-[var(--drawer-hairline)] p-5 space-y-3.5" style="background:var(--drawer-bg-cut)">
+                <div class="flex items-center justify-between"><p class="text-[14px] font-semibold">Current Usage</p><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:#30c48d22;color:#30c48d">Cool</span></div>
+                <div class="space-y-1"><div class="flex justify-between text-xs"><span>Apple Silicon GPU</span><span class="font-semibold tabular-nums">68%</span></div><div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full bg-[#1c72e2]" style="width:68%"></div></div><p class="text-[10.5px] muted">Renderer 64% · Tiler 28% · 2140 MB active (15.7 us poll)</p></div>
+                <div class="space-y-1"><div class="flex justify-between text-xs"><span>CPU Utilization</span><span class="font-semibold tabular-nums">24%</span></div><div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full bg-[#1c72e2]" style="width:24%"></div></div><p class="text-[10.5px] muted">4P + 6E cores · Mach delta ticks (4.6 us)</p></div>
+                <div class="space-y-1"><div class="flex justify-between text-xs"><span>Unified Memory</span><span class="font-semibold tabular-nums">9.4 / 16 GB</span></div><div class="h-1.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full bg-[#1c72e2]" style="width:58%"></div></div><p class="text-[10.5px] muted">Compressed 1.2 GB · App 62 MB · Metal Limit 10.7 GB</p></div>
+              </div>
+              <div class="lg:col-span-5 rounded-[24px] border border-[var(--drawer-hairline)] p-5 space-y-2.5" style="background:var(--drawer-bg-cut)">
+                <div class="flex justify-between items-center"><p class="text-[14px] font-semibold">Background Activity</p><span class="text-[11px] muted">2 active</span></div>
+                <div class="space-y-2 text-xs">
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] px-3 py-2 flex justify-between"><div><p class="font-medium">SteaMetal Native Core</p><p class="text-[10.5px] muted">Metal UI, telemetry &amp; launcher</p></div><div class="text-right"><p class="text-[#1c72e2] font-semibold">Active</p><p class="text-[10.5px] muted tabular-nums">1.4% · 62 MB</p></div></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] px-3 py-2 flex justify-between"><div><p class="font-medium">GameController Hub</p><p class="text-[10.5px] muted">2 controllers · 250 Hz</p></div><div class="text-right"><p class="text-[#1c72e2] font-semibold">Connected</p><p class="text-[10.5px] muted tabular-nums">0.2% · 6 MB</p></div></div>
+                  <div class="rounded-xl bg-[var(--drawer-soft-bg)] px-3 py-2 flex justify-between"><div><p class="font-medium">Background Auto-Update</p><p class="text-[10.5px] muted">v0.4.0 · ETag 304 cached</p></div><div class="text-right"><p class="muted font-semibold">Standby</p><p class="text-[10.5px] muted tabular-nums">0.0% · 2 MB</p></div></div>
+                </div>
+              </div>
+              <div class="lg:col-span-7 rounded-[24px] border border-[var(--drawer-hairline)] p-5 space-y-3" style="background:var(--drawer-bg-cut)">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${["All", "Engine", "Metal", "Controller", "Updates", "Spec Check"].map(c => `<button onclick="setOvPerfFilter('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer ${ovPerfLogFilter === c ? "cta-solid" : "bg-[var(--drawer-soft-bg)] muted"}">${c}</button>`).join("")}
+                  </div>
+                  <input type="text" value="${ovPerfLogQuery}" oninput="setOvPerfQuery(this.value)" placeholder="Filter logs..." class="px-3 py-1 rounded-full text-[11px] bg-[var(--drawer-soft-bg)] outline-none w-36"/>
+                </div>
+                <div class="space-y-1.5 text-[11.5px]">
+                  ${filteredLogs.map(l => `<div class="rounded-lg bg-[var(--drawer-soft-bg)] px-3 py-1.5 flex gap-3"><span class="w-16 shrink-0 font-semibold ${l.level === "notice" ? "text-[#1c72e2]" : "muted"}">${l.cat}</span><span class="opacity-90 truncate">${l.msg}</span></div>`).join("")}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const glyphs = ovNavPrompt === "PS"
+          ? { a: "×", b: "○", x: "□", y: "△", lb: "L1", rb: "R1" }
+          : (ovNavPrompt === "Switch"
+            ? { a: "B", b: "A", x: "Y", y: "X", lb: "L", rb: "R" }
+            : { a: "A", b: "B", x: "X", y: "Y", lb: "LB", rb: "RB" });
+        const navTabs = ["Library", "Performance", "System"];
+        const navGames = ["It Takes Two", "Death's Door", "Hollow Knight", "Hades II"];
+        const hintBg = vIdx === 3 ? "bg-[#162a45] text-white" : "glass";
+        const hintItems = vIdx === 4
+          ? [[glyphs.a, "Play"], [glyphs.b, "Back"]]
+          : [[glyphs.a, "Play"], [glyphs.x, "Tune"], [glyphs.y, "Controllers"], [`${glyphs.lb}/${glyphs.rb}`, "Tabs"], [glyphs.b, "Back"]];
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="rounded-[26px] border border-[var(--drawer-hairline)] p-6 space-y-6 relative overflow-hidden" style="background:var(--drawer-bg-cut)">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold">SteaMetal</span>
+                  <div class="flex items-center gap-5">
+                    ${navTabs.map((t, i) => `<span class="${i === ovNavTabIdx ? "font-semibold border-b-2 border-current pb-1" : "muted"}">${t}</span>`).join("")}
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full ${ovNavDrawerOpen ? "bg-[#1c72e2] text-white" : "bg-[var(--drawer-soft-bg)] muted"} text-[11px] font-medium">${ovNavDrawerOpen ? "Drawer Open" : "Controllers"}</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2.5 py-4">
+                  ${navGames.map((title, i) => `
+                    <div class="rounded-[18px] p-4 text-center bg-[var(--drawer-soft-bg)] transition-all ${i === ovNavCardIdx ? "ring-2 ring-[#1c72e2] scale-[1.03]" : "opacity-55"}">
+                      <p class="text-[12px] font-semibold truncate">${title}</p>
+                      <p class="text-[10.5px] muted mt-1">${i === ovNavCardIdx ? `${glyphs.a} Play` : "Ready"}</p>
+                    </div>`).join("")}
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <div class="${hintBg} px-3.5 py-1.5 rounded-full inline-flex items-center gap-3 text-[11px]">
+                    ${hintItems.map(([k, lbl]) => `<span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-current/15 font-semibold text-[10px]">${k}</span><span class="${vIdx === 3 ? "text-white/75" : "muted"}">${lbl}</span></span>`).join("")}
+                  </div>
+                  <span class="text-[11px] muted">${ovNavLastAction}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                <div class="glass p-1 rounded-full flex gap-0.5 font-medium">
+                  ${["Xbox", "PS", "Switch"].map(p => `<button onclick="setOvNavPrompt('${p}')" class="pill-toggle ${ovNavPrompt === p ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">${p}</button>`).join("")}
+                </div>
+                <div class="glass p-1 rounded-full flex gap-1 font-semibold">
+                  <button onclick="sendOvNavCmd('lb')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">${glyphs.lb}</button>
+                  <button onclick="sendOvNavCmd('left')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">◀</button>
+                  <button onclick="sendOvNavCmd('right')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">▶</button>
+                  <button onclick="sendOvNavCmd('rb')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">${glyphs.rb}</button>
+                  <button onclick="sendOvNavCmd('a')" class="px-2.5 py-1 rounded-full bg-[#1c72e2] text-white cursor-pointer">${glyphs.a}</button>
+                  <button onclick="sendOvNavCmd('y')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">${glyphs.y}</button>
+                  <button onclick="sendOvNavCmd('b')" class="px-2.5 py-1 rounded-full bg-[var(--drawer-soft-bg)] cursor-pointer">${glyphs.b}</button>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-4">
+              <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Gamepad Nav ${spec.idx} of 06 · 100% Controller-Only Control</p>
+              <h1 class="text-[36px] sm:text-[40px] font-semibold tracking-[-0.032em] leading-[1.06]">${spec.name}</h1>
+              <p class="text-[14.5px] muted leading-relaxed">${spec.desc}</p>
+              <p class="text-xs muted leading-relaxed">Click the simulated gamepad buttons below the preview to drive tabs, carousel focus, and the Controllers drawer without touching a mouse, and switch Xbox / PlayStation / Switch glyphs live.</p>
+            </div>
+          </div>`;
+      }
+
+      // Render bottom 6-up variant strip
+      strip.innerHTML = list.map((item, idx) => `
+        <button onclick="selectOvernightVariant(${idx})" class="concept-card ${idx === vIdx ? "is-active" : ""} flex flex-col items-center gap-2 p-3 text-center">
+          <div class="w-full h-11 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center text-[11px] font-semibold ${idx === vIdx ? "text-[#1c72e2]" : "muted"}">
+            ${ovActiveTab === 0 ? `<div class="scale-[0.30] origin-center">${renderChoreographedSplashSVG(idx, 0.56, "ovth_" + idx)}</div>` : item.idx}
+          </div>
+          <div class="min-w-0 w-full">
+            <p class="text-[11px] muted leading-none mb-1">${item.idx}</p>
+            <p class="text-xs font-semibold tracking-tight truncate">${item.short}</p>
+          </div>
+        </button>`).join("");
+    }
+
+    function enterOvernightStudio() {
+      clearTimers();
+      activeStage = 6;
+      setLiveScene("sceneOvernight");
+      updateStageThumb();
+      const topG = document.getElementById("ovTopGlyph");
+      if (topG && !topG.innerHTML) topG.innerHTML = renderLogoSVG(0, "ov_top", 28);
+      renderOvernightStudio();
+      if (ovActiveTab === 0) replaySplashAnim();
     }
 
     document.addEventListener("click", (e) => {
@@ -6427,7 +7223,7 @@
       toggleControllerPanel(false);
     });
 
-    // Boot Prototype (Opens directly on Element 04b: Controllers Side Drawer Interior Studio!)
+    // Boot Prototype (Opens directly on Morning Selection Hub with all 5 x 6 interactive studios!)
     buildConceptStrip();
     buildQrPresetStrip();
     buildDrawerStudioStrip();
@@ -6438,7 +7234,7 @@
     syncCtrlIconRender();
     setLibraryCount(12);
     toggleControllerPanel(false);
-    enterCtrlStudio();
+    enterOvernightStudio();
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
