@@ -477,4 +477,157 @@ final class SteaMetalTests: XCTestCase {
         model.closeControllersPanel()
         XCTAssertFalse(model.isControllersPanelOpen)
     }
+
+    // MARK: - 10. Adaptive Library Count Physics (0 / 1 / 2 / 3 / 4 / 5 / 12 Games)
+
+    func testAdaptiveCountCircularThresholdAndSignedOffsets() {
+        for count in [0, 1, 2, 3, 4] {
+            XCTAssertFalse(CarouselLayoutEngine.isCircular(count: count))
+        }
+        for count in [5, 12] {
+            XCTAssertTrue(CarouselLayoutEngine.isCircular(count: count))
+        }
+
+        // 1 game: single centered Deep Cast hero card
+        let single = CarouselLayoutEngine.layout(index: 0, activeIndex: 0, count: 1, viewportWidth: 1220, isDark: true)
+        XCTAssertEqual(single.signedDistance, 0)
+        XCTAssertEqual(single.offsetX, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(single.offsetY, -4.0, accuracy: 1e-6)
+        XCTAssertEqual(single.scale, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(single.opacity, 1.0, accuracy: 1e-6)
+        XCTAssertTrue(single.isActive)
+
+        // 2 games: strictly linear signed offsets (zero fake circular wrap)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 0, count: 2), 0)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 1, activeIndex: 0, count: 2), 1)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 1, count: 2), -1)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 1, activeIndex: 1, count: 2), 0)
+
+        // 3 games: bounded linear deck
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 2, activeIndex: 0, count: 3), 2)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 2, count: 3), -2)
+
+        // 4 games: still bounded linear (index 3 stays +3 right of 0, never wraps to -1)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 3, activeIndex: 0, count: 4), 3)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 3, count: 4), -3)
+        let card3Of4 = CarouselLayoutEngine.layout(index: 3, activeIndex: 0, count: 4, viewportWidth: 1220, isDark: true)
+        XCTAssertFalse(card3Of4.suppressTransition)
+
+        // 5 games: crosses circular threshold (index 4 wraps to -1 left of 0)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 4, activeIndex: 0, count: 5), -1)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 4, count: 5), 1)
+
+        // 12 games: infinite circular wrap
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 11, activeIndex: 0, count: 12), -1)
+        XCTAssertEqual(CarouselLayoutEngine.signedDistance(index: 0, activeIndex: 11, count: 12), 1)
+    }
+
+    func testAdaptiveStepClampingBounceAndWrapping() {
+        // 0 and 1 games: stay clamped with zero bounce
+        XCTAssertEqual(CarouselLayoutEngine.resolveStep(current: 0, delta: 1, count: 0), CarouselStepOutcome(nextIndex: 0, hitBoundary: false, bounceOffsetX: 0))
+        XCTAssertEqual(CarouselLayoutEngine.resolveStep(current: 0, delta: 1, count: 1), CarouselStepOutcome(nextIndex: 0, hitBoundary: false, bounceOffsetX: 0))
+        XCTAssertEqual(CarouselLayoutEngine.resolveStep(current: 0, delta: -1, count: 1), CarouselStepOutcome(nextIndex: 0, hitBoundary: false, bounceOffsetX: 0))
+
+        // 2 games: bounded linear clamping + 14pt rubber-band nudge
+        let leftHit2 = CarouselLayoutEngine.resolveStep(current: 0, delta: -1, count: 2)
+        XCTAssertEqual(leftHit2, CarouselStepOutcome(nextIndex: 0, hitBoundary: true, bounceOffsetX: 14.0))
+
+        let moveRight2 = CarouselLayoutEngine.resolveStep(current: 0, delta: 1, count: 2)
+        XCTAssertEqual(moveRight2, CarouselStepOutcome(nextIndex: 1, hitBoundary: false, bounceOffsetX: 0))
+
+        let rightHit2 = CarouselLayoutEngine.resolveStep(current: 1, delta: 1, count: 2)
+        XCTAssertEqual(rightHit2, CarouselStepOutcome(nextIndex: 1, hitBoundary: true, bounceOffsetX: -14.0))
+
+        // 3 & 4 games: bounded at edges, free in middle
+        XCTAssertTrue(CarouselLayoutEngine.resolveStep(current: 2, delta: 1, count: 3).hitBoundary)
+        XCTAssertFalse(CarouselLayoutEngine.resolveStep(current: 1, delta: 1, count: 3).hitBoundary)
+        XCTAssertTrue(CarouselLayoutEngine.resolveStep(current: 0, delta: -1, count: 4).hitBoundary)
+        XCTAssertTrue(CarouselLayoutEngine.resolveStep(current: 3, delta: 1, count: 4).hitBoundary)
+
+        // 5 & 12 games: infinite circular wrap, never hits boundary
+        let wrapLeft5 = CarouselLayoutEngine.resolveStep(current: 0, delta: -1, count: 5)
+        XCTAssertEqual(wrapLeft5, CarouselStepOutcome(nextIndex: 4, hitBoundary: false, bounceOffsetX: 0))
+
+        let wrapRight5 = CarouselLayoutEngine.resolveStep(current: 4, delta: 1, count: 5)
+        XCTAssertEqual(wrapRight5, CarouselStepOutcome(nextIndex: 0, hitBoundary: false, bounceOffsetX: 0))
+
+        let wrapLeft12 = CarouselLayoutEngine.resolveStep(current: 0, delta: -1, count: 12)
+        XCTAssertEqual(wrapLeft12, CarouselStepOutcome(nextIndex: 11, hitBoundary: false, bounceOffsetX: 0))
+    }
+
+    func testAdaptiveStepButtonsProgressBarAndAllGamesHeaderVisibility() {
+        // 0 and 1 games: hide < / > step buttons and hide bottom progress segments
+        for count in [0, 1] {
+            let state = CarouselLayoutEngine.stepButtonState(activeIndex: 0, count: count)
+            XCTAssertFalse(state.showStepButtons)
+            XCTAssertFalse(state.showProgressSegments)
+            XCTAssertFalse(state.canStepPrevious)
+            XCTAssertFalse(state.canStepNext)
+        }
+
+        // 2 games: index 0 dims < only; index 1 dims > only
+        let s2Left = CarouselLayoutEngine.stepButtonState(activeIndex: 0, count: 2)
+        XCTAssertTrue(s2Left.showStepButtons)
+        XCTAssertTrue(s2Left.showProgressSegments)
+        XCTAssertTrue(s2Left.isPreviousDimmed)
+        XCTAssertFalse(s2Left.isNextDimmed)
+
+        let s2Right = CarouselLayoutEngine.stepButtonState(activeIndex: 1, count: 2)
+        XCTAssertTrue(s2Right.showStepButtons)
+        XCTAssertFalse(s2Right.isPreviousDimmed)
+        XCTAssertTrue(s2Right.isNextDimmed)
+
+        // 3 games: middle index has both arrows active
+        let s3Mid = CarouselLayoutEngine.stepButtonState(activeIndex: 1, count: 3)
+        XCTAssertTrue(s3Mid.showStepButtons)
+        XCTAssertFalse(s3Mid.isPreviousDimmed)
+        XCTAssertFalse(s3Mid.isNextDimmed)
+
+        // 5 and 12 games: arrows never dim even at 0 or count - 1
+        for count in [5, 12] {
+            let atStart = CarouselLayoutEngine.stepButtonState(activeIndex: 0, count: count)
+            let atEnd = CarouselLayoutEngine.stepButtonState(activeIndex: count - 1, count: count)
+            XCTAssertTrue(atStart.canStepPrevious && atStart.canStepNext)
+            XCTAssertTrue(atEnd.canStepPrevious && atEnd.canStepNext)
+            XCTAssertTrue(atStart.showProgressSegments)
+        }
+
+        // Header All Games button hidden when open OR when 0 games
+        XCTAssertFalse(CarouselLayoutEngine.shouldShowAllGamesButton(isAllGamesOpen: false, gameCount: 0))
+        XCTAssertFalse(CarouselLayoutEngine.shouldShowAllGamesButton(isAllGamesOpen: true, gameCount: 12))
+        XCTAssertTrue(CarouselLayoutEngine.shouldShowAllGamesButton(isAllGamesOpen: false, gameCount: 1))
+        XCTAssertTrue(CarouselLayoutEngine.shouldShowAllGamesButton(isAllGamesOpen: false, gameCount: 12))
+    }
+
+    func testAllGamesDynamicPlaceholderAndContextAwareEmptyMessages() {
+        XCTAssertEqual(GameLibrarySearchEngine.searchPlaceholder(for: 0), "Search 0 Steam games...")
+        XCTAssertEqual(GameLibrarySearchEngine.searchPlaceholder(for: 1), "Search 1 Steam game...")
+        XCTAssertEqual(GameLibrarySearchEngine.searchPlaceholder(for: 2), "Search 2 Steam games...")
+        XCTAssertEqual(GameLibrarySearchEngine.searchPlaceholder(for: 12), "Search 12 Steam games...")
+
+        let queryEmpty = GameLibrarySearchEngine.emptyStateCopy(filter: .all, query: "  Portal  ")
+        XCTAssertEqual(queryEmpty.message, "No games match \"Portal\".")
+        XCTAssertEqual(queryEmpty.resetButtonTitle, "Clear search")
+
+        let cloudEmpty = GameLibrarySearchEngine.emptyStateCopy(filter: .cloud, query: "")
+        XCTAssertEqual(cloudEmpty.message, "No cloud-only games in your library.")
+        XCTAssertEqual(cloudEmpty.resetButtonTitle, "Show all")
+
+        let installedEmpty = GameLibrarySearchEngine.emptyStateCopy(filter: .installed, query: "")
+        XCTAssertEqual(installedEmpty.message, "No installed games yet.")
+        XCTAssertEqual(installedEmpty.resetButtonTitle, "Show all")
+
+        let allEmpty = GameLibrarySearchEngine.emptyStateCopy(filter: .all, query: "")
+        XCTAssertEqual(allEmpty.message, "Your library is empty.")
+        XCTAssertNil(allEmpty.resetButtonTitle)
+    }
+
+    @MainActor
+    func testEmptyLibraryGuardsAllGamesAndHeroInfo() {
+        let model = AppFlowModel(games: [], initialBeat: .home)
+        model.openAllGames()
+        XCTAssertFalse(model.isAllGamesOpen)
+        model.toggleHeroInfo()
+        XCTAssertFalse(model.isHeroInfoExpanded)
+    }
 }
