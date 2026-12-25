@@ -3,16 +3,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/header-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/header-light.svg" />
-  <img src=".github/assets/header-light.svg" alt="m4run wordmark" width="248" height="56" />
+  <img src=".github/assets/header-light.svg" alt="SteaMetal wordmark" width="296" height="56" />
 </picture>
 
-<h1>m4run</h1>
+<h1>SteaMetal</h1>
 
 <p><strong>Apple Silicon 60 FPS Steam game runner, GPU guard, and nanosecond Metal frametime profiler.</strong></p>
 <p>Zero-dependency 560 KB Rust CLI + 99 KB universal Metal hook · Direct 1-hop DX11/DX12 to Metal · 0 MB Windows Steam Chromium</p>
 
 <p>
-  <a href="https://github.com/anandakrishnone/m4run/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/license-MIT-181A1F?style=flat&labelColor=0B0C0F" /><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/license-MIT-101114?style=flat&labelColor=F4F5F7" /><img src="https://img.shields.io/badge/license-MIT-101114?style=flat&labelColor=F4F5F7" alt="MIT license" /></picture></a>
+  <a href="https://github.com/anandakrishnone/steametal/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/license-MIT-181A1F?style=flat&labelColor=0B0C0F" /><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/license-MIT-101114?style=flat&labelColor=F4F5F7" /><img src="https://img.shields.io/badge/license-MIT-101114?style=flat&labelColor=F4F5F7" alt="MIT license" /></picture></a>
   <a href="#build-from-source"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/rust-0_crates-181A1F?style=flat&labelColor=0B0C0F" /><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/rust-0_crates-101114?style=flat&labelColor=F4F5F7" /><img src="https://img.shields.io/badge/rust-0_crates-101114?style=flat&labelColor=F4F5F7" alt="Zero external Rust crates" /></picture></a>
   <a href="#architecture"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/platform-Apple_Silicon_macOS-181A1F?style=flat&labelColor=0B0C0F" /><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/platform-Apple_Silicon_macOS-101114?style=flat&labelColor=F4F5F7" /><img src="https://img.shields.io/badge/platform-Apple_Silicon_macOS-101114?style=flat&labelColor=F4F5F7" alt="Apple Silicon macOS" /></picture></a>
   <a href="SKILL.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/agents-SKILL.md_+_llms.txt-181A1F?style=flat&labelColor=0B0C0F" /><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/agents-SKILL.md_+_llms.txt-101114?style=flat&labelColor=F4F5F7" /><img src="https://img.shields.io/badge/agents-SKILL.md_+_llms.txt-101114?style=flat&labelColor=F4F5F7" alt="Agent skill included" /></picture></a>
@@ -39,8 +39,8 @@
 </p>
 
 ```bash
-git clone https://github.com/anandakrishnone/m4run.git
-cd m4run
+git clone https://github.com/anandakrishnone/steametal.git
+cd steametal
 ./scripts/setup.sh            # builds m4run, compiles libm4bench.dylib, installs DXMT + WineCX + DepotDownloader
 m4run init-dxmt               # initializes WineCX 24.0.7 + Mach MSync + DXMT v0.81 prefix
 m4run download 1426210 --qr   # downloads It Takes Two natively on ARM64 (16 streams, 0 MB Chromium)
@@ -203,5 +203,6 @@ INSTALL_ENGINES=0 ./scripts/setup.sh              # rebuilds binary & universal 
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/footer-divider-light.svg" />
     <img src=".github/assets/footer-divider-light.svg" alt="" width="112" height="8" />
   </picture>
-  <p>Built for Apple Silicon with Rust, Metal, DXMT, WineCX, and DepotDownloader · MIT License</p>
+  <p>Built for Apple Silicon with Rust, Metal, DXMT, Wine 10, and DepotDownloader · MIT License</p>
+  <p><sub>Independent open-source macOS project. Not affiliated with Valve Corporation or Apple Inc.</sub></p>
 </div>
