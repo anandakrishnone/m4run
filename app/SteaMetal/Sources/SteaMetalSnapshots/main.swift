@@ -114,22 +114,54 @@ private struct SnapshotRunner {
             filename: "08_early_progress_light.png"
         )
 
-        // 09, 10 & 11: Locked Home Center Stage + Soft Focus + Deep Cast Carousel (Dark, Light & Flank Step)
+        // 09, 10 & 11: Locked Home Center Stage + Deep Cast + Minimal Symmetric Hero Bar (Closed)
         let snapshotGames = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
         try render(
-            HomeStageView(games: snapshotGames, activeGameIndex: .constant(0)),
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
             theme: .dark,
             filename: "09_home_carousel_deep_cast_dark.png"
         )
         try render(
-            HomeStageView(games: snapshotGames, activeGameIndex: .constant(0)),
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
             theme: .light,
             filename: "10_home_carousel_deep_cast_light.png"
         )
         try render(
-            HomeStageView(games: snapshotGames, activeGameIndex: .constant(2)),
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(2),
+                isInfoExpanded: .constant(false)
+            ),
             theme: .dark,
             filename: "11_home_carousel_deep_cast_step2_dark.png"
+        )
+
+        // 12 & 13: Locked Minimal Symmetric Hero Bar with On-Demand Info Whisper Pill Expanded
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(true)
+            ),
+            theme: .dark,
+            filename: "12_home_hero_info_open_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(8),
+                isInfoExpanded: .constant(true)
+            ),
+            theme: .light,
+            filename: "13_home_hero_info_open_light.png"
         )
     }
 
