@@ -23,45 +23,84 @@
     }
 
     .tactile {
-      transition: transform 280ms var(--spring-tactile), background-color 240ms ease, opacity 240ms ease, box-shadow 280ms ease;
+      transition: transform 240ms var(--spring-tactile), background-color 220ms ease, border-color 220ms ease, opacity 220ms ease;
     }
-    .tactile:hover { transform: translateY(-1.5px) scale(1.025); }
-    .tactile:active { transform: scale(0.955); }
+    .tactile:hover { opacity: 0.92; }
+    .tactile:active { transform: scale(0.97); }
 
-    /* Full-bleed App Surface */
+    /* Crisp Chevron Motion (Only >, never ->) */
+    .chev {
+      display: inline-block;
+      transition: transform 280ms var(--spring-tactile);
+    }
+    .btn-chev:hover .chev { transform: translateX(3px); }
+    .btn-chev:active .chev { transform: translateX(1px); }
+
+    /* Full-bleed App Surface (Pure Flat Matte Architecture - Zero 3D Shadows) */
     .app-root {
       position: fixed;
       inset: 0;
       overflow: hidden;
-      transition: background-color 520ms var(--spring-expand), color 520ms var(--spring-expand);
+      transition: background-color 480ms var(--spring-expand), color 480ms var(--spring-expand);
     }
     .app-root.theme-dark {
-      background: #08090c;
-      color: #f6f7f9;
+      background: #0a0b0e;
+      color: #f4f5f7;
     }
     .app-root.theme-light {
-      background: #f2f3f7;
+      background: #f5f6f8;
       color: #101217;
     }
 
+    /* Flat Architectural Pill Surface (Zero drop shadows, zero 3D bevels) */
     .glass {
-      backdrop-filter: blur(28px) saturate(165%);
-      -webkit-backdrop-filter: blur(28px) saturate(165%);
-      transition: background-color 420ms ease, box-shadow 420ms ease;
+      transition: background-color 320ms ease, border-color 320ms ease;
     }
     .theme-dark .glass {
-      background: rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
     .theme-light .glass {
-      background: rgba(255, 255, 255, 0.76);
-      box-shadow: 0 18px 48px -18px rgba(15, 20, 30, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      background: rgba(16, 18, 23, 0.045);
+      border: 1px solid rgba(16, 18, 23, 0.09);
     }
 
-    .theme-dark .muted { color: rgba(246, 247, 249, 0.56); }
-    .theme-light .muted { color: rgba(16, 18, 23, 0.52); }
+    .theme-dark .flat-ghost {
+      background: transparent;
+      color: rgba(244, 245, 247, 0.62);
+    }
+    .theme-dark .flat-ghost:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4f5f7;
+    }
+    .theme-light .flat-ghost {
+      background: transparent;
+      color: rgba(16, 18, 23, 0.56);
+    }
+    .theme-light .flat-ghost:hover {
+      background: rgba(16, 18, 23, 0.06);
+      color: #101217;
+    }
 
-    .theme-dark .cta-solid { background: #f6f7f9; color: #0a0b0e; }
+    .theme-dark .flat-secondary {
+      background: rgba(255, 255, 255, 0.075);
+      color: #f4f5f7;
+    }
+    .theme-dark .flat-secondary:hover {
+      background: rgba(255, 255, 255, 0.125);
+    }
+    .theme-light .flat-secondary {
+      background: rgba(16, 18, 23, 0.065);
+      color: #101217;
+    }
+    .theme-light .flat-secondary:hover {
+      background: rgba(16, 18, 23, 0.11);
+    }
+
+    .theme-dark .muted { color: rgba(244, 245, 247, 0.52); }
+    .theme-light .muted { color: rgba(16, 18, 23, 0.50); }
+
+    .theme-dark .cta-solid { background: #f4f5f7; color: #0a0b0e; }
     .theme-light .cta-solid { background: #101217; color: #ffffff; }
 
     /* Top Stage Switcher Capsule */
@@ -72,73 +111,24 @@
       border-radius: 9999px;
       transition: transform 420ms var(--spring-glide), width 420ms var(--spring-glide);
     }
-    .theme-dark .stage-thumb { background: rgba(255, 255, 255, 0.16); }
+    .theme-dark .stage-thumb { background: rgba(255, 255, 255, 0.14); }
     .theme-light .stage-thumb { background: rgba(16, 18, 23, 0.09); }
 
     /* ============================================================
-       SCENE 0: LOGO STUDIO (Full-Bleed Museum Hardware Showcase)
+       SCENE 0: LOGO STUDIO (Pure Flat Vector Showcase - Zero 3D)
        ============================================================ */
-    .studio-glow {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transition: opacity 600ms ease;
-    }
-    .theme-dark .studio-glow {
-      background:
-        radial-gradient(60% 55% at 34% 46%, rgba(160, 180, 220, 0.11) 0%, transparent 65%),
-        radial-gradient(50% 45% at 72% 35%, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
-    }
-    .theme-light .studio-glow {
-      background:
-        radial-gradient(60% 55% at 34% 46%, rgba(255, 255, 255, 0.95) 0%, transparent 65%),
-        radial-gradient(50% 45% at 72% 35%, rgba(15, 23, 42, 0.04) 0%, transparent 70%);
-    }
-
-    /* Interactive 3D Magnetic Hardware App Icon */
-    .hero-icon-stage {
-      perspective: 900px;
-    }
-    .hero-icon-tilt {
+    .hero-icon-flat {
       position: relative;
       width: 196px;
       height: 196px;
       border-radius: 9999px;
       overflow: hidden;
-      transform-style: preserve-3d;
-      transition: transform 520ms var(--spring-glide), box-shadow 520ms var(--spring-glide);
-      will-change: transform;
+      transition: transform 420ms var(--spring-glide);
       cursor: pointer;
     }
-    .hero-icon-tilt.is-tilting {
-      transition: transform 90ms linear, box-shadow 180ms ease;
-    }
-    .theme-dark .hero-icon-tilt {
-      box-shadow: 0 42px 88px -20px rgba(0, 0, 0, 0.90), 0 14px 32px -10px rgba(0, 0, 0, 0.70);
-    }
-    .theme-light .hero-icon-tilt {
-      box-shadow: 0 38px 78px -20px rgba(15, 20, 35, 0.30), 0 12px 26px -10px rgba(15, 20, 35, 0.16);
-    }
-    .hero-icon-glare {
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 320ms ease;
-      mix-blend-mode: overlay;
-    }
-    .hero-icon-tilt:hover .hero-icon-glare { opacity: 1; }
+    .hero-icon-flat:active { transform: scale(0.96); }
 
-    .squircle-img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      border-radius: 22.5%;
-    }
-
-    /* 3-Piece Detached Mark Spring Assembly Animation */
+    /* 3-Piece Detached Mark Spring Assembly Animation (Pure 2D Kinematics) */
     .sm-piece-l, .sm-piece-c, .sm-piece-r {
       transition: transform 640ms var(--spring-glide), opacity 420ms ease;
       transform-box: fill-box;
@@ -150,12 +140,11 @@
 
     /* Pill Toggle Switches */
     .opt-pill {
-      transition: transform 260ms var(--spring-tactile), background-color 220ms ease, color 220ms ease;
+      transition: transform 240ms var(--spring-tactile), background-color 220ms ease, color 220ms ease;
     }
-    .opt-pill:hover { transform: translateY(-1px); }
-    .opt-pill:active { transform: scale(0.95); }
+    .opt-pill:active { transform: scale(0.96); }
     .theme-dark .opt-pill.is-on {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
     }
     .theme-light .opt-pill.is-on {
@@ -164,154 +153,134 @@
     }
 
     .hero-icon-swap {
-      transition: opacity 240ms ease, transform 420ms var(--spring-glide), filter 240ms ease;
+      transition: opacity 220ms ease, transform 380ms var(--spring-glide);
     }
     .hero-icon-swap.is-swapping {
       opacity: 0;
-      transform: scale(0.92);
-      filter: blur(6px);
+      transform: scale(0.96);
     }
 
-    /* Surface Finish Swatch Pills */
-    .finish-pill {
-      transition: transform 280ms var(--spring-tactile), background-color 240ms ease, opacity 240ms ease, box-shadow 260ms ease;
-    }
-    .finish-pill:hover { transform: translateY(-1px) scale(1.03); }
-    .finish-pill:active { transform: scale(0.95); }
-    .theme-dark .finish-pill.is-active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-    }
-    .theme-light .finish-pill.is-active {
-      background: #101217;
-      color: #ffffff;
-    }
-
-    /* macOS Dock Live Simulation */
+    /* macOS Dock Live Simulation (Flat) */
     .macos-dock {
       display: inline-flex;
       align-items: center;
       gap: 11px;
       padding: 10px 14px;
       border-radius: 26px;
-      backdrop-filter: blur(32px) saturate(180%);
-      -webkit-backdrop-filter: blur(32px) saturate(180%);
-      transition: background-color 420ms ease, box-shadow 420ms ease;
+      transition: background-color 320ms ease, border-color 320ms ease;
     }
     .theme-dark .macos-dock {
-      background: rgba(255, 255, 255, 0.09);
-      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
     .theme-light .macos-dock {
-      background: rgba(255, 255, 255, 0.74);
-      box-shadow: 0 22px 54px -18px rgba(15, 20, 35, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      background: rgba(16, 18, 23, 0.045);
+      border: 1px solid rgba(16, 18, 23, 0.08);
     }
     .dock-app {
       width: 44px;
       height: 44px;
       border-radius: 11px;
-      transition: transform 300ms var(--spring-tactile);
+      transition: transform 280ms var(--spring-tactile);
       cursor: pointer;
     }
-    .dock-app:hover { transform: translateY(-7px) scale(1.18); }
+    .dock-app:hover { transform: scale(1.1); }
 
-    /* Bottom Concept Selector Cards */
+    /* Bottom Concept Selector Cards (Flat Tonal, Zero Shadows) */
     .concept-card {
       position: relative;
-      border-radius: 24px;
-      transition: transform 340ms var(--spring-tactile), background-color 280ms ease, box-shadow 320ms ease, opacity 260ms ease;
+      border-radius: 22px;
+      transition: transform 280ms var(--spring-tactile), background-color 240ms ease, border-color 240ms ease;
       cursor: pointer;
     }
-    .concept-card:hover { transform: translateY(-4px) scale(1.02); }
-    .concept-card:active { transform: scale(0.965); }
+    .concept-card:active { transform: scale(0.97); }
     .theme-dark .concept-card {
-      background: rgba(255, 255, 255, 0.055);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .theme-dark .concept-card.is-active {
-      background: rgba(255, 255, 255, 0.13);
-      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
     }
     .theme-light .concept-card {
-      background: rgba(255, 255, 255, 0.56);
-      box-shadow: 0 12px 32px -18px rgba(15, 20, 35, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background: rgba(16, 18, 23, 0.035);
+      border: 1px solid rgba(16, 18, 23, 0.06);
     }
     .theme-light .concept-card.is-active {
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 22px 48px -16px rgba(15, 20, 35, 0.22), inset 0 1px 0 #ffffff;
+      background: #ffffff;
+      border-color: rgba(16, 18, 23, 0.22);
     }
 
     /* ============================================================
-       STEP 02: FIRST-TIME LAUNCH (4 ULTRA-CLEAN DIRECTIONS, ZERO CLUTTER)
+       STEP 02: FIRST-TIME LAUNCH (PURE FLAT SPATIAL ARCHITECTURE)
        ============================================================ */
     .onb-variant {
       position: absolute;
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.015);
-      filter: blur(8px);
-      transition: opacity 460ms var(--spring-expand), transform 580ms var(--spring-glide), filter 420ms ease;
+      transform: translateY(8px);
+      transition: opacity 380ms var(--spring-expand), transform 500ms var(--spring-glide);
     }
     .onb-variant.is-active {
       opacity: 1;
       pointer-events: auto;
-      transform: scale(1);
-      filter: blur(0);
+      transform: translateY(0);
     }
 
-    /* Direction Switcher Floating Pill (top-left inside First Launch) */
+    /* Direction Switcher Floating Pill */
     .dir-pill {
-      transition: transform 260ms var(--spring-tactile), background-color 220ms ease, color 220ms ease, opacity 220ms ease;
+      transition: transform 240ms var(--spring-tactile), background-color 220ms ease, color 220ms ease, opacity 220ms ease;
     }
-    .dir-pill:hover { transform: translateY(-1px); }
-    .dir-pill:active { transform: scale(0.95); }
+    .dir-pill:active { transform: scale(0.96); }
     .theme-dark .dir-pill.is-on { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
     .theme-light .dir-pill.is-on { background: #101217; color: #ffffff; }
 
-    /* Shared Staggered Kinetic Entrance */
+    /* Shared Crisp Kinetic Entrance (Zero Blur Smear) */
     .k-rise {
       opacity: 0;
-      transform: translateY(18px);
-      filter: blur(5px);
-      transition: opacity 500ms var(--spring-expand), transform 620ms var(--spring-glide), filter 440ms ease;
+      transform: translateY(16px);
+      transition: opacity 460ms var(--spring-expand), transform 580ms var(--spring-glide);
     }
-    .is-active .k-rise { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .is-active .k-rise { opacity: 1; transform: translateY(0); }
+    #onbDir3 .phase-pane:not(.is-on) .k-rise { opacity: 0; transform: translateY(16px); transition: none; }
+    #onbDir3 .phase-pane:not(.is-on) .line-inner { transform: translateY(108%); transition: none; }
     .kd1 { transition-delay: 40ms; }
-    .kd2 { transition-delay: 110ms; }
-    .kd3 { transition-delay: 180ms; }
-    .kd4 { transition-delay: 250ms; }
+    .kd2 { transition-delay: 100ms; }
+    .kd3 { transition-delay: 170ms; }
+    .kd4 { transition-delay: 240ms; }
 
-    /* Phase sub-view transitions inside each direction */
+    /* Masked Split-Line Editorial Reveal for Direction 04 */
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+    .line-inner {
+      display: block;
+      transform: translateY(108%);
+      transition: transform 720ms var(--spring-glide);
+    }
+    .is-active .phase-pane.is-on .line-inner { transform: translateY(0); }
+    .ld1 { transition-delay: 60ms; }
+    .ld2 { transition-delay: 150ms; }
+    .ld3 { transition-delay: 230ms; }
+
+    /* Phase sub-view transitions inside each direction (Crisp 2D Glide, Zero Blur) */
     .phase-pane {
       position: absolute;
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(14px) scale(0.988);
-      filter: blur(5px);
-      transition: opacity 360ms ease, transform 540ms var(--spring-glide), filter 340ms ease;
+      transform: translateY(14px);
+      transition: opacity 320ms ease, transform 520ms var(--spring-glide);
     }
     .phase-pane.is-on {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
-      transition-delay: 80ms;
-    }
-
-    /* Quiet Ambient Studio Light (No photos, no noise) */
-    .clean-ambient {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .theme-dark .clean-ambient {
-      background: radial-gradient(56% 52% at 50% 42%, rgba(200, 214, 240, 0.065) 0%, transparent 72%);
-    }
-    .theme-light .clean-ambient {
-      background: radial-gradient(56% 52% at 50% 42%, rgba(255, 255, 255, 0.96) 0%, transparent 72%);
+      transform: translateY(0);
+      transition-delay: 70ms;
     }
 
     /* Soft Hairline Progress Track */
@@ -320,35 +289,36 @@
       border-radius: 999px;
       overflow: hidden;
     }
-    .theme-dark .hair-track { background: rgba(255, 255, 255, 0.09); }
-    .theme-light .hair-track { background: rgba(16, 18, 23, 0.09); }
+    .theme-dark .hair-track { background: rgba(255, 255, 255, 0.10); }
+    .theme-light .hair-track { background: rgba(16, 18, 23, 0.10); }
     .hair-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      transition: width 580ms var(--spring-glide);
+      transition: width 520ms var(--spring-glide);
     }
-    .theme-dark .hair-fill { background: rgba(255, 255, 255, 0.92); }
+    .hair-fill.is-live-raf { transition: none; }
+    .theme-dark .hair-fill { background: #f4f5f7; }
     .theme-light .hair-fill { background: #101217; }
 
-    /* Clean QR Container (soft elevation, zero harsh border) */
+    /* Pure Flat QR Surface (Zero Drop Shadow, Zero 3D Lift) */
     .qr-tile {
       position: relative;
       background: #ffffff;
-      border-radius: 30px;
+      border-radius: 28px;
       overflow: hidden;
-      transition: transform 320ms var(--spring-tactile), box-shadow 320ms ease;
+      transition: transform 280ms var(--spring-tactile), border-color 240ms ease;
     }
     .theme-dark .qr-tile {
-      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .theme-light .qr-tile {
-      box-shadow: 0 28px 64px -20px rgba(15, 20, 35, 0.16), 0 0 0 1px rgba(15, 20, 35, 0.05);
+      border: 1px solid rgba(16, 18, 23, 0.12);
     }
-    .qr-tile:hover { transform: translateY(-2px) scale(1.02); }
-    .qr-tile:active { transform: scale(0.97); }
+    .qr-tile:hover { transform: scale(1.015); }
+    .qr-tile:active { transform: scale(0.975); }
 
-    /* DIRECTION 01: PURE CENTER (Apple / AirPods - Logo Circle Sweeps 0 -> 100%) */
+    /* DIRECTION 01: PURE CENTER (Flat Round Icon + Rim Arc) */
     .c0-orb {
       position: relative;
       width: 120px;
@@ -361,8 +331,6 @@
       height: 58px;
       margin-bottom: 20px;
     }
-    .theme-dark .c0-orb { box-shadow: 0 28px 68px -18px rgba(0, 0, 0, 0.85); }
-    .theme-light .c0-orb { box-shadow: 0 24px 56px -18px rgba(15, 20, 35, 0.24); }
     .c0-ring-svg {
       position: absolute;
       inset: 0;
@@ -375,7 +343,7 @@
       transition: stroke-dashoffset 600ms var(--spring-glide), opacity 380ms ease;
     }
 
-    /* DIRECTION 02: EDITORIAL LEFT (Linear / Things 3 Quiet Swiss Flow) */
+    /* DIRECTION 02: EDITORIAL LEFT */
     .ed-row {
       display: flex;
       align-items: center;
@@ -410,7 +378,7 @@
     }
     .ed-row.is-done .ed-check svg { opacity: 1; transform: scale(1); }
 
-    /* DIRECTION 03: CONCENTRIC SHEET (macOS Native Floating Sheet) */
+    /* DIRECTION 03: CONCENTRIC SHEET (Pure Flat Hairline Sheet) */
     .conc-sheet {
       position: relative;
       border-radius: 38px;
@@ -420,22 +388,22 @@
         height 620ms var(--spring-glide),
         transform 520ms var(--spring-glide),
         opacity 420ms ease,
-        background-color 420ms ease,
-        box-shadow 480ms ease;
+        background-color 360ms ease,
+        border-color 360ms ease;
       will-change: width, height;
     }
     .theme-dark .conc-sheet {
       background: #12141a;
-      box-shadow: 0 44px 110px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
     .theme-light .conc-sheet {
       background: #ffffff;
-      box-shadow: 0 40px 100px -28px rgba(15, 20, 35, 0.16), inset 0 1px 0 #ffffff;
+      border: 1px solid rgba(16, 18, 23, 0.09);
     }
     .conc-sheet.s-welcome { width: min(440px, 90vw); height: 368px; }
     .conc-sheet.s-setup { width: min(440px, 90vw); height: 348px; }
     .conc-sheet.s-qr { width: min(640px, 92vw); height: 336px; }
-    .conc-sheet.s-exit { opacity: 0; transform: scale(1.04); }
+    .conc-sheet.s-exit { opacity: 0; transform: scale(1.03); }
 
     .conc-btn-track {
       position: relative;
@@ -456,44 +424,97 @@
     .theme-dark .conc-btn-fill { background: rgba(255, 255, 255, 0.16); }
     .theme-light .conc-btn-fill { background: rgba(16, 18, 23, 0.12); }
 
-    /* DIRECTION 04: SPATIAL TYPE (Dieter Rams / Pure Borderless Canvas) */
-    .spatial-spotlight {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transition: background 120ms linear;
+    /* DIRECTION 04: ENHANCED SPATIAL TYPE (Dieter Rams / Pure Flat Architecture) */
+    .sp-substep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.28;
+      transition: opacity 360ms ease, transform 420ms var(--spring-glide);
     }
+    .sp-substep.is-active { opacity: 0.92; }
+    .sp-substep.is-done { opacity: 1; }
+    .sp-check-path {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      transition: stroke-dashoffset 420ms var(--spring-glide);
+    }
+    .sp-substep.is-done .sp-check-path { stroke-dashoffset: 0; }
+
+    /* Bottom Flat Hairline Step Indicator (Zero dots, zero boxes) */
+    .sp-seg {
+      height: 2px;
+      width: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: width 460ms var(--spring-glide), background-color 300ms ease, opacity 300ms ease;
+    }
+    .theme-dark .sp-seg { background: rgba(255, 255, 255, 0.16); }
+    .theme-light .sp-seg { background: rgba(16, 18, 23, 0.16); }
+    .sp-seg.is-done { opacity: 0.55; }
+    .theme-dark .sp-seg.is-current { width: 44px; background: #f4f5f7; }
+    .theme-light .sp-seg.is-current { width: 44px; background: #101217; }
+
+    /* Flat Borderless Bottom-Hairline Input for Password Sign-In */
+    .sp-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid;
+      padding: 12px 0 10px 0;
+      font-size: 16px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 240ms ease;
+    }
+    .theme-dark .sp-input {
+      color: #f4f5f7;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .theme-dark .sp-input::placeholder { color: rgba(244, 245, 247, 0.30); }
+    .theme-dark .sp-input:focus { border-color: #f4f5f7; }
+    .theme-light .sp-input {
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.16);
+    }
+    .theme-light .sp-input::placeholder { color: rgba(16, 18, 23, 0.34); }
+    .theme-light .sp-input:focus { border-color: #101217; }
+
+    /* Connected Confirmation Check Stroke */
+    .sp-done-check {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      transition: stroke-dashoffset 520ms var(--spring-glide);
+    }
+    .is-on .sp-done-check { stroke-dashoffset: 0; transition-delay: 120ms; }
 
     @keyframes qrScan {
-      0%, 100% { transform: translateY(-54px); opacity: 0; }
-      20%, 80% { opacity: 0.45; }
-      50% { transform: translateY(54px); opacity: 0.78; }
+      0%, 100% { transform: translateY(-56px); opacity: 0; }
+      18%, 82% { opacity: 0.35; }
+      50% { transform: translateY(56px); opacity: 0.55; }
     }
     .qr-beam {
       position: absolute;
-      left: 16px;
-      right: 16px;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #101217, transparent);
-      animation: qrScan 3.2s ease-in-out infinite;
+      left: 18px;
+      right: 18px;
+      height: 1.5px;
+      background: #101217;
+      animation: qrScan 3.4s ease-in-out infinite;
     }
 
-    /* Full-Bleed Scenes */
+    /* Full-Bleed Scenes (Crisp 2D Transition, Zero Blur Smear) */
     .scene {
       position: absolute;
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.025);
-      filter: blur(10px);
-      transition: opacity 540ms var(--spring-expand), transform 660ms var(--spring-glide), filter 480ms ease;
+      transform: scale(1.015);
+      transition: opacity 420ms var(--spring-expand), transform 540ms var(--spring-glide);
     }
     .scene.is-live {
       opacity: 1;
       pointer-events: auto;
       transform: scale(1);
-      filter: blur(0);
     }
 
     /* Full-Bleed Home Stage */
@@ -521,22 +542,22 @@
 
     .bloom {
       opacity: 0;
-      transform: translateY(20px) scale(0.985);
-      filter: blur(6px);
-      transition: opacity 480ms var(--spring-expand), transform 620ms var(--spring-glide), filter 460ms ease;
+      transform: translateY(16px);
+      transition: opacity 420ms var(--spring-expand), transform 540ms var(--spring-glide);
     }
-    .bloom.is-in { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .bloom.is-in { opacity: 1; transform: translateY(0); }
     .d1 { transition-delay: 40ms; }
     .d2 { transition-delay: 110ms; }
     .d3 { transition-delay: 180ms; }
 
     .dock-tile {
-      transition: transform 340ms var(--spring-tactile), box-shadow 340ms ease, opacity 280ms ease;
+      transition: transform 280ms var(--spring-tactile), border-color 240ms ease, opacity 240ms ease;
+      border: 1.5px solid transparent;
     }
-    .dock-tile:hover { transform: translateY(-5px) scale(1.04); }
-    .dock-tile:active { transform: scale(0.95); }
+    .dock-tile:hover { transform: scale(1.025); }
+    .dock-tile:active { transform: scale(0.96); }
     .dock-tile.is-active {
-      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.65), 0 0 0 2.5px rgba(255, 255, 255, 0.92);
+      border-color: rgba(255, 255, 255, 0.92);
     }
   </style>
 </head>
@@ -566,8 +587,6 @@
     <!-- SCENE 0: LOGO STUDIO (Locked 1.07x Identity Reference)           -->
     <!-- ================================================================ -->
     <div id="sceneLogo" class="scene overflow-y-auto">
-      <div class="studio-glow"></div>
-
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
 
         <!-- Minimal Top Identity Header -->
@@ -582,13 +601,10 @@
         <!-- Centerpiece Gallery Showcase -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
-          <!-- Left Column: Tactile 3D-Tilting Clean Detached Vector App Icon + Geometry Controls -->
+          <!-- Left Column: Pure Flat 2D Round App Icon + Geometry Controls -->
           <div class="lg:col-span-5 flex flex-col items-center gap-6">
-            <div class="hero-icon-stage">
-              <div id="heroIconTilt" class="hero-icon-tilt" onmousemove="tiltHeroIcon(event)" onmouseleave="resetHeroIcon()" onclick="triggerAssembly()" title="Click to animate 3-piece spring assembly">
-                <div id="heroIconMount" class="hero-icon-swap w-full h-full"></div>
-                <div id="heroIconGlare" class="hero-icon-glare"></div>
-              </div>
+            <div id="heroIconFlat" class="hero-icon-flat" onclick="triggerAssembly()" title="Click to animate 3-piece spring assembly">
+              <div id="heroIconMount" class="hero-icon-swap w-full h-full"></div>
             </div>
 
             <!-- Clean Geometry Controls: Live Zoom Slider Inside Circle + Disc Fill + Spring Preview -->
@@ -663,7 +679,7 @@
                 <p class="text-xs muted">Live macOS Dock Presence</p>
                 <div class="macos-dock">
                   <!-- Finder -->
-                  <div class="dock-app overflow-hidden shadow-md" title="Finder">
+                  <div class="dock-app overflow-hidden" title="Finder">
                     <svg viewBox="0 0 44 44" class="w-full h-full">
                       <defs>
                         <linearGradient id="dkFinder" x1="0" y1="0" x2="0" y2="1">
@@ -679,7 +695,7 @@
                     </svg>
                   </div>
                   <!-- Safari -->
-                  <div class="dock-app overflow-hidden shadow-md" title="Safari">
+                  <div class="dock-app overflow-hidden" title="Safari">
                     <svg viewBox="0 0 44 44" class="w-full h-full">
                       <defs>
                         <linearGradient id="dkSaf" x1="0" y1="0" x2="0" y2="1">
@@ -694,9 +710,9 @@
                     </svg>
                   </div>
                   <!-- LIVE STEAMETAL ICON (Pure Round Badge) -->
-                  <div id="dockLiveSteaMetal" class="dock-app rounded-full overflow-hidden shadow-xl" title="SteaMetal (Active Concept)" onclick="enterOnboarding()"></div>
+                  <div id="dockLiveSteaMetal" class="dock-app rounded-full overflow-hidden" title="SteaMetal (Active Concept)" onclick="enterOnboarding()"></div>
                   <!-- Terminal -->
-                  <div class="dock-app overflow-hidden shadow-md" title="Terminal">
+                  <div class="dock-app overflow-hidden" title="Terminal">
                     <svg viewBox="0 0 44 44" class="w-full h-full">
                       <rect width="44" height="44" rx="10" fill="#181a20"/>
                       <rect x="2" y="2" width="40" height="40" rx="8.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
@@ -705,7 +721,7 @@
                     </svg>
                   </div>
                   <!-- Steam -->
-                  <div class="dock-app overflow-hidden shadow-md" title="Steam">
+                  <div class="dock-app overflow-hidden" title="Steam">
                     <svg viewBox="0 0 44 44" class="w-full h-full">
                       <defs>
                         <linearGradient id="dkStm" x1="0" y1="0" x2="0" y2="1">
@@ -723,10 +739,10 @@
                 </div>
               </div>
 
-              <button onclick="enterOnboarding()" class="tactile cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-2 shadow-xl">
+              <button onclick="enterOnboarding()" class="tactile btn-chev cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5">
                 <span>Preview in First Launch</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
             </div>
@@ -739,39 +755,36 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 1: STEP 02 - FIRST-TIME LAUNCH (4 ULTRA-CLEAN DIRECTIONS)  -->
+    <!-- SCENE 1: STEP 02 - FIRST-TIME LAUNCH (04 SPATIAL TYPE DEFAULT)   -->
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating 4-Direction Switcher Bar (top-left, glass capsule) -->
+      <!-- Floating Flat Direction Switcher Bar (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectOnbDir(0)" id="dirBtn0" class="dir-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Pure Center
+          <button onclick="selectOnbDir(0)" id="dirBtn0" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            01
           </button>
-          <button onclick="selectOnbDir(1)" id="dirBtn1" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Editorial Left
+          <button onclick="selectOnbDir(1)" id="dirBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02
           </button>
-          <button onclick="selectOnbDir(2)" id="dirBtn2" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Concentric Sheet
+          <button onclick="selectOnbDir(2)" id="dirBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03
           </button>
-          <button onclick="selectOnbDir(3)" id="dirBtn3" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+          <button onclick="selectOnbDir(3)" id="dirBtn3" class="dir-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
             04 Spatial Type
           </button>
         </div>
-        <button onclick="resetActiveOnb()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Replay current direction">
+        <button onclick="resetActiveOnb()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Replay current direction (R)">
           Replay
         </button>
       </div>
 
       <!-- ============================================================== -->
-      <!-- DIRECTION 01: PURE CENTER (Apple / AirPods Calm Centerpiece)   -->
+      <!-- DIRECTION 01: PURE CENTER (Flat Round Icon + Rim Arc)          -->
       <!-- ============================================================== -->
-      <div id="onbDir0" class="onb-variant is-active">
-        <div class="clean-ambient"></div>
-
+      <div id="onbDir0" class="onb-variant">
         <div class="relative z-10 w-full h-full flex flex-col items-center justify-center px-8 text-center">
-          <!-- Locked 1.07x Round Logo + Silent Luminous Calibration Arc Sweeping Its Outer Rim -->
           <div id="c0Orb" class="k-rise kd1 c0-orb mb-8" onclick="triggerIconAssembly('c0Icon')" title="Click to assemble logo">
             <div id="c0Icon" class="w-full h-full rounded-full overflow-hidden cursor-pointer"></div>
             <svg viewBox="0 0 120 120" class="c0-ring-svg">
@@ -779,9 +792,7 @@
             </svg>
           </div>
 
-          <!-- Calm Centered Morph Area (Welcome -> Setup -> Steam Sign-In) -->
           <div id="c0StageBox" class="relative w-full max-w-md transition-all duration-500" style="height: 240px;">
-            <!-- Beat 0: Welcome -->
             <div id="c0Phase0" class="phase-pane is-on flex flex-col items-center justify-start space-y-4">
               <h1 class="k-rise kd2 text-[38px] sm:text-[44px] font-semibold tracking-[-0.035em] leading-none">
                 SteaMetal
@@ -790,13 +801,15 @@
                 Steam games, natively on Apple Silicon.
               </p>
               <div class="k-rise kd4 pt-4">
-                <button onclick="startClean0()" class="tactile cta-solid px-8 py-3.5 rounded-full text-sm font-semibold cursor-pointer shadow-xl">
-                  Continue
+                <button onclick="startClean0()" class="tactile btn-chev cta-solid px-7 py-3.5 rounded-full text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <span>Continue</span>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
               </div>
             </div>
 
-            <!-- Beat 1: Quiet Setup (Zero clutter, zero shouting percentages) -->
             <div id="c0Phase1" class="phase-pane flex flex-col items-center justify-start pt-2 space-y-2.5">
               <p id="c0Status" class="text-[17px] font-medium tracking-tight transition-opacity duration-200">
                 Setting up Metal...
@@ -804,7 +817,6 @@
               <p class="text-xs muted">This only happens once.</p>
             </div>
 
-            <!-- Beat 2: Pure Unboxed Steam QR -->
             <div id="c0Phase2" class="phase-pane flex flex-col items-center justify-start space-y-5">
               <div class="space-y-1.5">
                 <h2 class="text-[24px] font-semibold tracking-[-0.03em]">Sign in with Steam</h2>
@@ -825,11 +837,10 @@
       </div>
 
       <!-- ============================================================== -->
-      <!-- DIRECTION 02: EDITORIAL LEFT (Linear / Things 3 Swiss Flow)    -->
+      <!-- DIRECTION 02: EDITORIAL LEFT                                   -->
       <!-- ============================================================== -->
       <div id="onbDir1" class="onb-variant">
         <div class="relative z-10 w-full h-full max-w-3xl mx-auto flex flex-col justify-between px-8 sm:px-14 pt-24 pb-12">
-          <!-- Quiet Step Hairline -->
           <div class="k-rise kd1 space-y-4">
             <div class="flex items-center justify-between text-xs muted font-medium">
               <span id="c1StepLabel">Step 1 of 3</span>
@@ -840,11 +851,9 @@
             </div>
           </div>
 
-          <!-- Center Left-Aligned Stage -->
           <div class="relative min-h-[340px] flex items-center my-auto">
-            <!-- Beat 0: Welcome -->
             <div id="c1Phase0" class="phase-pane is-on flex flex-col justify-center space-y-6">
-              <div id="c1Icon" class="k-rise kd1 w-16 h-16 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c1Icon')"></div>
+              <div id="c1Icon" class="k-rise kd1 w-16 h-16 rounded-full cursor-pointer tactile" onclick="triggerIconAssembly('c1Icon')"></div>
               <div class="space-y-3">
                 <h1 class="k-rise kd2 text-[40px] sm:text-[48px] font-semibold tracking-[-0.035em] leading-[1.06]">
                   Welcome to SteaMetal
@@ -855,7 +864,6 @@
               </div>
             </div>
 
-            <!-- Beat 1: Quiet 3-Line Typographic Checklist (No dots, no boxes) -->
             <div id="c1Phase1" class="phase-pane flex flex-col justify-center space-y-7">
               <div class="space-y-2">
                 <h2 class="text-[32px] font-semibold tracking-[-0.03em]">Preparing your Mac</h2>
@@ -883,7 +891,6 @@
               </div>
             </div>
 
-            <!-- Beat 2: Calm Asymmetric Steam Sign-In -->
             <div id="c1Phase2" class="phase-pane flex flex-col sm:flex-row items-start sm:items-center justify-between gap-10">
               <div class="space-y-3 max-w-sm">
                 <h2 class="text-[34px] font-semibold tracking-[-0.035em] leading-tight">Sign in to Steam</h2>
@@ -891,10 +898,13 @@
                   Scan this code with the Steam app on your phone to connect your library.
                 </p>
                 <div class="pt-3 flex items-center gap-3">
-                  <button onclick="enterHome()" class="tactile cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer">
-                    Approve on Phone
+                  <button onclick="enterHome()" class="tactile btn-chev cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                    <span>Approve on Phone</span>
+                    <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                   </button>
-                  <button onclick="enterHome()" class="tactile glass px-5 py-3 rounded-full text-xs font-medium muted cursor-pointer">
+                  <button onclick="enterHome()" class="tactile flat-secondary px-5 py-3 rounded-full text-xs font-medium cursor-pointer">
                     Use password
                   </button>
                 </div>
@@ -906,17 +916,16 @@
             </div>
           </div>
 
-          <!-- Calm Bottom Action Bar -->
           <div class="flex items-center justify-between pt-4">
             <span class="text-xs muted font-medium">Apple Silicon · macOS</span>
             <div id="c1FooterActions" class="flex items-center gap-3 transition-opacity duration-300">
               <button onclick="enterHome()" class="tactile px-4 py-2.5 rounded-full text-xs font-medium muted cursor-pointer">
                 Skip
               </button>
-              <button id="c1PrimaryBtn" onclick="startClean1()" class="tactile cta-solid px-7 py-3 rounded-full text-sm font-semibold cursor-pointer flex items-center gap-2">
+              <button id="c1PrimaryBtn" onclick="startClean1()" class="tactile btn-chev cta-solid px-7 py-3 rounded-full text-sm font-semibold cursor-pointer flex items-center gap-1.5">
                 <span>Get Started</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
             </div>
@@ -925,18 +934,15 @@
       </div>
 
       <!-- ============================================================== -->
-      <!-- DIRECTION 03: CONCENTRIC SHEET (macOS Native Floating Sheet)   -->
+      <!-- DIRECTION 03: CONCENTRIC SHEET (Flat Hairline Sheet)           -->
       <!-- ============================================================== -->
       <div id="onbDir2" class="onb-variant">
-        <div class="clean-ambient"></div>
-
         <div class="relative z-10 w-full h-full flex items-center justify-center px-6">
           <div id="c2Sheet" class="conc-sheet s-welcome">
 
-            <!-- Beat 0: Welcome Sheet -->
             <div id="c2Phase0" class="phase-pane is-on flex flex-col justify-between p-8">
               <div class="flex flex-col items-center text-center pt-3 space-y-4">
-                <div id="c2Icon" class="k-rise kd1 w-20 h-20 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c2Icon')"></div>
+                <div id="c2Icon" class="k-rise kd1 w-20 h-20 rounded-full cursor-pointer tactile" onclick="triggerIconAssembly('c2Icon')"></div>
                 <div class="space-y-1.5">
                   <h1 class="k-rise kd2 text-[28px] font-semibold tracking-[-0.03em]">SteaMetal</h1>
                   <p class="k-rise kd3 text-sm muted max-w-[270px] leading-relaxed">
@@ -945,8 +951,11 @@
                 </div>
               </div>
               <div class="space-y-2.5">
-                <button onclick="startClean2()" class="tactile cta-solid w-full h-[54px] rounded-[20px] text-sm font-semibold cursor-pointer">
-                  Set Up SteaMetal
+                <button onclick="startClean2()" class="tactile btn-chev cta-solid w-full h-[54px] rounded-[20px] text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5">
+                  <span>Set Up SteaMetal</span>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
                 <button onclick="enterHome()" class="w-full py-1.5 text-xs font-medium muted hover:opacity-100 opacity-75 cursor-pointer transition-opacity">
                   Skip setup
@@ -954,10 +963,9 @@
               </div>
             </div>
 
-            <!-- Beat 1: Concentric Liquid Progress Inside Same Sheet -->
             <div id="c2Phase1" class="phase-pane flex flex-col justify-between p-8">
               <div class="flex flex-col items-center text-center pt-5 space-y-4">
-                <div id="c2IconSetup" class="w-20 h-20 rounded-full shadow-xl"></div>
+                <div id="c2IconSetup" class="w-20 h-20 rounded-full"></div>
                 <div class="space-y-1.5">
                   <h2 class="text-[24px] font-semibold tracking-[-0.03em]">Preparing Mac</h2>
                   <p id="c2Status" class="text-sm muted transition-opacity duration-200">Installing Metal runtime...</p>
@@ -970,19 +978,21 @@
               </div>
             </div>
 
-            <!-- Beat 2: Smoothly Widened 2-Column Steam QR Sheet -->
             <div id="c2Phase2" class="phase-pane flex flex-col sm:flex-row items-center justify-between gap-7 p-8 sm:p-9">
               <div class="flex-1 space-y-3.5 text-left">
-                <div id="c2MiniIcon" class="w-10 h-10 rounded-full shadow-md"></div>
+                <div id="c2MiniIcon" class="w-10 h-10 rounded-full"></div>
                 <h2 class="text-[26px] font-semibold tracking-[-0.03em] leading-tight">Sign in with Steam</h2>
                 <p class="text-sm muted leading-relaxed">
                   Scan using Steam Mobile to access your games natively.
                 </p>
                 <div class="flex items-center gap-2.5 pt-2">
-                  <button onclick="completeClean2()" class="tactile cta-solid px-5 py-2.5 rounded-full text-xs font-semibold cursor-pointer">
-                    Simulate Approval
+                  <button onclick="completeClean2()" class="tactile btn-chev cta-solid px-5 py-2.5 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                    <span>Continue</span>
+                    <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                   </button>
-                  <button onclick="completeClean2()" class="tactile glass px-4 py-2.5 rounded-full text-xs font-medium muted cursor-pointer">
+                  <button onclick="completeClean2()" class="tactile flat-secondary px-4 py-2.5 rounded-full text-xs font-medium cursor-pointer">
                     Skip
                   </button>
                 </div>
@@ -998,70 +1008,190 @@
       </div>
 
       <!-- ============================================================== -->
-      <!-- DIRECTION 04: SPATIAL TYPE (Dieter Rams / Pure Borderless)     -->
+      <!-- DIRECTION 04: SPATIAL TYPE (ENHANCED - PURE FLAT, ONLY > CTAs) -->
       <!-- ============================================================== -->
-      <div id="onbDir3" class="onb-variant" onmousemove="moveSpatialLight(event)">
-        <div id="c3Spot" class="spatial-spotlight"></div>
+      <div id="onbDir3" class="onb-variant is-active">
+        <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 pt-24 pb-11 flex flex-col justify-between">
 
-        <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 flex items-center">
-          <!-- Beat 0: Pure Typographic Arrival -->
-          <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center px-8 sm:px-14 space-y-8">
-            <div class="k-rise kd1 flex items-center gap-3.5">
-              <div id="c3Icon" class="w-12 h-12 rounded-full shadow-xl cursor-pointer tactile" onclick="triggerIconAssembly('c3Icon')"></div>
-              <span class="text-lg font-semibold tracking-tight">SteaMetal</span>
-            </div>
-            <h1 class="k-rise kd2 text-[48px] sm:text-[68px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-3xl">
-              Your Steam library.<br/>
-              <span class="muted">Built for Apple Silicon.</span>
-            </h1>
-            <div class="k-rise kd3 flex items-center gap-4 pt-2">
-              <button onclick="startClean3()" class="tactile cta-solid px-8 py-4 rounded-full text-[15px] font-semibold cursor-pointer flex items-center gap-2.5 shadow-2xl">
-                <span>Start</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-              <button onclick="enterHome()" class="tactile px-4 py-4 text-sm font-medium muted hover:opacity-100 opacity-75 cursor-pointer">
-                Skip
-              </button>
-            </div>
+          <!-- Persistent Top Spatial Brand Anchor (Never jumps across beats) -->
+          <div class="flex items-center justify-between">
+            <button onclick="triggerIconAssembly('c3Icon')" class="tactile flex items-center gap-3.5 cursor-pointer text-left" title="Click to assemble SteaMetal mark">
+              <div id="c3Icon" class="w-10 h-10 rounded-full overflow-hidden shrink-0"></div>
+              <span class="text-[17px] font-semibold tracking-[-0.02em]">SteaMetal</span>
+            </button>
+            <span id="c3TopPhase" class="text-xs font-medium tracking-[0.14em] uppercase muted">01 · Welcome</span>
           </div>
 
-          <!-- Beat 1: Dieter Rams Oversized Tabular Progress Ticker -->
-          <div id="c3Phase1" class="phase-pane flex flex-col justify-center px-8 sm:px-14 space-y-6">
-            <div class="flex flex-wrap items-baseline justify-between gap-4">
-              <span id="c3BigPct" class="text-[72px] sm:text-[96px] font-semibold tracking-[-0.05em] tabular-nums leading-none">00</span>
-              <p id="c3Status" class="text-lg font-medium muted transition-opacity duration-200">Preparing Metal...</p>
-            </div>
-            <div class="hair-track w-full">
-              <div id="c3Bar" class="hair-fill"></div>
-            </div>
-          </div>
+          <!-- Center Open Borderless Stage -->
+          <div class="relative flex-1 min-h-[380px] flex items-center">
 
-          <!-- Beat 2: Open Borderless QR Canvas -->
-          <div id="c3Phase2" class="phase-pane flex flex-col sm:flex-row items-start sm:items-center justify-between gap-12 px-8 sm:px-14">
-            <div class="space-y-4 max-w-md">
-              <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Ready</p>
-              <h2 class="text-[44px] sm:text-[54px] font-semibold tracking-[-0.04em] leading-[1.0]">
-                Sign in with Steam.
-              </h2>
-              <p class="text-sm muted leading-relaxed">
-                Scan with the Steam Mobile App on your phone.
-              </p>
-              <div class="flex items-center gap-3 pt-2">
-                <button onclick="enterHome()" class="tactile cta-solid px-7 py-3.5 rounded-full text-sm font-semibold cursor-pointer">
-                  Approve on Phone
+            <!-- Beat 0: Masked Typographic Arrival -->
+            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-8">
+              <div class="space-y-4">
+                <h1 class="text-[48px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-4xl">
+                  <span class="line-mask"><span class="line-inner ld1">Your Steam library.</span></span>
+                  <span class="line-mask"><span class="line-inner ld2 muted">Native to Apple Silicon.</span></span>
+                </h1>
+                <p class="k-rise kd3 text-[16px] sm:text-[17px] muted max-w-md leading-relaxed">
+                  Metal graphics, controllers, and Steam setup in one quiet step.
+                </p>
+              </div>
+
+              <div class="k-rise kd4 flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="startClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2">
+                  <span>Continue</span>
+                  <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
-                <button onclick="enterHome()" class="tactile px-4 py-3.5 text-sm font-medium muted cursor-pointer">
-                  Skip
+                <button onclick="enterHome()" class="tactile btn-chev flat-ghost px-5 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
+                  <span>Skip</span>
+                  <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
               </div>
             </div>
-            <button onclick="enterHome()" class="qr-tile w-56 h-56 p-5 shrink-0 cursor-pointer">
-              <div class="qr-beam"></div>
-              <div class="qr-mount w-full h-full"></div>
+
+            <!-- Beat 1: Silky 60fps Dieter Rams Tabular Instrument -->
+            <div id="c3Phase1" class="phase-pane flex flex-col justify-center space-y-8">
+              <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="c3BigPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">00</span>
+                  <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
+                </div>
+                <p id="c3Status" class="text-[17px] sm:text-[19px] font-medium muted pb-2 transition-opacity duration-200">
+                  Preparing Metal
+                </p>
+              </div>
+
+              <div class="hair-track w-full">
+                <div id="c3Bar" class="hair-fill is-live-raf"></div>
+              </div>
+
+              <!-- Borderless 3-Step Horizontal Typographic Index (Zero boxes, zero dots) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
+                <div id="c3Step0" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">01</span>
+                  <span>Metal runtime</span>
+                </div>
+                <div id="c3Step1" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">02</span>
+                  <span>Controller input</span>
+                </div>
+                <div id="c3Step2" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">03</span>
+                  <span>Steam library</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Beat 2: Open Borderless Steam Sign-In (QR + Inline Password Mode) -->
+            <div id="c3Phase2" class="phase-pane flex flex-col sm:flex-row items-start sm:items-center justify-between gap-12">
+              <div class="space-y-6 max-w-md w-full">
+                <div class="space-y-3">
+                  <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Steam</p>
+                  <h2 class="text-[46px] sm:text-[60px] font-semibold tracking-[-0.045em] leading-[0.98]">
+                    Sign in.
+                  </h2>
+                  <p id="c3AuthCaption" class="text-[15px] muted leading-relaxed">
+                    Scan with the Steam app on your phone to connect your library.
+                  </p>
+                </div>
+
+                <!-- QR Mode Actions -->
+                <div id="c3QrControls" class="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button onclick="completeClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
+                    <span>Continue</span>
+                    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button onclick="toggleC3AuthMode(true)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
+                    <span>Use password</span>
+                    <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button onclick="enterHome()" class="tactile btn-chev flat-ghost px-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1">
+                    <span>Skip</span>
+                    <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Inline Borderless Password Form (Zero boxes, flat hairlines) -->
+                <div id="c3PassForm" class="hidden space-y-5 pt-1 max-w-sm">
+                  <div class="space-y-3">
+                    <input type="text" placeholder="Steam account name" class="sp-input" autocomplete="off" />
+                    <input type="password" placeholder="Password" class="sp-input" autocomplete="off" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                    <button onclick="completeClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
+                      <span>Sign in</span>
+                      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button onclick="toggleC3AuthMode(false)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
+                      <span>Use QR code</span>
+                      <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Visual: Pure Flat QR Tile (or Quiet Local Note in Password Mode) -->
+              <div id="c3QrWrap" class="shrink-0">
+                <button onclick="completeClean3()" class="qr-tile w-56 h-56 p-5 cursor-pointer block" title="Click to simulate phone approval">
+                  <div class="qr-beam"></div>
+                  <div class="qr-mount w-full h-full"></div>
+                </button>
+              </div>
+              <div id="c3PassNote" class="hidden max-w-xs space-y-2.5 text-sm muted leading-relaxed">
+                <p class="font-medium opacity-90">Local Steam authentication</p>
+                <p>Signed in directly through Steam on this Mac. SteaMetal never stores your password.</p>
+              </div>
+            </div>
+
+            <!-- Beat 3: Serene Flat Connected Confirmation Micro-Beat -->
+            <div id="c3Phase3" class="phase-pane flex flex-col justify-center space-y-5">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <circle cx="22" cy="22" r="20.5" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5"/>
+                <path class="sp-done-check" d="M13.5 22.5L19.5 28.5L31 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="space-y-1.5">
+                <h2 class="text-[44px] sm:text-[56px] font-semibold tracking-[-0.045em] leading-none">Connected.</h2>
+                <p class="text-[15px] muted">Opening your library</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Persistent Bottom Spatial Rail (Pure Flat Hairlines, Zero Dots) -->
+          <div class="flex items-center justify-between pt-6">
+            <div class="flex items-center gap-2.5">
+              <button onclick="jumpC3Phase(0)" id="c3Seg0" class="sp-seg is-current" aria-label="Welcome"></button>
+              <button onclick="jumpC3Phase(1)" id="c3Seg1" class="sp-seg" aria-label="Setup"></button>
+              <button onclick="jumpC3Phase(2)" id="c3Seg2" class="sp-seg" aria-label="Steam"></button>
+            </div>
+            <button id="c3RailHint" onclick="advanceC3()" class="tactile btn-chev text-xs font-medium muted inline-flex items-center gap-1 cursor-pointer">
+              <span>Apple Silicon · macOS</span>
             </button>
           </div>
+
         </div>
       </div>
 
@@ -1082,7 +1212,7 @@
         <!-- Top Floating Nav Bar -->
         <div class="bloom d1 flex items-center justify-between">
           <div class="flex items-center gap-3 cursor-pointer" onclick="enterLogoStudio()" title="Change logo in Studio">
-            <div id="homeTopIcon" class="w-10 h-10 rounded-full shadow-lg tactile"></div>
+            <div id="homeTopIcon" class="w-10 h-10 rounded-full tactile"></div>
             <span class="text-base font-semibold tracking-tight">SteaMetal</span>
           </div>
 
@@ -1114,7 +1244,7 @@
                 </svg>
                 Tune
               </button>
-              <button class="tactile px-9 py-3.5 rounded-full bg-white text-[#0b0d11] text-[15px] font-semibold cursor-pointer flex items-center gap-2.5 shadow-2xl">
+              <button class="tactile px-9 py-3.5 rounded-full bg-white text-[#0b0d11] text-[15px] font-semibold cursor-pointer flex items-center gap-2.5">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7 4.8 L19.5 12 L7 19.2 Z"/>
                 </svg>
@@ -1233,11 +1363,13 @@
       }
     ];
 
-    let activeStage = 1; // Open directly on Step 02: First-Time Launch (4 Clean Iterations)
+    let activeStage = 1; // Open directly on Step 02: First-Time Launch (04 Spatial Type)
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
-    let zoomScale = 1.07; // Locked: 1.07x inside r=46.5 circle
+    let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeOnbDir = 0; // 0: Pure Center, 1: Editorial Left, 2: Concentric Sheet, 3: Spatial Type
+    let activeOnbDir = 3; // Default: 04 Spatial Type (Enhanced)
+    let c3CurrentPhase = 0;
+    let c3RafId = null;
 
     function buildDetachedMarkParts(uid, logo, { scale, discFill, animatable = false, isGlyph = false } = {}) {
       const mainColor = isGlyph ? "currentColor" : logo.mainColor;
@@ -1389,7 +1521,7 @@
       const strip = document.getElementById("conceptStrip");
       strip.innerHTML = LOGOS.map((l, idx) => `
         <button id="concept-${idx}" onclick="selectLogo(${idx})" class="concept-card ${idx === activeLogoIdx ? 'is-active' : ''} flex flex-col items-center gap-3 p-4 text-center">
-          <div id="stripIcon-${idx}" class="w-[74px] h-[74px] rounded-full shadow-xl overflow-hidden">
+          <div id="stripIcon-${idx}" class="w-[74px] h-[74px] rounded-full overflow-hidden">
             ${renderIconSVG(l, 'strip_' + idx, false)}
           </div>
           <div class="min-w-0 w-full">
@@ -1483,33 +1615,22 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+        if (e.key === "Enter" && activeStage === 1 && activeOnbDir === 3 && c3CurrentPhase === 2) {
+          completeClean3();
+        }
+        return;
+      }
       if (activeStage === 0) {
         if (e.key === "ArrowRight") selectLogo((activeLogoIdx + 1) % LOGOS.length);
         if (e.key === "ArrowLeft") selectLogo((activeLogoIdx - 1 + LOGOS.length) % LOGOS.length);
       } else if (activeStage === 1) {
         if (e.key === "ArrowRight") selectOnbDir((activeOnbDir + 1) % 4);
         if (e.key === "ArrowLeft") selectOnbDir((activeOnbDir + 3) % 4);
+        if (e.key === "r" || e.key === "R") resetActiveOnb();
+        if (e.key === "Enter" && activeOnbDir === 3) advanceC3();
       }
     });
-
-    function tiltHeroIcon(e) {
-      const box = document.getElementById("heroIconTilt");
-      const glare = document.getElementById("heroIconGlare");
-      const r = box.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - py) * 18;
-      const ry = (px - 0.5) * 18;
-      box.classList.add("is-tilting");
-      box.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.03)`;
-      glare.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 64%)`;
-    }
-
-    function resetHeroIcon() {
-      const box = document.getElementById("heroIconTilt");
-      box.classList.remove("is-tilting");
-      box.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-    }
 
     function updateStageThumb() {
       const btns = document.querySelectorAll(".stage-btn");
@@ -1524,6 +1645,10 @@
     function clearTimers() {
       timers.forEach(t => clearTimeout(t));
       timers = [];
+      if (c3RafId !== null) {
+        cancelAnimationFrame(c3RafId);
+        c3RafId = null;
+      }
     }
 
     // ---- FIRST-TIME LAUNCH: 4 ULTRA-CLEAN DIRECTIONS (ZERO GAME ART CLUTTER) ----
@@ -1640,44 +1765,139 @@
       timers.push(setTimeout(() => enterHome(), 280));
     }
 
-    // Direction 04: Spatial Type (Dieter Rams / Pure Borderless Canvas)
+    // Direction 04: Enhanced Spatial Type (Dieter Rams / Pure Flat Architecture)
+    const C3_LABELS = ["01 · Welcome", "02 · Setup", "03 · Steam", "Ready"];
+
     function setClean3Phase(p) {
-      [0, 1, 2].forEach(i => document.getElementById("c3Phase" + i).classList.toggle("is-on", i === p));
+      c3CurrentPhase = p;
+      [0, 1, 2, 3].forEach(i => document.getElementById("c3Phase" + i).classList.toggle("is-on", i === p));
+      document.getElementById("c3TopPhase").textContent = C3_LABELS[p] || "";
+      [0, 1, 2].forEach(i => {
+        const seg = document.getElementById("c3Seg" + i);
+        seg.classList.toggle("is-current", i === Math.min(p, 2));
+        seg.classList.toggle("is-done", i < p);
+      });
     }
+
+    function toggleC3AuthMode(usePassword) {
+      document.getElementById("c3QrControls").classList.toggle("hidden", usePassword);
+      document.getElementById("c3PassForm").classList.toggle("hidden", !usePassword);
+      document.getElementById("c3QrWrap").classList.toggle("hidden", usePassword);
+      document.getElementById("c3PassNote").classList.toggle("hidden", !usePassword);
+      document.getElementById("c3AuthCaption").textContent = usePassword
+        ? "Enter your Steam credentials to connect your library."
+        : "Scan with the Steam app on your phone to connect your library.";
+    }
+
     function resetClean3() {
       document.getElementById("c3BigPct").textContent = "00";
       document.getElementById("c3Bar").style.width = "0%";
-      document.getElementById("c3Status").textContent = "Preparing Metal...";
-      setClean3Phase(0);
-      timers.push(setTimeout(() => triggerIconAssembly("c3Icon"), 120));
+      document.getElementById("c3Status").textContent = "Preparing Metal";
+      [0, 1, 2].forEach(i => {
+        const s = document.getElementById("c3Step" + i);
+        s.classList.remove("is-active", "is-done");
+      });
+      toggleC3AuthMode(false);
+      // Reset Beat 0 cleanly so Replay & initial load run the crisp masked entrance
+      [0, 1, 2, 3].forEach(i => document.getElementById("c3Phase" + i).classList.remove("is-on"));
+      void document.getElementById("c3Phase0").offsetWidth;
+      c3RafId = requestAnimationFrame(() => {
+        c3RafId = null;
+        setClean3Phase(0);
+      });
+      timers.push(setTimeout(() => triggerIconAssembly("c3Icon"), 160));
     }
+
+    function jumpC3Phase(p) {
+      clearTimers();
+      if (p === 0) {
+        resetClean3();
+      } else if (p === 1) {
+        startClean3();
+      } else if (p === 2) {
+        toggleC3AuthMode(false);
+        setClean3Phase(2);
+      }
+    }
+
+    function advanceC3() {
+      if (c3CurrentPhase === 0) startClean3();
+      else if (c3CurrentPhase === 2) completeClean3();
+    }
+
     function startClean3() {
       clearTimers();
-      setClean3Phase(1);
-      const steps = [
-        [150, "Preparing Metal...", 34],
-        [920, "Configuring controllers...", 71],
-        [1720, "Ready.", 100]
-      ];
-      steps.forEach(([ms, label, pct]) => {
-        timers.push(setTimeout(() => {
-          document.getElementById("c3BigPct").textContent = String(pct).padStart(2, "0");
-          document.getElementById("c3Bar").style.width = pct + "%";
-          const el = document.getElementById("c3Status");
-          el.style.opacity = "0";
-          setTimeout(() => { el.textContent = label; el.style.opacity = "1"; }, 120);
-        }, ms));
+      [0, 1, 2].forEach(i => {
+        const s = document.getElementById("c3Step" + i);
+        s.classList.remove("is-active", "is-done");
       });
-      timers.push(setTimeout(() => setClean3Phase(2), 2500));
+      document.getElementById("c3BigPct").textContent = "00";
+      document.getElementById("c3Bar").style.width = "0%";
+      setClean3Phase(1);
+
+      const duration = 2400;
+      const startTime = performance.now();
+      let lastStage = -1;
+
+      const s0 = document.getElementById("c3Step0");
+      const s1 = document.getElementById("c3Step1");
+      const s2 = document.getElementById("c3Step2");
+      const statusEl = document.getElementById("c3Status");
+      const pctEl = document.getElementById("c3BigPct");
+      const barEl = document.getElementById("c3Bar");
+
+      function updateStatus(text) {
+        statusEl.style.opacity = "0";
+        timers.push(setTimeout(() => {
+          statusEl.textContent = text;
+          statusEl.style.opacity = "1";
+        }, 110));
+      }
+
+      function tick(now) {
+        const raw = Math.min(1, (now - startTime) / duration);
+        // Smooth organic cubic ease-in-out
+        const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        pctEl.textContent = String(pct).padStart(2, "0");
+        barEl.style.width = (eased * 100).toFixed(2) + "%";
+
+        const stage = pct < 34 ? 0 : pct < 70 ? 1 : pct < 100 ? 2 : 3;
+        if (stage !== lastStage) {
+          lastStage = stage;
+          if (stage === 0) {
+            s0.classList.add("is-active");
+            statusEl.textContent = "Preparing Metal";
+          } else if (stage === 1) {
+            s0.classList.add("is-done");
+            s1.classList.add("is-active");
+            updateStatus("Mapping controllers");
+          } else if (stage === 2) {
+            s1.classList.add("is-done");
+            s2.classList.add("is-active");
+            updateStatus("Linking Steam");
+          } else if (stage === 3) {
+            s2.classList.add("is-done");
+            updateStatus("Ready");
+          }
+        }
+
+        if (raw < 1) {
+          c3RafId = requestAnimationFrame(tick);
+        } else {
+          c3RafId = null;
+          timers.push(setTimeout(() => setClean3Phase(2), 460));
+        }
+      }
+
+      c3RafId = requestAnimationFrame(tick);
     }
-    function moveSpatialLight(e) {
-      if (activeStage !== 1 || activeOnbDir !== 3) return;
-      const x = (e.clientX / window.innerWidth * 100).toFixed(1);
-      const y = (e.clientY / window.innerHeight * 100).toFixed(1);
-      const spot = document.getElementById("c3Spot");
-      spot.style.background = isDark
-        ? `radial-gradient(520px circle at ${x}% ${y}%, rgba(210, 224, 255, 0.075), transparent 65%)`
-        : `radial-gradient(520px circle at ${x}% ${y}%, rgba(255, 255, 255, 0.92), transparent 65%)`;
+
+    function completeClean3() {
+      clearTimers();
+      setClean3Phase(3);
+      timers.push(setTimeout(() => enterHome(), 780));
     }
 
     function resetActiveOnb() {
