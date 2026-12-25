@@ -75,6 +75,9 @@ public enum SteamNavyPopupSpec {
     // Locked Card 07 (Launch Failed - Art Coral Ring + Soft Retry) tokens
     public static let launchFailedDuration: TimeInterval = 5.2
 
+    // Locked Card 08 (Sign in Again - Steam Coral + Soft Sign in) tokens
+    public static let sessionExpiredDuration: TimeInterval = 5.6
+
     public static let cardWidth: CGFloat = 334.0
     public static let minHorizontalMargin: CGFloat = 40.0
     public static let cardCornerRadius: CGFloat = 22.0
@@ -479,6 +482,44 @@ public struct LaunchFailedToastMetadata: Sendable, Equatable {
     }
 }
 
+// MARK: - Locked Card 08: Sign in Again (Steam Coral + Soft Sign in) Metadata
+
+public enum SessionExpiredReason: String, Sendable, Equatable, CaseIterable, Identifiable {
+    case expired
+    case confirmInApp
+
+    public var id: String { rawValue }
+
+    public var subtitle: String {
+        switch self {
+        case .expired:
+            return "Your Steam session expired"
+        case .confirmInApp:
+            return "Confirm in Steam app"
+        }
+    }
+}
+
+public struct SessionExpiredToastMetadata: Sendable, Equatable {
+    public let reason: SessionExpiredReason
+
+    public init(reason: SessionExpiredReason = .expired) {
+        self.reason = reason
+    }
+
+    public var title: String {
+        "Sign in again"
+    }
+
+    public var subtitle: String {
+        reason.subtitle
+    }
+
+    public var actionLabel: String {
+        "Sign in"
+    }
+}
+
 public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let id: UUID
     public let kind: PopupToastKind
@@ -503,6 +544,8 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let offlineMetadata: OfflineToastMetadata?
     /// Optional Card 07 structured launch failure warning payload (Art Coral Ring + Soft Retry pill).
     public let launchFailedMetadata: LaunchFailedToastMetadata?
+    /// Optional Card 08 structured session expiration warning payload (Steam Coral + Soft Sign in pill).
+    public let sessionExpiredMetadata: SessionExpiredToastMetadata?
     public var isPaused: Bool
     public var remainingDuration: TimeInterval
     public var resumedAt: Date?
@@ -523,13 +566,15 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
         offlineMetadata: OfflineToastMetadata? = nil,
         launchFailedMetadata: LaunchFailedToastMetadata? = nil,
+        sessionExpiredMetadata: SessionExpiredToastMetadata? = nil,
         isPaused: Bool = false,
         remainingDuration: TimeInterval? = nil,
         resumedAt: Date? = Date()
     ) {
         self.id = id
         self.kind = kind
-        self.title = launchFailedMetadata?.gameTitle
+        self.title = sessionExpiredMetadata?.title
+            ?? launchFailedMetadata?.gameTitle
             ?? offlineMetadata?.title
             ?? batteryLowMetadata?.displayTitle
             ?? syncMetadata?.title
@@ -537,7 +582,8 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
             ?? progressMetadata?.displayTitle
             ?? controllerMetadata?.displayTitle
             ?? title
-        self.subtitle = launchFailedMetadata?.subtitle
+        self.subtitle = sessionExpiredMetadata?.subtitle
+            ?? launchFailedMetadata?.subtitle
             ?? offlineMetadata?.subtitle
             ?? batteryLowMetadata?.remainingLabel
             ?? syncMetadata?.subtitle
@@ -546,12 +592,14 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
             ?? subtitle
         self.actionLabel = (batteryLowMetadata != nil || syncMetadata != nil)
             ? nil
-            : (launchFailedMetadata?.actionLabel
+            : (sessionExpiredMetadata?.actionLabel
+                ?? launchFailedMetadata?.actionLabel
                 ?? offlineMetadata?.actionLabel
                 ?? launchMetadata?.actionLabel
                 ?? progressMetadata.map { $0.isComplete ? $0.doneActionLabel : nil }
                 ?? actionLabel)
         self.isWarning = isWarning
+            || (sessionExpiredMetadata != nil)
             || (launchFailedMetadata != nil)
             || (offlineMetadata != nil)
             || (batteryLowMetadata != nil)
@@ -567,6 +615,7 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         self.batteryLowMetadata = batteryLowMetadata
         self.offlineMetadata = offlineMetadata
         self.launchFailedMetadata = launchFailedMetadata
+        self.sessionExpiredMetadata = sessionExpiredMetadata
         self.isPaused = isPaused
         self.remainingDuration = max(0, remainingDuration ?? max(0.1, duration))
         self.resumedAt = isPaused ? nil : resumedAt
@@ -790,6 +839,31 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         )
     }
 
+    /// Convenience initializer for locked Card 08 (`Sign in Again` - Steam Coral + Soft Sign in) popups.
+    public static func sessionExpired(
+        id: UUID = UUID(),
+        reason: SessionExpiredReason = .expired,
+        duration: TimeInterval = SteamNavyPopupSpec.sessionExpiredDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = SessionExpiredToastMetadata(reason: reason)
+        return PopupToastItem(
+            id: id,
+            kind: .warning,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            sessionExpiredMetadata: meta,
+            isPaused: false,
+            remainingDuration: duration,
+            resumedAt: now
+        )
+    }
+
     public func currentRemainingFraction(at now: Date = Date()) -> Double {
         if let progress {
             return max(0.0, min(1.0, progress))
@@ -841,6 +915,7 @@ public final class PopupToastCenter {
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
         offlineMetadata: OfflineToastMetadata? = nil,
         launchFailedMetadata: LaunchFailedToastMetadata? = nil,
+        sessionExpiredMetadata: SessionExpiredToastMetadata? = nil,
         now: Date = Date(),
         onAction: (@MainActor () -> Void)? = nil
     ) -> PopupToastItem {
@@ -866,6 +941,7 @@ public final class PopupToastCenter {
             batteryLowMetadata: batteryLowMetadata,
             offlineMetadata: offlineMetadata,
             launchFailedMetadata: launchFailedMetadata,
+            sessionExpiredMetadata: sessionExpiredMetadata,
             isPaused: false,
             remainingDuration: duration,
             resumedAt: now
@@ -982,6 +1058,29 @@ public final class PopupToastCenter {
             launchFailedMetadata: meta,
             now: now,
             onAction: onRetry
+        )
+    }
+
+    @discardableResult
+    public func presentSessionExpiredToast(
+        reason: SessionExpiredReason = .expired,
+        duration: TimeInterval = SteamNavyPopupSpec.sessionExpiredDuration,
+        progress: Double? = nil,
+        now: Date = Date(),
+        onSignIn: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let meta = SessionExpiredToastMetadata(reason: reason)
+        return enqueue(
+            kind: .warning,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            sessionExpiredMetadata: meta,
+            now: now,
+            onAction: onSignIn
         )
     }
 
@@ -1397,7 +1496,8 @@ public struct SteamNavyPopupCardView: View {
         if item.controllerMetadata != nil
             || item.batteryLowMetadata != nil
             || item.offlineMetadata != nil
-            || item.launchFailedMetadata != nil {
+            || item.launchFailedMetadata != nil
+            || item.sessionExpiredMetadata != nil {
             return SteamNavyPopupSpec.primaryInk
         }
         return item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
@@ -1409,7 +1509,9 @@ public struct SteamNavyPopupCardView: View {
         HStack(spacing: SteamNavyPopupSpec.contentSpacing) {
             ringTimerVessel
 
-            if let launchFailedMeta = item.launchFailedMetadata {
+            if let sessionMeta = item.sessionExpiredMetadata {
+                sessionExpiredCopyColumn(sessionMeta)
+            } else if let launchFailedMeta = item.launchFailedMetadata {
                 launchFailedCopyColumn(launchFailedMeta)
             } else if let offlineMeta = item.offlineMetadata {
                 offlineCopyColumn(offlineMeta)
@@ -1443,6 +1545,22 @@ public struct SteamNavyPopupCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title), \(item.subtitle)")
+    }
+
+    private func sessionExpiredCopyColumn(_ meta: SessionExpiredToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.title)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func launchFailedCopyColumn(_ meta: LaunchFailedToastMetadata) -> some View {
@@ -1843,7 +1961,9 @@ public struct SteamNavyPopupCardView: View {
                 )
                 .frame(width: 15, height: 15)
         case .warning:
-            if let meta = item.launchFailedMetadata {
+            if item.sessionExpiredMetadata != nil {
+                MonochromeSteamCrestView(size: SteamNavyPopupSpec.syncCrestSize)
+            } else if let meta = item.launchFailedMetadata {
                 ZStack {
                     Circle()
                         .fill(SteamNavyPopupSpec.progressArtBackdrop)
@@ -1870,7 +1990,9 @@ public struct SteamNavyPopupCardView: View {
 
     @ViewBuilder
     private var trailingControl: some View {
-        if let launchFailedMeta = item.launchFailedMetadata {
+        if let sessionMeta = item.sessionExpiredMetadata {
+            softRetryCTAButton(label: sessionMeta.actionLabel)
+        } else if let launchFailedMeta = item.launchFailedMetadata {
             softRetryCTAButton(label: launchFailedMeta.actionLabel)
         } else if let offlineMeta = item.offlineMetadata {
             softRetryCTAButton(label: offlineMeta.actionLabel)
