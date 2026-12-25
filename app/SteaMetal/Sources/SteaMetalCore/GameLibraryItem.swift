@@ -106,6 +106,69 @@ public struct GameLibraryItem: Sendable, Identifiable, Equatable {
         }
         return "Steam Cloud · \(sizeLabel) · \(engineLabel) · \(fpsLabel)"
     }
+
+    /// Compact eyebrow shown inside All Games grid cards.
+    public var gridEyebrowLine: String {
+        if installed {
+            return "\(fpsLabel) · \(resolutionLabel)"
+        }
+        return "Cloud · \(sizeLabel)"
+    }
+}
+
+// MARK: - All Games Library Filtering & Instant Search
+
+public enum GameLibraryFilter: String, CaseIterable, Sendable, Identifiable {
+    case all = "All"
+    case installed = "Installed"
+    case cloud = "Cloud"
+
+    public var id: String { rawValue }
+}
+
+public struct IndexedGameLibraryItem: Sendable, Identifiable, Equatable {
+    public let index: Int
+    public let game: GameLibraryItem
+
+    public var id: String { game.id }
+
+    public init(index: Int, game: GameLibraryItem) {
+        self.index = index
+        self.game = game
+    }
+}
+
+public enum GameLibrarySearchEngine {
+    public static func filter(
+        games: [GameLibraryItem],
+        filter: GameLibraryFilter,
+        query: String
+    ) -> [IndexedGameLibraryItem] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        return games.enumerated().compactMap { idx, game in
+            switch filter {
+            case .all:
+                break
+            case .installed:
+                guard game.installed else { return nil }
+            case .cloud:
+                guard !game.installed else { return nil }
+            }
+
+            if !trimmed.isEmpty {
+                let haystack = "\(game.title) \(game.tag) \(game.engineLabel) \(game.fpsLabel) \(game.resolutionLabel)"
+                    .lowercased()
+                guard haystack.contains(trimmed) else { return nil }
+            }
+
+            return IndexedGameLibraryItem(index: idx, game: game)
+        }
+    }
+
+    public static func countLabel(for count: Int) -> String {
+        count == 1 ? "1 game" : "\(count) games"
+    }
 }
 
 // MARK: - Catalog & Local Steam Artwork Discovery
