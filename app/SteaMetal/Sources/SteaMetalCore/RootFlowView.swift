@@ -26,6 +26,10 @@ public final class AppFlowModel {
     public var isHeroInfoExpanded: Bool = false
     public var isAllGamesOpen: Bool = false
     public var isControllersPanelOpen: Bool = false
+    public var isControllerDrawerOpen: Bool {
+        get { isControllersPanelOpen }
+        set { isControllersPanelOpen = newValue }
+    }
     public var isLibrarySyncing: Bool = false
     public var libraryFilter: GameLibraryFilter = .all
     public var librarySearchQuery: String = ""
@@ -33,6 +37,7 @@ public final class AppFlowModel {
     public let setup: SetupCoordinator
     public let toastCenter: PopupToastCenter
     private let authService: any SteamAuthServicing
+    private let bluetoothSettingsHandler: @MainActor () -> Void
     private var watchSetupTask: Task<Void, Never>?
     private var transitionTask: Task<Void, Never>?
     private var librarySyncTask: Task<Void, Never>?
@@ -43,7 +48,8 @@ public final class AppFlowModel {
         games: [GameLibraryItem]? = nil,
         toastCenter: PopupToastCenter? = nil,
         initialBeat: AppFlowBeat = .welcome,
-        appearance: SteaMetalAppearance = .dark
+        appearance: SteaMetalAppearance = .dark,
+        onOpenBluetoothSettings: (@MainActor () -> Void)? = nil
     ) {
         self.setup = setup ?? SetupCoordinator(
             executor: NativeM4RunExecutor.discoverExecutable().map { NativeM4RunExecutor(executableURL: $0) }
@@ -53,6 +59,9 @@ public final class AppFlowModel {
         self.toastCenter = toastCenter ?? PopupToastCenter()
         self.beat = initialBeat
         self.appearance = appearance
+        self.bluetoothSettingsHandler = onOpenBluetoothSettings ?? {
+            ControllersDrawerSpec.openSystemBluetoothSettings()
+        }
     }
 
     public var theme: SteaMetalTheme {
@@ -120,6 +129,10 @@ public final class AppFlowModel {
         withAnimation(SteaMetalTheme.Motion.glide) {
             isControllersPanelOpen = false
         }
+    }
+
+    public func openBluetoothSettings() {
+        bluetoothSettingsHandler()
     }
 
     public func browseSteamStore() {
@@ -546,7 +559,8 @@ public struct RootFlowView: View {
                     toastCenter: model.toastCenter,
                     onPlayGame: { game in model.launchGame(game) },
                     onBrowseSteam: { model.browseSteamStore() },
-                    onSyncLibrary: { model.triggerLibrarySync() }
+                    onSyncLibrary: { model.triggerLibrarySync() },
+                    onOpenBluetoothSettings: { model.openBluetoothSettings() }
                 )
                 .transition(.opacity)
             }
