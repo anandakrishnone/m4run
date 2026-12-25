@@ -1381,7 +1381,7 @@
       margin-top: 16px;
     }
 
-    /* 0 Games: Crosshair Bubble Fill Iterations (White & Gradient, Pure Flat 2D) */
+    /* 0 Games: Crosshair Silk White Gradient Studies (6 Luminous Finishes + Orbit Ring Toggle) */
     .ch-wrap {
       position: relative;
       width: 148px;
@@ -1401,18 +1401,18 @@
       opacity: 0;
       transform: scale(0.92);
       pointer-events: none;
-      transition: opacity 320ms ease, transform 420ms var(--spring-glide), border-color 260ms ease;
+      transition: opacity 300ms ease, transform 420ms var(--spring-glide), border-color 260ms ease;
     }
-    .theme-dark .ch-orbit { border-color: rgba(255, 255, 255, 0.13); }
-    .theme-light .ch-orbit { border-color: rgba(16, 18, 23, 0.13); }
-    .ch-wrap.is-m5 .ch-orbit { opacity: 1; transform: scale(1); }
-    .ch-wrap.is-m5:hover .ch-orbit { transform: scale(1.05); }
-    .theme-dark .ch-wrap.is-m5:hover .ch-orbit { border-color: rgba(255, 255, 255, 0.26); }
-    .theme-light .ch-wrap.is-m5:hover .ch-orbit { border-color: rgba(16, 18, 23, 0.26); }
+    .theme-dark .ch-orbit { border-color: rgba(255, 255, 255, 0.14); }
+    .theme-light .ch-orbit { border-color: rgba(16, 18, 23, 0.14); }
+    .ch-wrap.has-orbit .ch-orbit { opacity: 1; transform: scale(1); }
+    .ch-wrap.has-orbit:hover .ch-orbit { transform: scale(1.05); }
+    .theme-dark .ch-wrap.has-orbit:hover .ch-orbit { border-color: rgba(255, 255, 255, 0.28); }
+    .theme-light .ch-wrap.has-orbit:hover .ch-orbit { border-color: rgba(16, 18, 23, 0.28); }
 
     .ch-bubble {
-      width: 132px;
-      height: 132px;
+      width: 128px;
+      height: 128px;
       border-radius: 9999px;
       border: 1px solid transparent;
       display: flex;
@@ -1421,78 +1421,86 @@
       transition: width 360ms var(--spring-glide), height 360ms var(--spring-glide), transform 360ms var(--spring-glide), background 320ms ease, border-color 260ms ease, color 240ms ease;
     }
     .ch-wrap:hover .ch-bubble { transform: scale(1.035); }
-    .ch-wrap.is-m5 .ch-bubble { width: 112px; height: 112px; }
+    .ch-wrap.has-orbit .ch-bubble { width: 112px; height: 112px; }
 
     .ch-plus {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       transition: width 340ms var(--spring-glide), height 340ms var(--spring-glide), transform 360ms var(--spring-glide), opacity 240ms ease;
     }
-    .ch-wrap.is-m5 .ch-plus { width: 42px; height: 42px; }
+    .ch-wrap.has-orbit .ch-plus { width: 42px; height: 42px; }
     .ch-wrap:hover .ch-plus { transform: scale(1.06); }
 
-    /* 01 · Pure White (Solid Ceramic Fill) */
-    .theme-dark .ch-wrap.is-m0 .ch-bubble { background: #f4f5f7; color: #0a0b0e; border-color: rgba(255, 255, 255, 0.18); }
-    .theme-light .ch-wrap.is-m0 .ch-bubble { background: #ffffff; color: #101217; border-color: rgba(16, 18, 23, 0.10); }
-
-    /* 02 · Silk White (Soft Porcelain-to-Cool-Silver Vertical Gradient) */
-    .theme-dark .ch-wrap.is-m1 .ch-bubble {
-      background: linear-gradient(160deg, #ffffff 0%, #eaeef4 56%, #d2d8e4 100%);
+    /* 01 · Silk Pearl (Luminous Diagonal Porcelain-to-Cool-Silver Sweep) */
+    .theme-dark .ch-wrap.is-m0 .ch-bubble {
+      background: linear-gradient(145deg, #ffffff 0%, #f0f3f8 38%, #c3cddc 76%, #96a3b8 100%);
       color: #0a0b0e;
-      border-color: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .theme-light .ch-wrap.is-m0 .ch-bubble {
+      background: linear-gradient(145deg, #ffffff 0%, #f5f7fb 40%, #dce2ee 78%, #c2cbdc 100%);
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.11);
+    }
+
+    /* 02 · Silk Dome (Soft Top-Left Radial Porcelain Sheen) */
+    .theme-dark .ch-wrap.is-m1 .ch-bubble {
+      background: radial-gradient(circle at 30% 24%, #ffffff 0%, #f2f5fa 34%, #cfd7e5 70%, #9faac0 100%);
+      color: #0a0b0e;
+      border-color: rgba(255, 255, 255, 0.30);
     }
     .theme-light .ch-wrap.is-m1 .ch-bubble {
-      background: linear-gradient(160deg, #ffffff 0%, #f5f7fb 58%, #e4e8f1 100%);
+      background: radial-gradient(circle at 30% 24%, #ffffff 0%, #f6f8fc 38%, #dfe5f0 74%, #c6cfe0 100%);
       color: #101217;
-      border-color: rgba(16, 18, 23, 0.10);
+      border-color: rgba(16, 18, 23, 0.11);
     }
 
-    /* 03 · Satin Titanium (Frosted Translucent Silver Gradient) */
+    /* 03 · Satin Ribbon (Diagonal Luminous Silk Highlight Band) */
     .theme-dark .ch-wrap.is-m2 .ch-bubble {
-      background: linear-gradient(152deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.085) 54%, rgba(255, 255, 255, 0.025) 100%);
-      color: #f4f5f7;
-      border-color: rgba(255, 255, 255, 0.18);
+      background: linear-gradient(132deg, #cfd7e4 0%, #ffffff 35%, #f5f7fb 54%, #a8b4c7 100%);
+      color: #0a0b0e;
+      border-color: rgba(255, 255, 255, 0.28);
     }
     .theme-light .ch-wrap.is-m2 .ch-bubble {
-      background: linear-gradient(152deg, #ffffff 0%, #ebedf3 56%, #dde1ea 100%);
+      background: linear-gradient(132deg, #e0e5f0 0%, #ffffff 38%, #f8f9fc 58%, #c9d2e2 100%);
       color: #101217;
       border-color: rgba(16, 18, 23, 0.11);
     }
 
-    /* 04 · Steam Mist (Quiet Steam Navy-Steel Atmospheric Gradient) */
+    /* 04 · Alabaster (Warm Starlight Ivory Ceramic Silk) */
     .theme-dark .ch-wrap.is-m3 .ch-bubble {
-      background: linear-gradient(150deg, #274c78 0%, #172c49 56%, #0f1b2e 100%);
-      color: #ffffff;
-      border-color: rgba(185, 218, 255, 0.22);
+      background: linear-gradient(148deg, #ffffff 0%, #f7f4ee 42%, #dcd6ca 78%, #b6afa1 100%);
+      color: #0a0b0e;
+      border-color: rgba(255, 252, 245, 0.30);
     }
     .theme-light .ch-wrap.is-m3 .ch-bubble {
-      background: linear-gradient(150deg, #eef4fc 0%, #dce8f8 58%, #cadcf4 100%);
-      color: #142f52;
-      border-color: rgba(20, 47, 82, 0.14);
-    }
-
-    /* 05 · Radial Glow (Top-Lit Pearl Radial Gradient Inside Crisp Hairline) */
-    .theme-dark .ch-wrap.is-m4 .ch-bubble {
-      background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.105) 48%, rgba(255, 255, 255, 0.022) 100%);
-      color: #f4f5f7;
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    .theme-light .ch-wrap.is-m4 .ch-bubble {
-      background: radial-gradient(circle at 36% 28%, #ffffff 0%, #eff2f8 58%, #e0e5ef 100%);
+      background: linear-gradient(148deg, #ffffff 0%, #faf8f4 46%, #e8e3d9 82%, #d3ccbe 100%);
       color: #101217;
       border-color: rgba(16, 18, 23, 0.11);
     }
 
-    /* 06 · Orbit White (Crosshair Outer Hairline Ring + Floating Silk-White Inner Bubble) */
-    .theme-dark .ch-wrap.is-m5 .ch-bubble {
-      background: linear-gradient(160deg, #ffffff 0%, #eaeef4 60%, #d5dbe6 100%);
+    /* 05 · Mist Fade (White Silk Melting Softly Into Obsidian / Ceramic Floor) */
+    .theme-dark .ch-wrap.is-m4 .ch-bubble {
+      background: linear-gradient(166deg, #ffffff 0%, rgba(242, 245, 250, 0.88) 38%, rgba(206, 215, 230, 0.34) 74%, rgba(255, 255, 255, 0.05) 100%);
       color: #0a0b0e;
       border-color: rgba(255, 255, 255, 0.22);
     }
-    .theme-light .ch-wrap.is-m5 .ch-bubble {
-      background: linear-gradient(160deg, #ffffff 0%, #f4f6fa 62%, #e6eaf2 100%);
+    .theme-light .ch-wrap.is-m4 .ch-bubble {
+      background: linear-gradient(166deg, #ffffff 0%, rgba(255, 255, 255, 0.92) 42%, rgba(220, 226, 237, 0.46) 80%, rgba(245, 246, 249, 0.12) 100%);
       color: #101217;
       border-color: rgba(16, 18, 23, 0.10);
+    }
+
+    /* 06 · Glacial Silk (Pure White to Cool Ice-Platinum Tint) */
+    .theme-dark .ch-wrap.is-m5 .ch-bubble {
+      background: linear-gradient(148deg, #ffffff 0%, #eef5ff 40%, #c3d6ef 76%, #91aed3 100%);
+      color: #0a0b0e;
+      border-color: rgba(225, 240, 255, 0.34);
+    }
+    .theme-light .ch-wrap.is-m5 .ch-bubble {
+      background: linear-gradient(148deg, #ffffff 0%, #f3f8ff 44%, #d7e6f9 80%, #bdd4f0 100%);
+      color: #101217;
+      border-color: rgba(20, 47, 82, 0.12);
     }
 
     /* Whisper-Clean Editorial Inline Text Links */
@@ -2092,13 +2100,19 @@
           <button id="libCntBtn-12" onclick="setLibraryCount(12)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">12</button>
         </div>
 
-        <div id="emptyDirBar" class="empty-dir-bar glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Pure White</button>
-          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Silk White</button>
-          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Titanium</button>
-          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Steam Mist</button>
-          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Radial Glow</button>
-          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Orbit White</button>
+        <div id="emptyDirBar" class="empty-dir-bar flex flex-wrap items-center gap-1.5">
+          <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+            <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Silk Pearl</button>
+            <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Silk Dome</button>
+            <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Satin Ribbon</button>
+            <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Alabaster</button>
+            <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Mist Fade</button>
+            <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Glacial</button>
+          </div>
+          <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+            <button id="eOrbitBtn-0" onclick="setEmptyOrbit(false)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">No Ring</button>
+            <button id="eOrbitBtn-1" onclick="setEmptyOrbit(true)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Orbit Ring</button>
+          </div>
         </div>
       </div>
 
@@ -2716,7 +2730,8 @@
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
     let libCount = 0; // Home library count preview: 0 (iterating), 1/2/3/12 (locked)
-    let activeEmptyVar = 0; // 0: Silhouette, 1: Spatial, 2: Phantom, 3: Free Picks, 4: Dual Path, 5: Emblem
+    let activeEmptyVar = 0; // Silk white gradient index 0..5
+    let emptyOrbitRing = true; // Crosshair outer orbit hairline ring toggle
     let emptySyncTimer = null;
     let emptyWhisperTimer = null;
     let bounceTimer = null;
@@ -4011,12 +4026,16 @@
       document.querySelectorAll(".js-hl-thin").forEach(el => { el.innerHTML = hlThin; });
     }
 
-    function selectEmptyVariant(idx) {
-      activeEmptyVar = idx;
+    function applyEmptyBubbleClasses() {
       const wrap = document.getElementById("chBubbleWrap");
       if (wrap) {
-        wrap.className = `ch-wrap is-m${idx}`;
+        wrap.className = `ch-wrap is-m${activeEmptyVar}${emptyOrbitRing ? " has-orbit" : ""}`;
       }
+    }
+
+    function selectEmptyVariant(idx) {
+      activeEmptyVar = idx;
+      applyEmptyBubbleClasses();
       for (let i = 0; i < 6; i++) {
         const b = document.getElementById("eDirBtn-" + i);
         if (b) {
@@ -4024,6 +4043,15 @@
           b.classList.toggle("muted", i !== idx);
         }
       }
+    }
+
+    function setEmptyOrbit(on) {
+      emptyOrbitRing = on;
+      applyEmptyBubbleClasses();
+      const b0 = document.getElementById("eOrbitBtn-0");
+      const b1 = document.getElementById("eOrbitBtn-1");
+      if (b0) { b0.classList.toggle("is-on", !on); b0.classList.toggle("muted", on); }
+      if (b1) { b1.classList.toggle("is-on", on); b1.classList.toggle("muted", !on); }
     }
 
     function showEmptyWhisper(msg) {
