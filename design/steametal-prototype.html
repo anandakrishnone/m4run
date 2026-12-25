@@ -1103,12 +1103,129 @@
       color: #101217;
     }
     .ctrl-row {
-      border-radius: 16px;
-      padding: 11px 13px;
-      transition: background-color 200ms ease;
+      border-radius: 18px;
+      padding: 12px 14px;
+      border: 1.5px solid transparent;
+      transition: background-color 200ms ease, border-color 220ms ease;
     }
     .theme-dark .ctrl-row { background: rgba(255, 255, 255, 0.045); }
     .theme-light .ctrl-row { background: rgba(16, 18, 23, 0.04); }
+    .theme-dark .ctrl-row.is-sel { background: rgba(255, 255, 255, 0.085); border-color: rgba(255, 255, 255, 0.16); }
+    .theme-light .ctrl-row.is-sel { background: rgba(16, 18, 23, 0.075); border-color: rgba(16, 18, 23, 0.14); }
+
+    /* Element 04: Controllers Configurator Scrim, Side Drawer & Center Sheet (Pure Flat 2D) */
+    .ctrl-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 54;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 280ms ease, visibility 0s linear 280ms;
+    }
+    .theme-dark .ctrl-scrim { background: rgba(6, 7, 10, 0.56); }
+    .theme-light .ctrl-scrim { background: rgba(16, 18, 23, 0.18); }
+    .ctrl-scrim.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 280ms ease, visibility 0s linear 0s;
+    }
+
+    .ctrl-drawer {
+      position: fixed;
+      top: 64px;
+      right: 18px;
+      bottom: 18px;
+      width: min(376px, calc(100vw - 36px));
+      border-radius: 28px;
+      z-index: 58;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(28px) scale(0.985);
+      transition: opacity 280ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 280ms;
+    }
+    .ctrl-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      transition: opacity 280ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 0s;
+    }
+
+    .ctrl-sheet {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(640px, calc(100vw - 40px));
+      border-radius: 30px;
+      z-index: 58;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -47%) scale(0.96);
+      transition: opacity 280ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 280ms;
+    }
+    .ctrl-sheet.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity 280ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 0s;
+    }
+
+    .theme-dark .ctrl-drawer,
+    .theme-dark .ctrl-sheet {
+      background: #13151b;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #f4f5f7;
+    }
+    .theme-light .ctrl-drawer,
+    .theme-light .ctrl-sheet {
+      background: #ffffff;
+      border: 1px solid rgba(16, 18, 23, 0.09);
+      color: #101217;
+    }
+
+    /* Flat macOS-Style Rounded Toggle Switch (Zero Shadow) */
+    .flat-switch {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      border-radius: 9999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 240ms ease;
+    }
+    .theme-dark .flat-switch { background: rgba(255, 255, 255, 0.14); }
+    .theme-light .flat-switch { background: rgba(16, 18, 23, 0.14); }
+    .theme-dark .flat-switch.is-on { background: #f4f5f7; }
+    .theme-light .flat-switch.is-on { background: #101217; }
+    .flat-switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      transition: transform 280ms var(--spring-glide), background-color 220ms ease;
+    }
+    .theme-dark .flat-switch-knob { background: #f4f5f7; }
+    .theme-dark .flat-switch.is-on .flat-switch-knob { background: #0a0b0e; transform: translateX(16px); }
+    .theme-light .flat-switch-knob { background: #ffffff; }
+    .theme-light .flat-switch.is-on .flat-switch-knob { background: #ffffff; transform: translateX(16px); }
+
+    /* Live Input Test Stage Pulse */
+    .ctrl-diagram-box {
+      border-radius: 22px;
+      transition: background-color 220ms ease, transform 240ms var(--spring-tactile);
+    }
+    .theme-dark .ctrl-diagram-box { background: rgba(255, 255, 255, 0.04); }
+    .theme-light .ctrl-diagram-box { background: rgba(16, 18, 23, 0.04); }
+    .ctrl-diagram-box.is-pulsing { transform: scale(0.985); }
 
     /* Locked Left Back Pill inside All Games Toolbar */
     .lib-back-wrap {
@@ -1320,10 +1437,10 @@
         <button onclick="enterOnboarding()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
           First Launch
         </button>
-        <button onclick="enterHome()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
+        <button onclick="enterHome()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
           Home
         </button>
-        <button onclick="enterCtrlStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
+        <button onclick="enterCtrlStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           Controller
         </button>
       </div>
@@ -1769,14 +1886,19 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 3: HOME - CENTER CAROUSEL + SCROLLABLE SEARCHABLE SWITCH   -->
+    <!-- SCENE 3: HOME - LOCKED ELEMENTS 01-03 + ELEMENT 04 CONTROLLERS   -->
     <!-- ================================================================ -->
-    <div id="sceneHome" class="scene">
+    <div id="sceneHome" class="scene is-live">
 
-      <!-- Quick Jump Back to Full-Screen Controller Icon Studio (top-left) -->
-      <div class="fixed top-4 left-5 z-50 flex items-center gap-1.5">
-        <button onclick="enterCtrlStudio()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
-          Edit Controller Icon
+      <!-- Home Element 04: Controllers View Presentation Switcher (Bootstrap Sculpt Locked, top-left) -->
+      <div class="fixed top-4 left-5 z-[62] flex flex-wrap items-center gap-1.5">
+        <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+          <button id="cModeBtn0" onclick="selectCtrlPanelMode(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Popover</button>
+          <button id="cModeBtn1" onclick="selectCtrlPanelMode(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Side Drawer</button>
+          <button id="cModeBtn2" onclick="selectCtrlPanelMode(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Center Sheet</button>
+        </div>
+        <button onclick="toggleControllerPanel()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Toggle Controllers Panel (C)">
+          Toggle (C)
         </button>
       </div>
 
@@ -1822,41 +1944,44 @@
               </div>
             </div>
 
-            <!-- Interactive Quick Controller Popover (Pure Flat 2D, Zero Status Dots) -->
-            <div id="ctrlPopover" class="ctrl-popover space-y-3">
+            <!-- Element 04 Mode 0: Floating Quick Popover (Anchored cleanly below Bootstrap Sculpt Icon Circle) -->
+            <div id="ctrlPopover" class="ctrl-popover space-y-3.5">
               <div class="flex items-center justify-between">
-                <span class="text-[13px] font-semibold tracking-[-0.015em]">Controllers</span>
+                <span class="text-[13.5px] font-semibold tracking-[-0.015em]">Controllers</span>
                 <span class="text-[11px] font-medium muted">Bluetooth · HID</span>
               </div>
 
               <div class="space-y-2">
-                <div class="ctrl-row flex items-center justify-between gap-3">
+                <div onclick="selectCtrlDevice(0)" class="js-cdev-0 ctrl-row is-sel flex items-center justify-between gap-3 cursor-pointer">
                   <div class="min-w-0">
                     <p class="text-[12.5px] font-semibold truncate">Xbox Wireless</p>
-                    <p class="text-[11px] muted">Player 1 · 84% · XInput</p>
+                    <p class="text-[11px] muted"><span class="js-slot1-long">Player 1</span> · 84% · <span class="js-ctrl-map">XInput</span></p>
                   </div>
-                  <button onclick="swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0">
-                    <span id="ctrlSlot1Label">P1</span>
+                  <button onclick="event.stopPropagation(); swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer shrink-0 tabular-nums">
+                    <span class="js-slot1">P1</span>
                   </button>
                 </div>
 
-                <div class="ctrl-row flex items-center justify-between gap-3">
+                <div onclick="selectCtrlDevice(1)" class="js-cdev-1 ctrl-row flex items-center justify-between gap-3 cursor-pointer">
                   <div class="min-w-0">
                     <p class="text-[12.5px] font-semibold truncate">Keyboard & Mouse</p>
-                    <p class="text-[11px] muted">Player 2 · Co-op Ready</p>
+                    <p class="text-[11px] muted"><span class="js-slot2-long">Player 2</span> · Co-op Ready</p>
                   </div>
-                  <button onclick="swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0">
-                    <span id="ctrlSlot2Label">P2</span>
+                  <button onclick="event.stopPropagation(); swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer shrink-0 tabular-nums">
+                    <span class="js-slot2">P2</span>
                   </button>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 pt-0.5">
-                <button onclick="toggleControllerPanel(false)" class="tactile cta-soft flex-1 py-2 rounded-full text-xs font-medium cursor-pointer">
-                  Test Input
-                </button>
-                <button onclick="toggleControllerPanel(false)" class="tactile cta-solid flex-1 py-2 rounded-full text-xs font-semibold cursor-pointer">
-                  Configure
+              <!-- Compact Mapping + Rumble + Live Test Row -->
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <div class="home-pill-surface p-0.5 rounded-full inline-flex items-center text-[11px] font-medium">
+                  <button onclick="setCtrlMapping('XInput')" class="js-map-XInput pill-toggle is-on px-2.5 py-1 rounded-full cursor-pointer">XInput</button>
+                  <button onclick="setCtrlMapping('DualSense')" class="js-map-DualSense pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">DualSense</button>
+                  <button onclick="setCtrlMapping('HID')" class="js-map-HID pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">HID</button>
+                </div>
+                <button onclick="runCtrlInputTest()" class="tactile cta-solid px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold cursor-pointer whitespace-nowrap">
+                  <span class="js-test-label">Test Input</span>
                 </button>
               </div>
             </div>
@@ -1982,12 +2107,193 @@
         </div>
       </div>
 
+      <!-- Scrim for Side Drawer & Center Sheet -->
+      <div id="ctrlScrim" onclick="toggleControllerPanel(false)" class="ctrl-scrim"></div>
+
+      <!-- Element 04 Mode 1: Floating Right Side Inspector Drawer -->
+      <aside id="ctrlDrawer" class="ctrl-drawer flex flex-col justify-between p-6 overflow-y-auto no-scrollbar">
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-[18px] font-semibold tracking-[-0.025em] leading-none">Controllers</h3>
+              <p class="text-xs muted mt-1">macOS GameController · HID</p>
+            </div>
+            <button onclick="toggleControllerPanel(false)" class="tactile cta-soft w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer" aria-label="Close">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Live Hardware Diagram + Input Readout -->
+          <div class="js-ctrl-diagram ctrl-diagram-box p-5 flex flex-col items-center gap-3">
+            <div class="js-ctrl-diagram-svg w-20 h-20 flex items-center justify-center"></div>
+            <div class="text-center space-y-0.5">
+              <p class="js-sel-dev-name text-sm font-semibold">Xbox Wireless</p>
+              <p class="js-test-readout text-xs font-medium muted tabular-nums">Bluetooth · Battery 84%</p>
+            </div>
+            <button onclick="runCtrlInputTest()" class="tactile cta-soft px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+              <span class="js-test-label">Test Input</span>
+            </button>
+          </div>
+
+          <!-- Connected Devices + Instant Co-op P1/P2 Swap -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-medium uppercase tracking-[0.12em] muted">Connected</span>
+              <button onclick="swapControllerSlot()" class="text-xs font-medium muted hover:opacity-100 cursor-pointer">Swap P1 / P2</button>
+            </div>
+            <div onclick="selectCtrlDevice(0)" class="js-cdev-0 ctrl-row is-sel flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold truncate">Xbox Wireless</p>
+                <p class="text-[11.5px] muted">84% · <span class="js-ctrl-map">XInput</span></p>
+              </div>
+              <span class="cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums js-slot1">P1</span>
+            </div>
+            <div onclick="selectCtrlDevice(1)" class="js-cdev-1 ctrl-row flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold truncate">Keyboard & Mouse</p>
+                <p class="text-[11.5px] muted">Co-op Ready · Native</p>
+              </div>
+              <span class="cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums js-slot2">P2</span>
+            </div>
+          </div>
+
+          <!-- Configuration Settings -->
+          <div class="space-y-3.5 pt-1">
+            <span class="text-[11px] font-medium uppercase tracking-[0.12em] muted px-1 block">Configuration</span>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Mapping</span>
+              <div class="home-pill-surface p-0.5 rounded-full inline-flex items-center text-[11.5px] font-medium">
+                <button onclick="setCtrlMapping('XInput')" class="js-map-XInput pill-toggle is-on px-2.5 py-1 rounded-full cursor-pointer">XInput</button>
+                <button onclick="setCtrlMapping('DualSense')" class="js-map-DualSense pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">DualSense</button>
+                <button onclick="setCtrlMapping('HID')" class="js-map-HID pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">HID</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[13px]">
+                <span class="font-medium">Stick Deadzone</span>
+                <span class="js-deadzone-val text-xs font-semibold muted tabular-nums">8%</span>
+              </div>
+              <input type="range" min="0" max="25" step="1" value="8" oninput="setCtrlDeadzone(parseInt(this.value,10))" class="js-deadzone-slider w-full accent-white cursor-pointer" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Rumble & Haptics</span>
+              <button onclick="toggleCtrlFlag('rumble')" class="js-sw-rumble flat-switch is-on" role="switch" aria-checked="true">
+                <span class="flat-switch-knob"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Steam Input Override</span>
+              <button onclick="toggleCtrlFlag('steamInput')" class="js-sw-steamInput flat-switch is-on" role="switch" aria-checked="true">
+                <span class="flat-switch-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="toggleControllerPanel(false)" class="tactile cta-solid w-full py-2.5 mt-5 rounded-full text-xs font-semibold cursor-pointer">
+          Done
+        </button>
+      </aside>
+
+      <!-- Element 04 Mode 2: Focused Two-Column Center Sheet -->
+      <section id="ctrlSheet" class="ctrl-sheet p-7">
+        <div class="flex items-center justify-between pb-5">
+          <div>
+            <h3 class="text-[20px] font-semibold tracking-[-0.03em] leading-none">Controllers</h3>
+            <p class="text-xs muted mt-1.5">Co-op slots, XInput mapping & live hardware test</p>
+          </div>
+          <button onclick="toggleControllerPanel(false)" class="tactile cta-soft w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+          <!-- Left 5 cols: Devices + Slot Swap -->
+          <div class="sm:col-span-5 space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-medium uppercase tracking-[0.12em] muted">Devices</span>
+              <button onclick="swapControllerSlot()" class="text-xs font-medium muted hover:opacity-100 cursor-pointer">Swap P1 / P2</button>
+            </div>
+
+            <div onclick="selectCtrlDevice(0)" class="js-cdev-0 ctrl-row is-sel flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold truncate">Xbox Wireless</p>
+                <p class="text-[11.5px] muted">Bluetooth · 84%</p>
+              </div>
+              <span class="cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums js-slot1">P1</span>
+            </div>
+
+            <div onclick="selectCtrlDevice(1)" class="js-cdev-1 ctrl-row flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold truncate">Keyboard & Mouse</p>
+                <p class="text-[11.5px] muted">Co-op Ready</p>
+              </div>
+              <span class="cta-soft px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums js-slot2">P2</span>
+            </div>
+
+            <button onclick="runCtrlInputTest()" class="tactile cta-soft w-full py-2.5 mt-1 rounded-full text-xs font-medium cursor-pointer">
+              <span class="js-test-label">Test Input</span>
+            </button>
+          </div>
+
+          <!-- Right 7 cols: Hardware Preview + Tuning Controls -->
+          <div class="sm:col-span-7 space-y-4">
+            <div class="js-ctrl-diagram ctrl-diagram-box p-4 flex items-center gap-4">
+              <div class="js-ctrl-diagram-svg w-16 h-16 shrink-0 flex items-center justify-center"></div>
+              <div class="min-w-0">
+                <p class="js-sel-dev-name text-sm font-semibold truncate">Xbox Wireless</p>
+                <p class="js-test-readout text-xs font-medium muted tabular-nums mt-0.5">Bluetooth · Battery 84%</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Mapping</span>
+              <div class="home-pill-surface p-0.5 rounded-full inline-flex items-center text-[11.5px] font-medium">
+                <button onclick="setCtrlMapping('XInput')" class="js-map-XInput pill-toggle is-on px-2.5 py-1 rounded-full cursor-pointer">XInput</button>
+                <button onclick="setCtrlMapping('DualSense')" class="js-map-DualSense pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">DualSense</button>
+                <button onclick="setCtrlMapping('HID')" class="js-map-HID pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">HID</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[13px]">
+                <span class="font-medium">Stick Deadzone</span>
+                <span class="js-deadzone-val text-xs font-semibold muted tabular-nums">8%</span>
+              </div>
+              <input type="range" min="0" max="25" step="1" value="8" oninput="setCtrlDeadzone(parseInt(this.value,10))" class="js-deadzone-slider w-full accent-white cursor-pointer" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Rumble & Haptics</span>
+              <button onclick="toggleCtrlFlag('rumble')" class="js-sw-rumble flat-switch is-on" role="switch" aria-checked="true">
+                <span class="flat-switch-knob"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[13px] font-medium">Steam Input Override</span>
+              <button onclick="toggleCtrlFlag('steamInput')" class="js-sw-steamInput flat-switch is-on" role="switch" aria-checked="true">
+                <span class="flat-switch-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 4: CONTROLLER ICON STUDIO (Full-Screen SNES Vector Lab)    -->
+    <!-- SCENE 4: CONTROLLER ICON STUDIO (Locked Bootstrap Sculpt Ref)    -->
     <!-- ================================================================ -->
-    <div id="sceneCtrl" class="scene is-live overflow-y-auto">
+    <div id="sceneCtrl" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
 
         <!-- Minimal Top Identity Header -->
@@ -2159,15 +2465,22 @@
       }
     ];
 
-    let activeStage = 4; // 0: Logo (Locked), 1: QR (Locked), 2: First Launch (Locked), 3: Home, 4: Controller Icon Studio
+    let activeStage = 3; // 0: Logo (Locked), 1: QR (Locked), 2: First Launch (Locked), 3: Home (Active: Element 04), 4: Controller Studio (Locked Ref)
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Controller Icon Studio active official SVG (0..5)
+    let activeHomeDir = 3; // Locked Controller Icon: 04 Bootstrap Sculpt (bi:controller)
     let ctrlIconZoom = 0.82;
+    let ctrlPanelMode = 1; // Element 04 Controllers View: 0 Popover, 1 Side Drawer, 2 Center Sheet
+    let ctrlSelectedDev = 0;
+    let ctrlMapping = "XInput";
+    let ctrlDeadzone = 8;
+    let ctrlRumble = true;
+    let ctrlSteamInput = true;
+    let ctrlTestTimer = null;
     let heroInfoOpen = false;
     let ctrlPopoverOpen = false;
     let ctrlSwapped = false;
@@ -2821,6 +3134,9 @@
             return;
           }
         }
+        if (e.key === "1") selectCtrlPanelMode(0);
+        if (e.key === "2") selectCtrlPanelMode(1);
+        if (e.key === "3") selectCtrlPanelMode(2);
         if (e.key === "i" || e.key === "I") toggleHeroInfo();
         if (e.key === "c" || e.key === "C") toggleControllerPanel();
         if (!homeBrowseOpen) {
@@ -3641,18 +3957,112 @@
       `).join("");
     }
 
+    function syncCtrlPanelsVisibility() {
+      const pop = document.getElementById("ctrlPopover");
+      const drw = document.getElementById("ctrlDrawer");
+      const sht = document.getElementById("ctrlSheet");
+      const scr = document.getElementById("ctrlScrim");
+      const btn = document.getElementById("ctrlBtnSplit");
+
+      if (pop) pop.classList.toggle("is-open", ctrlPopoverOpen && ctrlPanelMode === 0);
+      if (drw) drw.classList.toggle("is-open", ctrlPopoverOpen && ctrlPanelMode === 1);
+      if (sht) sht.classList.toggle("is-open", ctrlPopoverOpen && ctrlPanelMode === 2);
+      if (scr) scr.classList.toggle("is-open", ctrlPopoverOpen && ctrlPanelMode !== 0);
+      if (btn) btn.classList.toggle("is-open", ctrlPopoverOpen);
+    }
+
+    function selectCtrlPanelMode(mode) {
+      ctrlPanelMode = mode;
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById("cModeBtn" + i);
+        if (b) {
+          b.classList.toggle("is-on", i === mode);
+          b.classList.toggle("muted", i !== mode);
+        }
+      });
+      ctrlPopoverOpen = true;
+      syncCtrlPanelsVisibility();
+    }
+
     function toggleControllerPanel(forceState) {
       ctrlPopoverOpen = typeof forceState === "boolean" ? forceState : !ctrlPopoverOpen;
-      document.getElementById("ctrlPopover")?.classList.toggle("is-open", ctrlPopoverOpen);
-      document.getElementById("ctrlBtnSplit")?.classList.toggle("is-open", ctrlPopoverOpen);
+      syncCtrlPanelsVisibility();
     }
 
     function swapControllerSlot() {
       ctrlSwapped = !ctrlSwapped;
-      const s1 = document.getElementById("ctrlSlot1Label");
-      const s2 = document.getElementById("ctrlSlot2Label");
-      if (s1) s1.textContent = ctrlSwapped ? "P2" : "P1";
-      if (s2) s2.textContent = ctrlSwapped ? "P1" : "P2";
+      document.querySelectorAll(".js-slot1").forEach(el => { el.textContent = ctrlSwapped ? "P2" : "P1"; });
+      document.querySelectorAll(".js-slot2").forEach(el => { el.textContent = ctrlSwapped ? "P1" : "P2"; });
+      document.querySelectorAll(".js-slot1-long").forEach(el => { el.textContent = ctrlSwapped ? "Player 2" : "Player 1"; });
+      document.querySelectorAll(".js-slot2-long").forEach(el => { el.textContent = ctrlSwapped ? "Player 1" : "Player 2"; });
+    }
+
+    function selectCtrlDevice(idx) {
+      ctrlSelectedDev = idx;
+      document.querySelectorAll(".js-cdev-0").forEach(el => el.classList.toggle("is-sel", idx === 0));
+      document.querySelectorAll(".js-cdev-1").forEach(el => el.classList.toggle("is-sel", idx === 1));
+      const name = idx === 0 ? "Xbox Wireless" : "Keyboard & Mouse";
+      const sub = idx === 0 ? "Bluetooth · Battery 84%" : "Built-in · Co-op Ready";
+      document.querySelectorAll(".js-sel-dev-name").forEach(el => { el.textContent = name; });
+      document.querySelectorAll(".js-test-readout").forEach(el => { el.textContent = sub; });
+    }
+
+    function setCtrlMapping(mode) {
+      ctrlMapping = mode;
+      ["XInput", "DualSense", "HID"].forEach(m => {
+        const on = m === mode;
+        document.querySelectorAll(".js-map-" + m).forEach(el => {
+          el.classList.toggle("is-on", on);
+          el.classList.toggle("muted", !on);
+        });
+      });
+      document.querySelectorAll(".js-ctrl-map").forEach(el => { el.textContent = mode; });
+    }
+
+    function setCtrlDeadzone(val) {
+      ctrlDeadzone = val;
+      document.querySelectorAll(".js-deadzone-val").forEach(el => { el.textContent = val + "%"; });
+      document.querySelectorAll(".js-deadzone-slider").forEach(el => { el.value = String(val); });
+    }
+
+    function toggleCtrlFlag(which) {
+      if (which === "rumble") {
+        ctrlRumble = !ctrlRumble;
+        document.querySelectorAll(".js-sw-rumble").forEach(el => {
+          el.classList.toggle("is-on", ctrlRumble);
+          el.setAttribute("aria-checked", String(ctrlRumble));
+        });
+      } else {
+        ctrlSteamInput = !ctrlSteamInput;
+        document.querySelectorAll(".js-sw-steamInput").forEach(el => {
+          el.classList.toggle("is-on", ctrlSteamInput);
+          el.setAttribute("aria-checked", String(ctrlSteamInput));
+        });
+      }
+    }
+
+    function runCtrlInputTest() {
+      if (ctrlTestTimer) clearTimeout(ctrlTestTimer);
+      const seq = ["Testing A · B · X · Y...", "Left Stick + RT OK", "All Inputs Responding"];
+      let step = 0;
+      document.querySelectorAll(".js-test-label").forEach(el => { el.textContent = "Testing..."; });
+      const tick = () => {
+        document.querySelectorAll(".js-test-readout").forEach(el => { el.textContent = seq[step]; });
+        document.querySelectorAll(".js-ctrl-diagram").forEach(el => {
+          el.classList.add("is-pulsing");
+          setTimeout(() => el.classList.remove("is-pulsing"), 180);
+        });
+        step++;
+        if (step < seq.length) {
+          ctrlTestTimer = setTimeout(tick, 620);
+        } else {
+          ctrlTestTimer = setTimeout(() => {
+            document.querySelectorAll(".js-test-label").forEach(el => { el.textContent = "Test Input"; });
+            selectCtrlDevice(ctrlSelectedDev);
+          }, 1100);
+        }
+      };
+      tick();
     }
 
     function syncHomeGameData(animate = false) {
@@ -3701,6 +4111,9 @@
       renderIn("ctrlScale28", 28, "ch_28");
       renderIn("ctrlContextBtn", 36, "ch_ctx");
       renderIn("ctrlBtnSplit", 36, "ch_hdr");
+      document.querySelectorAll(".js-ctrl-diagram-svg").forEach((el, idx) => {
+        el.innerHTML = renderSnesVector(spec, "cdiag_" + idx, 56);
+      });
 
       const iEl = document.getElementById("ctrlIndexLabel");
       if (iEl) iEl.textContent = `Icon ${spec.index} of 06 · ${spec.source}`;
@@ -3794,21 +4207,23 @@
     }
 
     document.addEventListener("click", (e) => {
-      if (!ctrlPopoverOpen) return;
+      if (!ctrlPopoverOpen || ctrlPanelMode !== 0) return;
       const pop = document.getElementById("ctrlPopover");
       const b1 = document.getElementById("ctrlBtnSplit");
-      if (pop?.contains(e.target) || b1?.contains(e.target)) return;
+      const modeBar = document.getElementById("cModeBtn0")?.parentElement?.parentElement;
+      if (pop?.contains(e.target) || b1?.contains(e.target) || modeBar?.contains(e.target)) return;
       toggleControllerPanel(false);
     });
 
-    // Boot Prototype (Opens directly on Full-Screen Controller Icon Studio for full clarity!)
+    // Boot Prototype (Opens on Home with Locked Bootstrap Sculpt Icon + Element 04 Controllers View!)
     buildConceptStrip();
     buildQrPresetStrip();
     buildCtrlPresetStrip();
     buildHomeCollections();
     syncAllLogos(false);
     syncAllQRs(false);
-    enterCtrlStudio();
+    enterHome();
+    selectCtrlPanelMode(1);
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
