@@ -626,6 +626,52 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "popup_launch_failed_gallery_light.png"
         )
+
+        // Card 08 Sign in Again (Steam Coral + Soft Sign in) Gallery: Session expired & Confirm in Steam app
+        let sessionGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.sessionExpired(
+                    reason: .expired,
+                    progress: 0.78
+                ),
+                PopupToastItem.sessionExpired(
+                    reason: .confirmInApp,
+                    progress: 0.54
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: sessionGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_session_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: sessionGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_session_gallery_light.png"
+        )
+
+        // Master 2x4 Verification Sheet: All 8 Locked Steam Navy Popup Cards Side-by-Side on #0A0B0E
+        try render(
+            MasterEightPopupSheet(
+                itTakesTwo: itTakesTwo,
+                hades2: hades2
+            ),
+            theme: .dark,
+            filename: "popup_all_8_master_dark.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
@@ -966,6 +1012,113 @@ private struct OfflineVectorContactSheet: View {
             Text(label)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(theme.mutedInk)
+        }
+    }
+}
+
+private struct MasterEightPopupSheet: View {
+    let itTakesTwo: GameLibraryItem
+    let hades2: GameLibraryItem
+
+    private var cards: [(String, PopupToastItem)] {
+        [
+            (
+                "01 · Controller Connected (Beside Title + Solid Setup)",
+                PopupToastItem.controllerConnected(
+                    controller: .xbox,
+                    batteryPercent: 84,
+                    connection: .bluetooth,
+                    progress: 0.78
+                )
+            ),
+            (
+                "02 · Progress & Shaders (Artwork Ring + Solid Play)",
+                PopupToastItem.progressTask(
+                    metadata: ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 1.0)
+                )
+            ),
+            (
+                "03 · Game Launch (Artwork Sweep + Coral Stop)",
+                PopupToastItem.gameLaunch(
+                    metadata: LaunchToastMetadata(game: itTakesTwo, phase: .starting)
+                )
+            ),
+            (
+                "04 · Library Synced (Steam Crest + Quiet X)",
+                PopupToastItem.librarySynced(
+                    event: .library(gameCount: 12),
+                    progress: 0.72
+                )
+            ),
+            (
+                "05 · Battery Low (Coral Controller + Quiet X)",
+                PopupToastItem.controllerBatteryLow(
+                    controller: .xbox,
+                    batteryPercent: 15,
+                    progress: 0.76
+                )
+            ),
+            (
+                "06 · Steam Offline (Solid Cut Cloud + Soft Retry)",
+                PopupToastItem.steamOffline(
+                    reason: .connection,
+                    progress: 0.78
+                )
+            ),
+            (
+                "07 · Launch Failed (Art Coral Ring + Soft Retry)",
+                PopupToastItem.launchFailed(
+                    game: hades2,
+                    reason: .closedUnexpectedly,
+                    progress: 0.64
+                )
+            ),
+            (
+                "08 · Sign in Again (Steam Coral + Soft Sign in)",
+                PopupToastItem.sessionExpired(
+                    reason: .expired,
+                    progress: 0.74
+                )
+            )
+        ]
+    }
+
+    var body: some View {
+        let entries = cards
+        ZStack {
+            Color(hex: 0x0A0B0E)
+                .ignoresSafeArea()
+
+            VStack(spacing: 30) {
+                VStack(spacing: 6) {
+                    Text("SteaMetal · Complete Locked 8-Card Popup Suite")
+                        .font(.system(size: 24, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundStyle(Color.white)
+                    Text("Pure Flat 2D Steam Navy (#162A45) · 334pt x 22pt Radius · 38x38 Ring System")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.56))
+                }
+
+                VStack(spacing: 22) {
+                    ForEach(0..<4, id: \.self) { row in
+                        HStack(spacing: 28) {
+                            ForEach(0..<2, id: \.self) { col in
+                                let entry = entries[row * 2 + col]
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text(entry.0)
+                                        .font(.system(size: 11.5, weight: .medium))
+                                        .foregroundStyle(Color.white.opacity(0.54))
+                                        .padding(.leading, 4)
+
+                                    SteamNavyPopupCardView(item: entry.1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(44)
         }
     }
 }
