@@ -215,4 +215,108 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertTrue(model.authState.isAuthenticated)
         XCTAssertEqual(model.beat, .connected)
     }
+
+    // MARK: - 6. Locked Center Stage + Soft Focus + Deep Cast Carousel Math
+
+    func testCarouselCircularDistanceAndWrapping() {
+        let count = 12
+        XCTAssertEqual(CarouselLayoutEngine.circularDistance(index: 0, activeIndex: 0, count: count), 0)
+        XCTAssertEqual(CarouselLayoutEngine.circularDistance(index: 1, activeIndex: 0, count: count), 1)
+        XCTAssertEqual(CarouselLayoutEngine.circularDistance(index: 2, activeIndex: 0, count: count), 2)
+        // Left flanks wrap cleanly from end of catalog
+        XCTAssertEqual(CarouselLayoutEngine.circularDistance(index: 11, activeIndex: 0, count: count), -1)
+        XCTAssertEqual(CarouselLayoutEngine.circularDistance(index: 10, activeIndex: 0, count: count), -2)
+
+        // Stepping wraps cleanly in both directions
+        XCTAssertEqual(CarouselLayoutEngine.stepIndex(current: 0, delta: -1, count: count), 11)
+        XCTAssertEqual(CarouselLayoutEngine.stepIndex(current: 11, delta: 1, count: count), 0)
+        XCTAssertEqual(CarouselLayoutEngine.stepIndex(current: 5, delta: -2, count: count), 3)
+    }
+
+    func testCarouselSoftFocusLayoutGeometryAndVeils() {
+        let vw: CGFloat = 1220.0
+        XCTAssertEqual(CarouselLayoutEngine.viewportScale(for: vw), 1.0, accuracy: 1e-6)
+        XCTAssertEqual(CarouselLayoutEngine.viewportScale(for: 600.0), 0.62, accuracy: 1e-6)
+        XCTAssertEqual(CarouselLayoutEngine.viewportScale(for: 1600.0), 1.0, accuracy: 1e-6)
+
+        let cardSize = CarouselLayoutEngine.cardSize(for: vw)
+        XCTAssertEqual(cardSize.width, 532.0, accuracy: 1e-6)
+        XCTAssertEqual(cardSize.height, 298.0, accuracy: 1e-6)
+
+        // Active front hero card
+        let active = CarouselLayoutEngine.layout(index: 0, activeIndex: 0, count: 12, viewportWidth: vw, isDark: true)
+        XCTAssertTrue(active.isActive)
+        XCTAssertEqual(active.offsetX, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(active.offsetY, -4.0, accuracy: 1e-6)
+        XCTAssertEqual(active.scale, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(active.zIndex, 30.0)
+        XCTAssertEqual(active.blurRadius, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(active.brightnessMultiplier, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(active.saturation, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(active.veilOpacity, 0.0, accuracy: 1e-6)
+
+        // Right flank 1 (Dark vs Light veil)
+        let flank1Dark = CarouselLayoutEngine.layout(index: 1, activeIndex: 0, count: 12, viewportWidth: vw, isDark: true)
+        let flank1Light = CarouselLayoutEngine.layout(index: 1, activeIndex: 0, count: 12, viewportWidth: vw, isDark: false)
+        XCTAssertFalse(flank1Dark.isLeftFlank)
+        XCTAssertEqual(flank1Dark.offsetX, 330.0, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.offsetY, 4.0, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.scale, 0.84, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.opacity, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.zIndex, 20.0)
+        XCTAssertEqual(flank1Dark.blurRadius, 1.8, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.brightnessMultiplier, 0.74, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.saturation, 0.84, accuracy: 1e-6)
+        XCTAssertEqual(flank1Dark.veilOpacity, 0.86, accuracy: 1e-6)
+        XCTAssertEqual(flank1Light.veilOpacity, 0.62, accuracy: 1e-6)
+
+        // Left flank 2
+        let flank2Left = CarouselLayoutEngine.layout(index: 10, activeIndex: 0, count: 12, viewportWidth: vw, isDark: true)
+        XCTAssertTrue(flank2Left.isLeftFlank)
+        XCTAssertEqual(flank2Left.offsetX, -552.0, accuracy: 1e-6)
+        XCTAssertEqual(flank2Left.scale, 0.68, accuracy: 1e-6)
+        XCTAssertEqual(flank2Left.zIndex, 10.0)
+        XCTAssertEqual(flank2Left.blurRadius, 4.2, accuracy: 1e-6)
+        XCTAssertEqual(flank2Left.brightnessMultiplier, 0.48, accuracy: 1e-6)
+        XCTAssertEqual(flank2Left.veilOpacity, 0.96, accuracy: 1e-6)
+
+        // Far back card suppresses wrap-around transition
+        let backWrap = CarouselLayoutEngine.layout(index: 6, activeIndex: 0, count: 12, viewportWidth: vw, isDark: true)
+        XCTAssertTrue(backWrap.suppressTransition)
+        XCTAssertFalse(backWrap.isInteractive)
+        XCTAssertEqual(backWrap.opacity, 0.0, accuracy: 1e-6)
+    }
+
+    func testLockedDeepCastElevationShadowSpecs() {
+        XCTAssertEqual(DeepCastElevation.cornerRadius, 28.0)
+        XCTAssertEqual(DeepCastElevation.activeBorderWidth, 1.5)
+
+        let dark = DeepCastElevation.layers(isDark: true)
+        let light = DeepCastElevation.layers(isDark: false)
+        XCTAssertEqual(dark.count, 4)
+        XCTAssertEqual(light.count, 4)
+
+        // Verify symmetric lateral cast shadows overhanging recessed flanks
+        XCTAssertEqual(dark[2].offsetX, -28.0)
+        XCTAssertEqual(dark[3].offsetX, 28.0)
+        XCTAssertEqual(dark[1].offsetY, 38.0)
+        XCTAssertEqual(dark[1].shadowRadius, 37.0, accuracy: 1e-6)
+        XCTAssertEqual(dark[1].insetAmount, 8.0, accuracy: 1e-6)
+
+        XCTAssertEqual(light[2].offsetX, -24.0)
+        XCTAssertEqual(light[3].offsetX, 24.0)
+        XCTAssertEqual(light[1].offsetY, 38.0)
+        XCTAssertEqual(light[1].shadowRadius, 34.0, accuracy: 1e-6)
+        XCTAssertEqual(light[1].insetAmount, 10.0, accuracy: 1e-6)
+    }
+
+    func testDefaultGameLibraryCatalogMetadata() {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        XCTAssertEqual(games.count, 12)
+        XCTAssertEqual(games[0].title, "It Takes Two")
+        XCTAssertEqual(games[0].primaryActionLabel, "Play")
+        XCTAssertEqual(games[0].carouselMetaLine, "60 FPS · DXMT + MSync · 1080p · Played today")
+        XCTAssertEqual(games[8].title, "Cyberpunk 2077")
+        XCTAssertEqual(games[8].primaryActionLabel, "Install")
+    }
 }
