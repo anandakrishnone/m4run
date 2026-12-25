@@ -2009,18 +2009,8 @@
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="flex items-center gap-3 px-4 py-1.5 rounded-full glass">
                 <span class="text-xs font-medium muted">Zoom</span>
-                <input id="ctrlZoomSlider" type="range" min="0.75" max="1.45" step="0.01" value="1.04" oninput="setCtrlZoom(parseFloat(this.value))" class="w-32 accent-white cursor-pointer" />
-                <span id="ctrlZoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.04x</span>
-              </div>
-
-              <div class="flex items-center p-1 rounded-full glass">
-                <button onclick="setCtrlWire(true)" id="btnWireOn" class="opt-pill is-on px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Wire</button>
-                <button onclick="setCtrlWire(false)" id="btnWireOff" class="opt-pill px-3 py-1 rounded-full text-xs font-medium muted cursor-pointer">No Wire</button>
-              </div>
-
-              <div class="flex items-center p-1 rounded-full glass">
-                <button onclick="setCtrlTilt(false)" id="btnTiltOff" class="opt-pill is-on px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Straight</button>
-                <button onclick="setCtrlTilt(true)" id="btnTiltOn" class="opt-pill px-3 py-1 rounded-full text-xs font-medium muted cursor-pointer">Tilted</button>
+                <input id="ctrlZoomSlider" type="range" min="0.50" max="1.15" step="0.01" value="0.76" oninput="setCtrlZoom(parseFloat(this.value))" class="w-36 accent-white cursor-pointer" />
+                <span id="ctrlZoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">0.76x</span>
               </div>
             </div>
           </div>
@@ -2028,10 +2018,10 @@
           <!-- Right 7 cols: Title, Description, True Scale Test, Live Header Context -->
           <div class="lg:col-span-7 space-y-7">
             <div class="space-y-2.5">
-              <p id="ctrlIndexLabel" class="text-xs font-medium uppercase tracking-[0.16em] muted">Study 01 of 05</p>
-              <h1 id="ctrlTitleLabel" class="text-[38px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.06]">NES Classic</h1>
+              <p id="ctrlIndexLabel" class="text-xs font-medium uppercase tracking-[0.16em] muted">Icon 01 of 06 · Framework7 / Apple SF</p>
+              <h1 id="ctrlTitleLabel" class="text-[38px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.06]">Apple SF Solid</h1>
               <p id="ctrlDescLabel" class="text-[15px] muted leading-relaxed max-w-xl">
-                Iconic 1985 Nintendo rectangular box silhouette with vertical top cord, bold D-pad cross, center stripes with Select/Start pills, and twin B/A buttons in square wells.
+                Official Framework7 Apple SF gamecontroller.fill geometry: optically balanced curved grips, rounded D-pad, and twin clean action dots. Maps 1:1 to native macOS SF Symbols.
               </p>
             </div>
 
@@ -2086,8 +2076,8 @@
 
         </div>
 
-        <!-- Bottom 5-Up Studio Preset Gallery Strip -->
-        <div id="ctrlPresetStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-3.5"></div>
+        <!-- Bottom 6-Up Studio Preset Gallery Strip -->
+        <div id="ctrlPresetStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
       </div>
     </div>
 
@@ -2176,10 +2166,8 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Controller Icon Studio active preset (0..4)
-    let ctrlIconZoom = 1.04;
-    let ctrlShowWire = true;
-    let ctrlTilted = false;
+    let activeHomeDir = 0; // Controller Icon Studio active official SVG (0..5)
+    let ctrlIconZoom = 0.76;
     let heroInfoOpen = false;
     let ctrlPopoverOpen = false;
     let ctrlSwapped = false;
@@ -2847,6 +2835,7 @@
         if (e.key === "3") selectCtrlIcon(2);
         if (e.key === "4") selectCtrlIcon(3);
         if (e.key === "5") selectCtrlIcon(4);
+        if (e.key === "6") selectCtrlIcon(5);
       }
     });
 
@@ -3576,178 +3565,77 @@
       document.getElementById("heroInfoBtn")?.classList.toggle("is-on", heroInfoOpen);
     }
 
-    // Iconic NES Box Controller Vector Renderer (120x96 precision viewBox)
-    function renderSnesVector(spec, uid, widthPx, opts = {}) {
-      const wire = opts.wire !== undefined ? opts.wire : ctrlShowWire;
-      const tilt = opts.tilt !== undefined ? opts.tilt : ctrlTilted;
-      const hPx = +(widthPx * (96 / 120)).toFixed(2);
-      const sw = spec.sw || 5.4;
-      const rotAttr = tilt ? `transform="rotate(14 60 62)"` : "";
-
-      const wireSvg = wire
-        ? `<line x1="60" y1="38" x2="60" y2="-40" stroke="currentColor" stroke-width="${spec.wireW || 4.8}" stroke-linecap="butt"/>`
-        : "";
-
-      const dpadCross = (fillCol, cx, cy, armW, armL) => {
-        const hw = armW / 2, hl = armL / 2;
-        return `
-          <rect x="${(cx - hw).toFixed(2)}" y="${(cy - hl).toFixed(2)}" width="${armW}" height="${armL}" rx="1.6" fill="${fillCol}"/>
-          <rect x="${(cx - hl).toFixed(2)}" y="${(cy - hw).toFixed(2)}" width="${armL}" height="${armW}" rx="1.6" fill="${fillCol}"/>
-        `;
-      };
-
-      // Mode: Filled (Solid NES Box with clean negative-space cutouts)
-      if (spec.mode === "filled") {
-        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-          <defs>
-            <mask id="nf_${uid}">
-              <rect x="0" y="0" width="120" height="96" fill="white"/>
-              ${dpadCross("black", 29, 62, 7.2, 22.0)}
-              <rect x="46.4" y="65.2" width="9.2" height="4.4" rx="2.2" fill="black"/>
-              <rect x="58.6" y="65.2" width="9.2" height="4.4" rx="2.2" fill="black"/>
-              <rect x="46.4" y="51.2" width="21.4" height="2.8" rx="1.4" fill="black"/>
-              <rect x="46.4" y="56.8" width="21.4" height="2.8" rx="1.4" fill="black"/>
-              <circle cx="81.8" cy="64.5" r="6.2" fill="black"/>
-              <circle cx="98.6" cy="64.5" r="6.2" fill="black"/>
-            </mask>
-          </defs>
-          <g ${rotAttr}>
-            ${wireSvg}
-            <rect x="6" y="37" width="108" height="50" rx="10" fill="currentColor" mask="url(#nf_${uid})"/>
-          </g>
-        </svg>`;
-      }
-
-      // Mode: Two-Tone (Layered NES faceplate + bright floating controls matching SteaMetal logo)
-      if (spec.mode === "twotone") {
-        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-          <g ${rotAttr}>
-            ${wireSvg}
-            <rect x="7" y="37.5" width="106" height="49" rx="9.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="4.8"/>
-            <rect x="14.5" y="45" width="91" height="34" rx="4.5" fill="currentColor" fill-opacity="0.14"/>
-            ${dpadCross("currentColor", 29, 62, 6.8, 20.6)}
-            <rect x="46.8" y="50.5" width="20.6" height="2.6" rx="1.3" fill="currentColor" opacity="0.45"/>
-            <rect x="46.8" y="55.8" width="20.6" height="2.6" rx="1.3" fill="currentColor" opacity="0.45"/>
-            <rect x="46.8" y="64.8" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
-            <rect x="58.6" y="64.8" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
-            <rect x="74.6" y="56.4" width="14.2" height="14.2" rx="3.2" fill="currentColor" fill-opacity="0.22"/>
-            <rect x="91.4" y="56.4" width="14.2" height="14.2" rx="3.2" fill="currentColor" fill-opacity="0.22"/>
-            <circle cx="81.7" cy="63.5" r="4.9" fill="currentColor"/>
-            <circle cx="98.5" cy="63.5" r="4.9" fill="currentColor"/>
-          </g>
-        </svg>`;
-      }
-
-      // Mode: Sculpted Deck (Solid center pill bay + solid right B/A square wells)
-      if (spec.mode === "deck") {
-        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-          <defs>
-            <mask id="nd_${uid}">
-              <rect x="0" y="0" width="120" height="96" fill="white"/>
-              <rect x="46.4" y="65.2" width="8.8" height="4.0" rx="2.0" fill="black"/>
-              <rect x="58.4" y="65.2" width="8.8" height="4.0" rx="2.0" fill="black"/>
-              <rect x="46.4" y="50.8" width="20.8" height="2.6" rx="1.3" fill="black"/>
-              <rect x="46.4" y="56.2" width="20.8" height="2.6" rx="1.3" fill="black"/>
-            </mask>
-          </defs>
-          <g ${rotAttr}>
-            ${wireSvg}
-            <rect x="7" y="37.5" width="106" height="49" rx="9.5" stroke="currentColor" stroke-width="5.4"/>
-            ${dpadCross("currentColor", 28.5, 62, 6.8, 21.0)}
-            <rect x="43.5" y="45.5" width="26.6" height="33" rx="4.2" fill="currentColor" mask="url(#nd_${uid})"/>
-            <rect x="74.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
-            <rect x="91.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
-            <circle cx="81.8" cy="63.2" r="4.4" fill="currentColor"/>
-            <circle cx="98.8" cy="63.2" r="4.4" fill="currentColor"/>
-          </g>
-        </svg>`;
-      }
-
-      // Mode: Pure Minimal (Ultra-clean bold NES box for 36px crispness: +, 2 center pills, 2 bold B/A circles)
-      if (spec.mode === "pure") {
-        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-          <g ${rotAttr}>
-            ${wireSvg}
-            <rect x="7" y="37.5" width="106" height="49" rx="10" stroke="currentColor" stroke-width="6.0"/>
-            ${dpadCross("currentColor", 29, 62, 7.2, 22.0)}
-            <rect x="46.8" y="63.8" width="8.8" height="4.4" rx="2.2" fill="currentColor"/>
-            <rect x="58.6" y="63.8" width="8.8" height="4.4" rx="2.2" fill="currentColor"/>
-            <circle cx="81.8" cy="62" r="6.2" fill="currentColor"/>
-            <circle cx="98.6" cy="62" r="6.2" fill="currentColor"/>
-          </g>
-        </svg>`;
-      }
-
-      // Default Mode: NES Classic (Faithful 1985 vector: crisp box, stripes, Select/Start pills, square B/A wells)
-      return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-        <g ${rotAttr}>
-          ${wireSvg}
-          <rect x="7" y="37.5" width="106" height="49" rx="9.5" stroke="currentColor" stroke-width="${sw}"/>
-          ${dpadCross("currentColor", 28.8, 62, 6.8, 21.0)}
-          <rect x="46.6" y="49.5" width="20.6" height="2.8" rx="1.4" fill="currentColor" opacity="0.48"/>
-          <rect x="46.6" y="55.2" width="20.6" height="2.8" rx="1.4" fill="currentColor" opacity="0.48"/>
-          <rect x="46.6" y="65.2" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
-          <rect x="58.4" y="65.2" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
-          <rect x="74.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
-          <rect x="91.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
-          <circle cx="81.8" cy="63.2" r="4.4" fill="currentColor"/>
-          <circle cx="98.8" cy="63.2" r="4.4" fill="currentColor"/>
-        </g>
-      </svg>`;
-    }
-
+    // 6 Curated Official Open-Source Controller SVGs (Fetched directly from Iconify CDN)
     const CTRL_ICONS = [
       {
         index: "01",
-        name: "NES Classic",
-        short: "Classic",
-        mode: "classic",
-        sw: 5.4, wireW: 4.8,
-        desc: "Iconic 1985 Nintendo rectangular box silhouette with vertical top cord, bold D-pad cross, center stripes with Select/Start pills, and twin B/A buttons in square wells."
+        source: "Framework7 / Apple SF",
+        name: "Apple SF Solid",
+        short: "Apple SF",
+        viewBox: "0 0 56 56",
+        desc: "Official Framework7 Apple SF gamecontroller.fill geometry: optically balanced curved grips, rounded D-pad, and twin clean action dots. Maps 1:1 to native macOS SF Symbols.",
+        body: `<path fill="currentColor" d="M7.39 46.806c2.658 0 4.481-.97 6.11-2.987l3.511-4.248c.505-.601 1.087-.892 1.669-.892h18.64c.582 0 1.164.29 1.65.892l3.51 4.248c1.649 2.017 3.453 2.987 6.13 2.987c4.422 0 7.39-2.948 7.39-7.487c0-1.94-.466-4.17-1.203-6.673c-1.183-3.976-3.258-9.388-5.256-13.578c-1.649-3.492-2.503-5.082-6.615-6.013c-3.666-.834-8.729-1.397-14.936-1.397s-11.27.563-14.916 1.397c-4.113.93-4.966 2.521-6.634 6.013c-1.979 4.19-4.054 9.602-5.237 13.578C.446 35.148 0 37.38 0 39.32c0 4.539 2.948 7.487 7.39 7.487m4.908-21.473c0-.97.582-1.57 1.61-1.57h3.472v-3.395c0-.99.582-1.59 1.552-1.59c.95 0 1.513.6 1.513 1.59v3.394h3.297c1.086 0 1.727.601 1.727 1.571c0 1.009-.64 1.63-1.727 1.63h-3.297v3.394c0 .99-.563 1.61-1.513 1.61c-.97 0-1.552-.62-1.552-1.61v-3.394h-3.472c-1.028 0-1.61-.621-1.61-1.63m24.77-3.026c0-1.59 1.242-2.812 2.793-2.812c1.572 0 2.794 1.222 2.794 2.812c0 1.572-1.222 2.774-2.794 2.774c-1.551 0-2.793-1.203-2.793-2.774m-5.703 5.742c0-1.59 1.223-2.813 2.794-2.813s2.773 1.222 2.773 2.813c0 1.571-1.202 2.793-2.773 2.793a2.76 2.76 0 0 1-2.794-2.793"/>`
       },
       {
         index: "02",
-        name: "NES Pure",
-        short: "Pure 36px",
-        mode: "pure",
-        sw: 6.0, wireW: 5.4,
-        desc: "Stripped to pure geometric essentials for razor sharpness at 36px: bold rounded rectangle, vertical top wire, crisp D-pad, twin center pills, and two bold B/A circles."
+        source: "Solar Icons",
+        name: "Solar Duotone",
+        short: "Solar Duo",
+        viewBox: "0 0 24 24",
+        desc: "Two-tone modern ergonomic shell with crisp full-contrast D-pad and 4-button diamond floating inside. Harmonizes natively with our Two-Tone SteaMetal mark.",
+        body: `<path fill="currentColor" d="M10.6669 5.13443L10.165 4.77922C9.44862 4.27225 8.59264 4 7.71504 4H7.10257C6.69838 4 6.29009 4.02549 5.90915 4.16059C3.52645 5.00566 1.88749 8.09504 2.00604 15.1026C2.02992 16.5145 2.3603 18.075 3.63423 18.6842C4.03121 18.8741 4.49667 19 5.02671 19C5.66273 19 6.1678 18.8187 6.55763 18.5632C6.96641 18.2953 7.32633 17.9471 7.68612 17.599C8.13071 17.1688 8.57511 16.7389 9.11125 16.4609C9.69519 16.1581 10.3434 16 11.0011 16H12.9989C13.6566 16 14.3048 16.1581 14.8888 16.4609C15.4249 16.7389 15.8693 17.1688 16.3139 17.599C16.6737 17.9471 17.0336 18.2953 17.4424 18.5632C17.8322 18.8187 18.3373 19 18.9733 19C19.5033 19 19.9688 18.8741 20.3658 18.6842C21.6397 18.075 21.9701 16.5145 21.994 15.1026C22.1125 8.09503 20.4735 5.00566 18.0908 4.16059C17.7099 4.02549 17.3016 4 16.8974 4H16.2849C15.4074 4 14.5514 4.27225 13.8351 4.77922L13.3332 5.13441C12.9434 5.41029 12.4776 5.55844 12 5.55844C11.5225 5.55844 11.0567 5.41029 10.6669 5.13443Z" opacity=".42"/><path fill="currentColor" d="M16.75 8C17.1642 8 17.5 8.33579 17.5 8.75C17.5 9.16421 17.1642 9.5 16.75 9.5C16.3358 9.5 16 9.16421 16 8.75C16 8.33579 16.3358 8 16.75 8ZM7.5 8.25C7.91421 8.25 8.25 8.58579 8.25 9V9.75H9C9.41421 9.75 9.75 10.0858 9.75 10.5C9.75 10.9142 9.41421 11.25 9 11.25H8.25V12C8.25 12.4142 7.91421 12.75 7.5 12.75C7.08579 12.75 6.75 12.4142 6.75 12V11.25H6C5.58579 11.25 5.25 10.9142 5.25 10.5C5.25 10.0858 5.58579 9.75 6 9.75H6.75V9C6.75 8.58579 7.08579 8.25 7.5 8.25ZM19 10.25C19 10.6642 18.6642 11 18.25 11C17.8358 11 17.5 10.6642 17.5 10.25C17.5 9.83579 17.8358 9.5 18.25 9.5C18.6642 9.5 19 9.83579 19 10.25ZM15.25 11C15.6642 11 16 10.6642 16 10.25C16 9.83579 15.6642 9.5 15.25 9.5C14.8358 9.5 14.5 9.83579 14.5 10.25C14.5 10.6642 14.8358 11 15.25 11ZM17.5 11.75C17.5 11.3358 17.1642 11 16.75 11C16.3358 11 16 11.3358 16 11.75C16 12.1642 16.3358 12.5 16.75 12.5C17.1642 12.5 17.5 12.1642 17.5 11.75Z"/>`
       },
       {
         index: "03",
-        name: "NES Filled",
-        short: "Filled",
-        mode: "filled",
-        wireW: 5.0,
-        desc: "Solid filled Nintendo box chassis with crisp negative-space cutouts for the D-pad, center stripes, Select/Start pills, and bold B/A buttons."
+        source: "Solar Icons",
+        name: "Solar Wired",
+        short: "Solar Wire",
+        viewBox: "0 0 24 24",
+        desc: "Minimalistic solid gamepad featuring a sleek bent top cord, bold D-pad cross, and clean twin diagonal buttons.",
+        body: `<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M15.0005 3.25C15.4147 3.25 15.7505 3.58579 15.7505 4V5C15.7505 5.9665 14.967 6.75 14.0005 6.75H13.0005C12.8624 6.75 12.7505 6.86193 12.7505 7V8H13.1721C15.7112 8 16.9807 8 17.9568 8.61367C18.2038 8.76898 18.4331 8.95085 18.6405 9.15603C19.4603 9.96679 19.7493 11.203 20.3272 13.6753L21.3496 18.0491C21.7091 19.5866 20.7537 21.1243 19.216 21.483C17.9193 21.7856 16.5855 21.1527 15.9998 19.9569L15.8792 19.7106C15.3414 18.6127 14.2255 17.9167 13.003 17.9167H10.998C9.7755 17.9167 8.6596 18.6127 8.12184 19.7106L8.00121 19.9569C7.41551 21.1527 6.08168 21.7856 4.78499 21.483C3.24734 21.1243 2.29194 19.5866 2.65136 18.0491L3.6738 13.6753C4.25175 11.203 4.54073 9.96679 5.36047 9.15603C5.56793 8.95085 5.79722 8.76898 6.04424 8.61367C7.02032 8 8.28983 8 10.8288 8H11.2505V7C11.2505 6.0335 12.034 5.25 13.0005 5.25H14.0005C14.1386 5.25 14.2505 5.13807 14.2505 5V4C14.2505 3.58579 14.5863 3.25 15.0005 3.25ZM16.0005 12C16.0005 12.5523 15.5528 13 15.0005 13C14.4482 13 14.0005 12.5523 14.0005 12C14.0005 11.4477 14.4482 11 15.0005 11C15.5528 11 16.0005 11.4477 16.0005 12ZM8.50049 11.25C8.9147 11.25 9.25049 11.5858 9.25049 12V12.75H10.0005C10.4147 12.75 10.7505 13.0858 10.7505 13.5C10.7505 13.9142 10.4147 14.25 10.0005 14.25H9.25049V15C9.25049 15.4142 8.9147 15.75 8.50049 15.75C8.08627 15.75 7.75049 15.4142 7.75049 15V14.25H7.00049C6.58627 14.25 6.25049 13.9142 6.25049 13.5C6.25049 13.0858 6.58627 12.75 7.00049 12.75H7.75049V12C7.75049 11.5858 8.08627 11.25 8.50049 11.25ZM17.0005 15.5C17.5528 15.5 18.0005 15.0523 18.0005 14.5C18.0005 13.9477 17.5528 13.5 17.0005 13.5C16.4482 13.5 16.0005 13.9477 16.0005 14.5C16.0005 15.0523 16.4482 15.5 17.0005 15.5Z"/>`
       },
       {
         index: "04",
-        name: "NES Two-Tone",
-        short: "Two-Tone",
-        mode: "twotone",
-        wireW: 4.8,
-        desc: "Layered translucent NES shell and inner faceplate with bright solid controls harmonizing seamlessly with the Subtle Two-Tone SteaMetal mark."
+        source: "Basil Icons",
+        name: "Basil Wired",
+        short: "Basil Wire",
+        viewBox: "0 0 24 24",
+        desc: "Sculpted solid gamepad with a crisp straight vertical top stem, clean D-pad cross, and 4-point diamond buttons.",
+        body: `<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2.25a.75.75 0 0 1 .75.75v1.737q2.147.03 4.29.228l.33.03a4.46 4.46 0 0 1 4.048 4.365l.012.713a42.7 42.7 0 0 1-.668 8.28a2.61 2.61 0 0 1-2.568 2.147h-.221a2.87 2.87 0 0 1-2.627-1.709l-1.06-2.39c-.88-1.983-3.692-1.983-4.571 0l-1.06 2.39A2.87 2.87 0 0 1 6.026 20.5h-.22a2.61 2.61 0 0 1-2.57-2.148a42.7 42.7 0 0 1-.667-8.279l.012-.713A4.46 4.46 0 0 1 6.63 4.995l.332-.03a55 55 0 0 1 4.289-.228V3a.75.75 0 0 1 .75-.75M17 8a1 1 0 1 0-2 0v.25a1 1 0 1 0 2 0zm-9-.75a.75.75 0 0 1 .75.75v1.25H10a.75.75 0 0 1 0 1.5H8.75V12a.75.75 0 0 1-1.5 0v-1.25H6a.75.75 0 0 1 0-1.5h1.25V8A.75.75 0 0 1 8 7.25m8 3.5a1 1 0 0 1 1 1V12a1 1 0 1 1-2 0v-.25a1 1 0 0 1 1-1m2 .25a1 1 0 1 0 0-2h-.25a1 1 0 1 0 0 2zm-2.75-1a1 1 0 0 1-1 1H14a1 1 0 1 1 0-2h.25a1 1 0 0 1 1 1"/>`
       },
       {
         index: "05",
-        name: "NES Deck",
-        short: "Center Deck",
-        mode: "deck",
-        wireW: 5.0,
-        desc: "Crisp outline chassis featuring a solid filled central control bay with negative-space stripes and Select/Start cutouts flanked by the D-pad and square B/A button wells."
+        source: "Ionicons",
+        name: "Ion Controller",
+        short: "Ionicons",
+        viewBox: "0 0 512 512",
+        desc: "Classic high-precision curved DualShock/Xbox hybrid silhouette with generous circular face buttons and bold D-pad cross.",
+        body: `<path fill="currentColor" d="M483.13 245.38C461.92 149.49 430 98.31 382.65 84.33A107.1 107.1 0 0 0 352 80c-13.71 0-25.65 3.34-38.28 6.88C298.5 91.15 281.21 96 256 96s-42.51-4.84-57.76-9.11C185.6 83.34 173.67 80 160 80a115.7 115.7 0 0 0-31.73 4.32c-47.1 13.92-79 65.08-100.52 161C4.61 348.54 16 413.71 59.69 428.83a56.6 56.6 0 0 0 18.64 3.22c29.93 0 53.93-24.93 70.33-45.34c18.53-23.1 40.22-34.82 107.34-34.82c59.95 0 84.76 8.13 106.19 34.82c13.47 16.78 26.2 28.52 38.9 35.91c16.89 9.82 33.77 12 50.16 6.37c25.82-8.81 40.62-32.1 44-69.24c2.57-28.48-1.39-65.89-12.12-114.37M208 240h-32v32a16 16 0 0 1-32 0v-32h-32a16 16 0 0 1 0-32h32v-32a16 16 0 0 1 32 0v32h32a16 16 0 0 1 0 32m84 4a20 20 0 1 1 20-20a20 20 0 0 1-20 20m44 44a20 20 0 1 1 20-19.95A20 20 0 0 1 336 288m0-88a20 20 0 1 1 20-20a20 20 0 0 1-20 20m44 44a20 20 0 1 1 20-20a20 20 0 0 1-20 20"/>`
+      },
+      {
+        index: "06",
+        source: "Microsoft Fluent",
+        name: "Fluent Capsule",
+        short: "Fluent Pill",
+        viewBox: "0 0 24 24",
+        desc: "Ultra-reductive rounded capsule controller with clean geometric D-pad and twin action circles. Stays razor-legible even at 16px.",
+        body: `<path fill="currentColor" d="M14.998 5a7 7 0 0 1 .24 13.996l-.24.004H9.002a7 7 0 0 1-.24-13.996L9.001 5zm-.248 7.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 0 0 0-2.5M8 9a.75.75 0 0 0-.743.648l-.007.102v1.498h-1.5a.75.75 0 0 0-.102 1.494l.102.007l1.5-.001v1.502a.75.75 0 0 0 1.493.102l.007-.102v-1.502h1.5a.75.75 0 0 0 .102-1.492l-.102-.007l-1.5-.001V9.75A.75.75 0 0 0 8 9m8.75 0a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 0 0 0-2.5"/>`
       }
     ];
+
+    function renderSnesVector(spec, _uid, sizePx) {
+      return `<svg width="${sizePx}" height="${sizePx}" viewBox="${spec.viewBox}" fill="none" xmlns="http://www.w3.org/2000/svg">${spec.body}</svg>`;
+    }
 
     function buildCtrlPresetStrip() {
       const strip = document.getElementById("ctrlPresetStrip");
       if (!strip) return;
       strip.innerHTML = CTRL_ICONS.map((c, idx) => `
-        <button id="ctrlCard-${idx}" onclick="selectCtrlIcon(${idx})" class="concept-card ${idx === activeHomeDir ? "is-active" : ""} flex flex-col items-center gap-3 p-4 text-center">
-          <div id="ctrlThumb-${idx}" class="home-pill-surface w-[74px] h-[74px] rounded-full overflow-hidden flex items-center justify-center"></div>
+        <button id="ctrlCard-${idx}" onclick="selectCtrlIcon(${idx})" class="concept-card ${idx === activeHomeDir ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+          <div id="ctrlThumb-${idx}" class="home-pill-surface w-[68px] h-[68px] rounded-full overflow-hidden flex items-center justify-center"></div>
           <div class="min-w-0 w-full">
-            <p class="text-xs muted leading-none mb-1">${c.index}</p>
-            <p class="text-[13px] font-semibold tracking-tight truncate">${c.short}</p>
+            <p class="text-[11px] muted leading-none mb-1">${c.index}</p>
+            <p class="text-xs font-semibold tracking-tight truncate">${c.short}</p>
           </div>
         </button>
       `).join("");
@@ -3801,7 +3689,6 @@
     function syncCtrlIconRender() {
       const spec = CTRL_ICONS[activeHomeDir] || CTRL_ICONS[0];
       const z = ctrlIconZoom;
-      // Proportional across every circle size (base icon width = 72% of circle diameter at 1.00x)
       const renderIn = (id, circlePx, uid) => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = renderSnesVector(spec, uid, +(circlePx * 0.72 * z).toFixed(2));
@@ -3816,7 +3703,7 @@
       renderIn("ctrlBtnSplit", 36, "ch_hdr");
 
       const iEl = document.getElementById("ctrlIndexLabel");
-      if (iEl) iEl.textContent = `Study ${spec.index} of 05`;
+      if (iEl) iEl.textContent = `Icon ${spec.index} of 06 · ${spec.source}`;
       const tEl = document.getElementById("ctrlTitleLabel");
       if (tEl) tEl.textContent = spec.name;
       const dEl = document.getElementById("ctrlDescLabel");
@@ -3828,7 +3715,7 @@
         const card = document.getElementById("ctrlCard-" + idx);
         if (card) card.classList.toggle("is-active", idx === activeHomeDir);
         const th = document.getElementById("ctrlThumb-" + idx);
-        if (th) th.innerHTML = renderSnesVector(item, "cth_" + idx, +(74 * 0.72 * z).toFixed(2));
+        if (th) th.innerHTML = renderSnesVector(item, "cth_" + idx, +(68 * 0.72 * z).toFixed(2));
       });
     }
 
@@ -3839,24 +3726,6 @@
 
     function setCtrlZoom(val) {
       ctrlIconZoom = val;
-      syncCtrlIconRender();
-    }
-
-    function setCtrlWire(on) {
-      ctrlShowWire = on;
-      document.getElementById("btnWireOn")?.classList.toggle("is-on", on);
-      document.getElementById("btnWireOn")?.classList.toggle("muted", !on);
-      document.getElementById("btnWireOff")?.classList.toggle("is-on", !on);
-      document.getElementById("btnWireOff")?.classList.toggle("muted", on);
-      syncCtrlIconRender();
-    }
-
-    function setCtrlTilt(on) {
-      ctrlTilted = on;
-      document.getElementById("btnTiltOn")?.classList.toggle("is-on", on);
-      document.getElementById("btnTiltOn")?.classList.toggle("muted", !on);
-      document.getElementById("btnTiltOff")?.classList.toggle("is-on", !on);
-      document.getElementById("btnTiltOff")?.classList.toggle("muted", on);
       syncCtrlIconRender();
     }
 
