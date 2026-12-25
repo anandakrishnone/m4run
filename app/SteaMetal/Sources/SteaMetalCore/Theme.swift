@@ -145,6 +145,14 @@ public struct SteaMetalTheme: Sendable, Equatable {
         isDark ? Color.white.opacity(0.085) : Color(hex: 0x101217).opacity(0.065)
     }
 
+    public var heroIconActiveFill: Color {
+        isDark ? Color.white.opacity(0.22) : Color(hex: 0x101217).opacity(0.16)
+    }
+
+    public var heroIconActiveInk: Color {
+        isDark ? Color.white : Color(hex: 0x101217)
+    }
+
     // MARK: - Apple Spring Constants
 
     public enum Motion {
