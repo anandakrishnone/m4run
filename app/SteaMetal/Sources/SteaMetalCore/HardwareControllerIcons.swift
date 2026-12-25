@@ -464,6 +464,7 @@ public struct BatteryGlyphView: View {
     public let isCharging: Bool
     public let forceLow: Bool
     public let knockoutColor: Color
+    public let tintColor: Color
 
     private static let boltPath: Path = SVGPathParser.parse(
         "M12.1 2.2 L8.9 6.7 H11.3 L10.5 10.8 L13.8 6.2 H11.4 L12.1 2.2 Z"
@@ -472,23 +473,27 @@ public struct BatteryGlyphView: View {
     public init(
         percent: Int,
         isCharging: Bool,
-        knockoutColor: Color = SteamNavyPopupSpec.surfaceFill
+        knockoutColor: Color = SteamNavyPopupSpec.surfaceFill,
+        tintColor: Color = .white
     ) {
         self.percent = percent
         self.isCharging = isCharging
         self.forceLow = false
         self.knockoutColor = knockoutColor
+        self.tintColor = tintColor
     }
 
     public init(
         percent: Int,
         isLow: Bool,
-        knockoutColor: Color = SteamNavyPopupSpec.surfaceFill
+        knockoutColor: Color = SteamNavyPopupSpec.surfaceFill,
+        tintColor: Color = .white
     ) {
         self.percent = percent
         self.isCharging = false
         self.forceLow = isLow
         self.knockoutColor = knockoutColor
+        self.tintColor = tintColor
     }
 
     public var body: some View {
@@ -504,7 +509,7 @@ public struct BatteryGlyphView: View {
             let bodyRect = CGRect(x: 0.85, y: 1.15, width: 21.1, height: 10.7)
             context.stroke(
                 Path(roundedRect: bodyRect, cornerRadius: 3.1),
-                with: .color(Color.white.opacity(0.62)),
+                with: .color(tintColor.opacity(0.62)),
                 lineWidth: 1.35
             )
 
@@ -512,12 +517,12 @@ public struct BatteryGlyphView: View {
             let capRect = CGRect(x: 23.3, y: 4.35, width: 1.8, height: 4.3)
             context.fill(
                 Path(roundedRect: capRect, cornerRadius: 0.9),
-                with: .color(Color.white.opacity(0.56))
+                with: .color(tintColor.opacity(0.56))
             )
 
             // Proportional inner charge bar
             let fillRect = CGRect(x: 3.15, y: 3.2, width: fillW, height: 6.6)
-            let fillColor = low ? SteamNavyPopupSpec.warningAccent : Color.white.opacity(0.90)
+            let fillColor = low ? SteamNavyPopupSpec.warningAccent : tintColor.opacity(0.90)
             context.fill(
                 Path(roundedRect: fillRect, cornerRadius: 1.45),
                 with: .color(fillColor)
