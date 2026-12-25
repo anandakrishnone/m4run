@@ -1043,6 +1043,7 @@
       width: 36px;
       height: 36px;
       border-radius: 9999px;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1780,12 +1781,20 @@
           <button id="hDirBtn5" onclick="selectHomeDir(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Sculpted Line</button>
         </div>
 
-        <!-- Quiet Macro Detail Preview of Active Controller Icon inside Icon Circle -->
-        <div class="glass px-3 py-2 rounded-full flex items-center gap-3">
-          <div id="ctrlMacroIcon" class="home-pill-surface w-11 h-11 rounded-full flex items-center justify-center shrink-0"></div>
-          <div class="pr-1.5 leading-tight">
-            <p id="ctrlMacroTitle" class="text-xs font-semibold">Apple Solid</p>
-            <p id="ctrlMacroNote" class="text-[11px] muted">Filled ergonomic shell with crisp cutouts</p>
+        <!-- Quiet Macro Detail Preview + Live Zoomer for Active Controller Icon inside 36px Icon Circle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="glass px-3 py-1.5 rounded-full flex items-center gap-3">
+            <div id="ctrlMacroIcon" class="home-pill-surface w-11 h-11 rounded-full flex items-center justify-center shrink-0 overflow-hidden"></div>
+            <div class="pr-1.5 leading-tight">
+              <p id="ctrlMacroTitle" class="text-xs font-semibold">Apple Solid</p>
+              <p id="ctrlMacroNote" class="text-[11px] muted">Filled ergonomic shell with crisp cutouts</p>
+            </div>
+          </div>
+
+          <div class="glass px-3.5 py-2 rounded-full flex items-center gap-2.5">
+            <span class="text-xs font-medium muted">Zoom</span>
+            <input id="ctrlZoomSlider" type="range" min="0.85" max="1.60" step="0.01" value="1.18" oninput="setCtrlZoom(parseFloat(this.value))" class="w-28 accent-white cursor-pointer" />
+            <span id="ctrlZoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.18x</span>
           </div>
         </div>
       </div>
@@ -2080,6 +2089,7 @@
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
     let activeHomeDir = 0; // Home Element 03c Controller Icon inside Locked Icon Circle (0..5)
+    let ctrlIconZoom = 1.18;
     let heroInfoOpen = false;
     let ctrlPopoverOpen = false;
     let ctrlSwapped = false;
@@ -3602,6 +3612,27 @@
       }, 130);
     }
 
+    function syncCtrlIconRender() {
+      const spec = CTRL_ICONS[activeHomeDir] || CTRL_ICONS[0];
+      const hdrSize = +(17 * ctrlIconZoom).toFixed(2);
+      const macSize = +(22 * ctrlIconZoom).toFixed(2);
+      const hdrBtn = document.getElementById("ctrlBtnSplit");
+      if (hdrBtn) hdrBtn.innerHTML = spec.render("hdr_" + activeHomeDir, hdrSize);
+      const macroEl = document.getElementById("ctrlMacroIcon");
+      if (macroEl) macroEl.innerHTML = spec.render("mac_" + activeHomeDir, macSize);
+      const tEl = document.getElementById("ctrlMacroTitle");
+      if (tEl) tEl.textContent = spec.name;
+      const nEl = document.getElementById("ctrlMacroNote");
+      if (nEl) nEl.textContent = spec.note;
+      const rEl = document.getElementById("ctrlZoomReadout");
+      if (rEl) rEl.textContent = ctrlIconZoom.toFixed(2) + "x";
+    }
+
+    function setCtrlZoom(val) {
+      ctrlIconZoom = val;
+      syncCtrlIconRender();
+    }
+
     function selectHomeDir(idx) {
       activeHomeDir = idx;
       [0, 1, 2, 3, 4, 5].forEach(i => {
@@ -3612,15 +3643,7 @@
           btn.classList.toggle("muted", !on);
         }
       });
-      const spec = CTRL_ICONS[idx] || CTRL_ICONS[0];
-      const hdrBtn = document.getElementById("ctrlBtnSplit");
-      if (hdrBtn) hdrBtn.innerHTML = spec.render("hdr_" + idx, 17);
-      const macroEl = document.getElementById("ctrlMacroIcon");
-      if (macroEl) macroEl.innerHTML = spec.render("mac_" + idx, 24);
-      const tEl = document.getElementById("ctrlMacroTitle");
-      if (tEl) tEl.textContent = spec.name;
-      const nEl = document.getElementById("ctrlMacroNote");
-      if (nEl) nEl.textContent = spec.note;
+      syncCtrlIconRender();
 
       layoutCenterCarousels();
       requestAnimationFrame(() => {
