@@ -319,4 +319,50 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertEqual(games[8].title, "Cyberpunk 2077")
         XCTAssertEqual(games[8].primaryActionLabel, "Install")
     }
+
+    // MARK: - 7. Locked Element 02: Minimal Symmetric Hero Bar & Info Whisper Pill
+
+    func testHeroInfoSummaryFormattingForInstalledAndCloudGames() {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+
+        // Installed games show fps, engine, resolution, size, and played short label
+        XCTAssertEqual(
+            games[0].infoSummary,
+            "60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today"
+        )
+        XCTAssertEqual(
+            games[2].infoSummary,
+            "120 FPS · Native Metal · 1440p · 9.2 GB · 5 days ago"
+        )
+
+        // Cloud games show Steam Cloud, size, engine, and fps
+        XCTAssertEqual(
+            games[8].infoSummary,
+            "Steam Cloud · 70.1 GB · D3DMetal 4 · 60 FPS"
+        )
+        XCTAssertEqual(
+            games[9].infoSummary,
+            "Steam Cloud · 15.4 GB · DXMT + MSync · 120 FPS"
+        )
+    }
+
+    @MainActor
+    func testHeroInfoWhisperToggleState() {
+        let model = AppFlowModel(
+            games: GameLibraryCatalog.defaultGames(resolveLocalArt: false),
+            initialBeat: .home
+        )
+
+        // Hidden by default (zero static spec clutter)
+        XCTAssertFalse(model.isHeroInfoExpanded)
+
+        model.toggleHeroInfo()
+        XCTAssertTrue(model.isHeroInfoExpanded)
+
+        model.toggleHeroInfo()
+        XCTAssertFalse(model.isHeroInfoExpanded)
+
+        model.setHeroInfoExpanded(true)
+        XCTAssertTrue(model.isHeroInfoExpanded)
+    }
 }
