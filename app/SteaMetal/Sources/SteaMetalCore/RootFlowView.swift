@@ -178,6 +178,47 @@ public final class AppFlowModel {
     }
 
     @discardableResult
+    public func notifyLaunchFailed(
+        game: GameLibraryItem,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        onRetry: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let retryHandler: @MainActor () -> Void
+        if let onRetry {
+            retryHandler = onRetry
+        } else {
+            retryHandler = { [weak self] in
+                self?.launchGame(game)
+            }
+        }
+        return toastCenter.presentLaunchFailedToast(
+            gameTitle: game.title,
+            gameID: Int(game.id) ?? 0,
+            reason: reason,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL,
+            onRetry: retryHandler
+        )
+    }
+
+    @discardableResult
+    public func notifyLaunchFailed(
+        gameTitle: String,
+        gameID: Int,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        gameCover: GameCoverSpec? = nil,
+        onRetry: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        toastCenter.presentLaunchFailedToast(
+            gameTitle: gameTitle,
+            gameID: gameID,
+            reason: reason,
+            gameCover: gameCover,
+            onRetry: onRetry
+        )
+    }
+
+    @discardableResult
     public func notifyProgress(
         id: UUID = UUID(),
         task: ProgressToastTask,
