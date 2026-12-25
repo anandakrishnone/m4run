@@ -1013,38 +1013,61 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
-    /* Hero Info & Action Bar Element Variations (Element 02: Minimal + Icons + Arrows) */
-    .hero-bar-wrap {
+    /* Home Element 03: Top Header Bar Variations (Carousel Deep Cast + Symmetric Hero Bar Locked) */
+    .hdr-wrap {
       position: relative;
-      width: 100%;
-      min-height: 112px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 220ms ease, transform 280ms var(--spring-glide);
+      height: 44px;
     }
-    .hero-bar-variant {
+    .hdr-variant {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 16px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 300ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 300ms;
+      transform: translateY(-4px);
+      transition: opacity 260ms var(--spring-expand), transform 340ms var(--spring-glide), visibility 0s linear 260ms;
     }
-    .hero-bar-variant.is-on {
+    .hdr-variant.is-on {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
-      transition: opacity 300ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 0s;
+      transition: opacity 260ms var(--spring-expand), transform 340ms var(--spring-glide), visibility 0s linear 0s;
     }
-    .hero-bar-variant:not(.is-on),
-    .hero-bar-variant:not(.is-on) * {
+    .hdr-variant:not(.is-on),
+    .hdr-variant:not(.is-on) * {
       pointer-events: none !important;
+    }
+    .hdr-line-thumb {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 9999px;
+      transition: transform 400ms var(--spring-glide), width 400ms var(--spring-glide);
+    }
+    .theme-dark .hdr-line-thumb { background: #f4f5f7; }
+    .theme-light .hdr-line-thumb { background: #101217; }
+    .hdr-vsep {
+      width: 1px;
+      height: 16px;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+    .theme-dark .hdr-vsep { background: rgba(255, 255, 255, 0.14); }
+    .theme-light .hdr-vsep { background: rgba(16, 18, 23, 0.14); }
+
+    /* Locked Element 02: Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill */
+    .hero-bar-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 220ms ease, transform 280ms var(--spring-glide);
     }
     .hero-icon-btn {
       width: 42px;
@@ -1060,33 +1083,6 @@
     .theme-dark .hero-icon-btn.is-on { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
     .theme-light .hero-icon-btn.is-on { background: rgba(16, 18, 23, 0.16); color: #101217; }
 
-    /* Optional Card-Flank Stage Arrows (Shown only in Minimal Preset 03: Floating Arrows) */
-    .stage-flank-btn {
-      position: absolute;
-      top: 44%;
-      transform: translateY(-50%) scale(0.92);
-      z-index: 40;
-      width: 42px;
-      height: 42px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 280ms ease, transform 340ms var(--spring-glide), background-color 200ms ease, visibility 0s linear 280ms;
-    }
-    .stage-flank-btn.is-on {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(-50%) scale(1);
-      transition: opacity 280ms ease, transform 340ms var(--spring-glide), background-color 200ms ease, visibility 0s linear 0s;
-    }
-    .stage-flank-btn:active { transform: translateY(-50%) scale(0.91); }
-
     /* Quiet On-Demand Info Whisper Pill (Revealed only when clicking the 'i' Info icon) */
     .hero-info-tray {
       overflow: hidden;
@@ -1100,7 +1096,7 @@
       max-height: 44px;
       opacity: 1;
       transform: translateY(0);
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .cc-card-img {
@@ -1717,56 +1713,168 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Home Element 02: Minimal Icon-Only Hero Bar Variations (Carousel Deep Cast Locked, top-left) -->
+      <!-- Home Element 03: Top Header Bar Variations (Deep Cast Carousel + Symmetric Hero Bar Locked) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Symmetric</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Framed Deck</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Floating Arrows</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Dual Pills</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Open Editorial</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Unified Dock</button>
+          <button id="hDirBtn3" onclick="selectHomeDir(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Minimal Mark</button>
         </div>
       </div>
 
       <!-- Crisp Pure Flat Obsidian / Ceramic App Shell (Zero Blurry Backdrop) -->
       <div class="relative z-10 w-full h-full flex flex-col px-7 sm:px-11 pt-16 pb-7">
 
-        <!-- Persistent App Top Bar -->
-        <header class="bloom d1 shrink-0 flex flex-wrap items-center justify-between gap-4 z-30 max-w-6xl w-full mx-auto">
-          <!-- Left Brand -->
-          <button onclick="triggerIconAssembly('homeBrandIcon')" class="tactile flex items-center gap-3 cursor-pointer">
-            <div id="homeBrandIcon" class="w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
-            <span class="text-[15px] font-semibold tracking-[-0.02em]">SteaMetal</span>
-          </button>
+        <!-- Element 03: Persistent Top Header Bar Variations (keys 1-4) -->
+        <header class="bloom d1 shrink-0 z-30 max-w-6xl w-full mx-auto hdr-wrap">
 
-          <!-- Center Sliding App Nav -->
-          <div class="relative flex items-center p-1 rounded-full home-pill-surface">
-            <div id="navThumbHome" class="nav-thumb nav-thumb-home"></div>
-            <button onclick="selectNav(0)" class="nav-item-home relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">Library</button>
-            <button onclick="selectNav(1)" class="nav-item-home relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">Performance</button>
-            <button onclick="selectNav(2)" class="nav-item-home relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">System</button>
+          <!-- 01: Dual Pills (Balanced 3-Zone Header: Brand + Nav Pill + Carousel/All Games Pill) -->
+          <div id="hdrVar0" class="hdr-variant is-on">
+            <button onclick="triggerIconAssembly('homeBrandIcon0')" class="tactile flex items-center gap-3 cursor-pointer">
+              <div id="homeBrandIcon0" class="js-home-brand-icon w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
+              <span class="text-[15px] font-semibold tracking-[-0.02em]">SteaMetal</span>
+            </button>
+
+            <div class="relative flex items-center p-1 rounded-full home-pill-surface">
+              <div id="navThumb0" class="nav-thumb nav-thumb-home"></div>
+              <button onclick="selectNav(0)" class="nav-item-0 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">Library</button>
+              <button onclick="selectNav(1)" class="nav-item-0 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">Performance</button>
+              <button onclick="selectNav(2)" class="nav-item-0 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">System</button>
+            </div>
+
+            <div class="relative flex items-center p-1 rounded-full home-pill-surface" title="Switch between Carousel and All Games (/)">
+              <div id="swThumb0" class="nav-thumb nav-thumb-home"></div>
+              <button onclick="setHomeBrowse(false)" class="sw-btn-0 relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                  <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                </svg>
+                <span>Carousel</span>
+              </button>
+              <button onclick="setHomeBrowse(true, true)" class="sw-btn-0 relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity opacity-60">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span>All Games</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Right: Dedicated Center Carousel <-> Scrollable & Searchable Library Switch -->
-          <div class="relative flex items-center p-1 rounded-full home-pill-surface" title="Switch between Center Carousel and Scrollable Searchable Library (/)">
-            <div id="viewSwitchThumb" class="nav-thumb nav-thumb-home"></div>
-            <button onclick="setHomeBrowse(false)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
-                <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-                <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-              </svg>
-              <span>Carousel</span>
+          <!-- 02: Open Editorial (Borderless Typographic Nav + Sliding Underline + Compact Icon View Switch) -->
+          <div id="hdrVar1" class="hdr-variant">
+            <button onclick="triggerIconAssembly('homeBrandIcon1')" class="tactile flex items-center gap-3 cursor-pointer">
+              <div id="homeBrandIcon1" class="js-home-brand-icon w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
+              <span class="text-[15px] font-semibold tracking-[-0.02em]">SteaMetal</span>
             </button>
-            <button onclick="setHomeBrowse(true, true)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity opacity-60">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
-                <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-              </svg>
-              <span>All Games</span>
-            </button>
+
+            <div class="relative flex items-center gap-7 pb-1.5">
+              <div id="navThumb1" class="hdr-line-thumb"></div>
+              <button onclick="selectNav(0)" class="nav-item-1 relative z-10 py-1 text-[13.5px] font-medium cursor-pointer transition-opacity">Library</button>
+              <button onclick="selectNav(1)" class="nav-item-1 relative z-10 py-1 text-[13.5px] font-medium cursor-pointer transition-opacity opacity-55">Performance</button>
+              <button onclick="selectNav(2)" class="nav-item-1 relative z-10 py-1 text-[13.5px] font-medium cursor-pointer transition-opacity opacity-55">System</button>
+            </div>
+
+            <div class="relative flex items-center p-1 rounded-full home-pill-surface" title="Carousel or All Games (/)">
+              <div id="swThumb1" class="nav-thumb nav-thumb-home"></div>
+              <button onclick="setHomeBrowse(false)" class="sw-btn-1 relative z-10 w-9 h-8 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity" aria-label="Carousel" title="Carousel">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                  <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                </svg>
+              </button>
+              <button onclick="setHomeBrowse(true, true)" class="sw-btn-1 relative z-10 w-9 h-8 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity opacity-60" aria-label="All Games" title="All Games (/)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
           </div>
+
+          <!-- 03: Unified Dock (One Single Continuous Capsule Uniting Tabs + Hairline + View Switch Icons) -->
+          <div id="hdrVar2" class="hdr-variant">
+            <button onclick="triggerIconAssembly('homeBrandIcon2')" class="tactile flex items-center gap-3 cursor-pointer">
+              <div id="homeBrandIcon2" class="js-home-brand-icon w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
+              <span class="text-[15px] font-semibold tracking-[-0.02em]">SteaMetal</span>
+            </button>
+
+            <div class="flex items-center p-1 rounded-full home-pill-surface">
+              <div class="relative flex items-center">
+                <div id="navThumb2" class="nav-thumb nav-thumb-home !top-0 !bottom-0"></div>
+                <button onclick="selectNav(0)" class="nav-item-2 relative z-10 px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">Library</button>
+                <button onclick="selectNav(1)" class="nav-item-2 relative z-10 px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">Performance</button>
+                <button onclick="selectNav(2)" class="nav-item-2 relative z-10 px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">System</button>
+              </div>
+              <div class="hdr-vsep"></div>
+              <div class="relative flex items-center" title="Carousel or All Games (/)">
+                <div id="swThumb2" class="nav-thumb nav-thumb-home !top-0 !bottom-0"></div>
+                <button onclick="setHomeBrowse(false)" class="sw-btn-2 relative z-10 w-8 h-7 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity" aria-label="Carousel" title="Carousel">
+                  <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
+                    <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
+                    <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                    <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                  </svg>
+                </button>
+                <button onclick="setHomeBrowse(true, true)" class="sw-btn-2 relative z-10 w-8 h-7 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity opacity-60" aria-label="All Games" title="All Games (/)">
+                  <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                    <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                    <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                    <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quiet Right Balance Spacer (Same Width as Brand Lockup for Dead-Center Dock) -->
+            <div class="w-[116px] shrink-0 hidden sm:block"></div>
+          </div>
+
+          <!-- 04: Minimal Mark (Icon-Only Round Brand + Floating Active-Only Pill Tabs + Icon View Switch) -->
+          <div id="hdrVar3" class="hdr-variant">
+            <button onclick="triggerIconAssembly('homeBrandIcon3')" class="tactile flex items-center cursor-pointer" aria-label="SteaMetal" title="SteaMetal">
+              <div id="homeBrandIcon3" class="js-home-brand-icon w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
+            </button>
+
+            <div class="relative flex items-center p-1">
+              <div id="navThumb3" class="nav-thumb nav-thumb-home"></div>
+              <button onclick="selectNav(0)" class="nav-item-3 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">Library</button>
+              <button onclick="selectNav(1)" class="nav-item-3 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-55">Performance</button>
+              <button onclick="selectNav(2)" class="nav-item-3 relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-55">System</button>
+            </div>
+
+            <div class="relative flex items-center p-1" title="Carousel or All Games (/)">
+              <div id="swThumb3" class="nav-thumb nav-thumb-home"></div>
+              <button onclick="setHomeBrowse(false)" class="sw-btn-3 relative z-10 w-9 h-8 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity" aria-label="Carousel" title="Carousel">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                  <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                </svg>
+              </button>
+              <button onclick="setHomeBrowse(true, true)" class="sw-btn-3 relative z-10 w-9 h-8 rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity opacity-55" aria-label="All Games" title="All Games (/)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                  <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
         </header>
 
         <!-- Main Relative Viewport Stage -->
@@ -1777,131 +1885,49 @@
           <!-- ========================================================== -->
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-              <div class="relative w-full">
-                <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
-                <!-- Stage Flank Arrows (Active only in Preset 03: Floating Arrows) -->
-                <button id="stageFlankPrev" onclick="stepGame(-1)" class="stage-flank-btn home-pill-surface left-3 sm:left-8" aria-label="Previous game">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                    <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-                <button id="stageFlankNext" onclick="stepGame(1)" class="stage-flank-btn home-pill-surface right-3 sm:right-8" aria-label="Next game">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                    <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              </div>
+              <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
 
-              <!-- Element 02: Minimal Hero Bar (No Static Spec Text, Icon-Only Tune + Info, Keys 1-3) -->
+              <!-- LOCKED Element 02: Minimal Symmetric Hero Bar ([<] [tune] [Play] [i] [>]) -->
               <div id="ccCopy0" class="hero-bar-wrap -mt-2">
-
-                <!-- 01: Symmetric ([<] [tune] [Play] [i] [>]) -->
-                <div id="heroBar0" class="hero-bar-variant is-on">
-                  <div class="flex flex-col items-center text-center space-y-4">
-                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                    <div class="flex items-center justify-center gap-2.5">
-                      <button onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                          <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                      </button>
-                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                        </svg>
-                      </button>
-                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                        <span class="js-hero-cta">Play</span>
-                      </button>
-                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
-                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
-                        </svg>
-                      </button>
-                      <button onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                          <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                      </button>
-                    </div>
+                <div class="flex flex-col items-center text-center space-y-4">
+                  <h2 id="cc0Title" class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                  <div class="flex items-center justify-center gap-2.5">
+                    <button onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                        <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                      </svg>
+                    </button>
+                    <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                      <span id="cc0PlayLabel">Play</span>
+                    </button>
+                    <button id="heroInfoBtn" onclick="toggleHeroInfo()" class="hero-icon-btn cta-soft" aria-label="Game info" title="Info (I)">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
+                        <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                        <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
+                      </svg>
+                    </button>
+                    <button onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
                   </div>
                 </div>
 
-                <!-- 02: Framed Deck ([<]   [Play] [tune] [i]   [>]) -->
-                <div id="heroBar1" class="hero-bar-variant">
-                  <div class="flex flex-col items-center text-center space-y-4">
-                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                    <div class="flex items-center justify-center gap-2.5">
-                      <button onclick="stepGame(-1)" class="cc-step-btn cta-soft mr-2" aria-label="Previous game">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                          <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                      </button>
-                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                        <span class="js-hero-cta">Play</span>
-                      </button>
-                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                        </svg>
-                      </button>
-                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
-                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
-                        </svg>
-                      </button>
-                      <button onclick="stepGame(1)" class="cc-step-btn cta-soft ml-2" aria-label="Next game">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                          <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                      </button>
-                    </div>
+                <!-- On-Demand Info Whisper Pill (Hidden by default; toggles smoothly via 'i' button) -->
+                <div id="heroInfoTray" class="hero-info-tray flex items-center justify-center">
+                  <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted tabular-nums">
+                    <span id="heroInfoText">60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today</span>
                   </div>
-                </div>
-
-                <!-- 03: Floating Arrows (< and > beside card + pure [tune] [Play] [i] below) -->
-                <div id="heroBar2" class="hero-bar-variant">
-                  <div class="flex flex-col items-center text-center space-y-4">
-                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                    <div class="flex items-center justify-center gap-2.5">
-                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                        </svg>
-                      </button>
-                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                        <span class="js-hero-cta">Play</span>
-                      </button>
-                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
-                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- On-Demand Info Whisper Pill (Hidden by default; toggles smoothly via 'i' button) -->
-              <div id="heroInfoTray" class="hero-info-tray flex items-center justify-center">
-                <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted tabular-nums">
-                  <span id="heroInfoText">60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today</span>
                 </div>
               </div>
             </div>
@@ -2049,7 +2075,7 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Home Element 02 Minimal Hero Bar: 0 Symmetric, 1 Framed Deck, 2 Floating Arrows
+    let activeHomeDir = 0; // Home Element 03 Header Bar: 0 Dual Pills, 1 Open Editorial, 2 Unified Dock, 3 Minimal Mark
     let heroInfoOpen = false;
     let c3RafId = null;
     let bgRafId = null;
@@ -2593,8 +2619,9 @@
         document.getElementById("scale18").innerHTML = renderGlyphSVG("s18");
         document.getElementById("dockLiveSteaMetal").innerHTML = renderIconSVG(l, "dock", false);
         document.getElementById("c3Icon").innerHTML = renderIconSVG(l, "c3i", true);
-        const hBrand = document.getElementById("homeBrandIcon");
-        if (hBrand) hBrand.innerHTML = renderIconSVG(l, "home_brand", true);
+        document.querySelectorAll(".js-home-brand-icon").forEach((el, idx) => {
+          el.innerHTML = renderIconSVG(l, "home_brand_" + idx, true);
+        });
 
         document.getElementById("logoIndexLabel").textContent = `Palette ${l.index} of 05 · Detached Vector Mark`;
         document.getElementById("logoNameLabel").textContent = l.name;
@@ -2696,6 +2723,7 @@
         if (e.key === "1") selectHomeDir(0);
         if (e.key === "2") selectHomeDir(1);
         if (e.key === "3") selectHomeDir(2);
+        if (e.key === "4") selectHomeDir(3);
         if (e.key === "i" || e.key === "I") toggleHeroInfo();
         if (!homeBrowseOpen) {
           if (e.key === "ArrowRight") selectGame((activeGame + 1) % GAMES.length);
@@ -3419,7 +3447,7 @@
     function toggleHeroInfo(forceState) {
       heroInfoOpen = typeof forceState === "boolean" ? forceState : !heroInfoOpen;
       document.getElementById("heroInfoTray")?.classList.toggle("is-open", heroInfoOpen);
-      document.querySelectorAll(".js-info-btn").forEach(b => b.classList.toggle("is-on", heroInfoOpen));
+      document.getElementById("heroInfoBtn")?.classList.toggle("is-on", heroInfoOpen);
     }
 
     function syncHomeGameData(animate = false) {
@@ -3433,8 +3461,10 @@
         const infoLine = g.installed
           ? `${g.meta} · ${g.size} · ${g.played.split(" · ")[0]}`
           : `${g.played} · ${g.engine} · ${g.fps}`;
-        document.querySelectorAll(".js-hero-title").forEach(el => { el.textContent = g.title; });
-        document.querySelectorAll(".js-hero-cta").forEach(el => { el.textContent = ctaWord; });
+        const tEl = document.getElementById("cc0Title");
+        if (tEl) tEl.textContent = g.title;
+        const pEl = document.getElementById("cc0PlayLabel");
+        if (pEl) pEl.textContent = ctaWord;
         const infoEl = document.getElementById("heroInfoText");
         if (infoEl) infoEl.textContent = infoLine;
         document.getElementById("cc0Count").textContent = countText;
@@ -3455,19 +3485,16 @@
 
     function selectHomeDir(idx) {
       activeHomeDir = idx;
-      [0, 1, 2].forEach(i => {
+      [0, 1, 2, 3].forEach(i => {
         const on = i === idx;
         const btn = document.getElementById("hDirBtn" + i);
         if (btn) {
           btn.classList.toggle("is-on", on);
           btn.classList.toggle("muted", !on);
         }
-        const pane = document.getElementById("heroBar" + i);
-        if (pane) pane.classList.toggle("is-on", on);
+        const hdr = document.getElementById("hdrVar" + i);
+        if (hdr) hdr.classList.toggle("is-on", on);
       });
-      const showFlank = idx === 2;
-      document.getElementById("stageFlankPrev")?.classList.toggle("is-on", showFlank);
-      document.getElementById("stageFlankNext")?.classList.toggle("is-on", showFlank);
       layoutCenterCarousels();
       requestAnimationFrame(() => {
         updateNavThumb();
@@ -3495,24 +3522,30 @@
     }
 
     function updateNavThumb() {
-      const items = document.querySelectorAll(".nav-item-home");
-      const target = items[activeNav];
-      const thumb = document.getElementById("navThumbHome");
-      if (!target || !thumb) return;
-      thumb.style.width = target.offsetWidth + "px";
-      thumb.style.transform = `translateX(${target.offsetLeft - 4}px)`;
-      items.forEach((el, i) => { el.style.opacity = i === activeNav ? "1" : "0.58"; });
+      const pads = [4, 0, 0, 4];
+      [0, 1, 2, 3].forEach(v => {
+        const items = document.querySelectorAll(".nav-item-" + v);
+        const target = items[activeNav];
+        const thumb = document.getElementById("navThumb" + v);
+        if (!target || !thumb) return;
+        thumb.style.width = target.offsetWidth + "px";
+        thumb.style.transform = `translateX(${target.offsetLeft - pads[v]}px)`;
+        items.forEach((el, i) => { el.style.opacity = i === activeNav ? "1" : "0.56"; });
+      });
     }
 
     function updateViewSwitchThumb() {
-      const btns = document.querySelectorAll(".view-sw-btn");
       const idx = homeBrowseOpen ? 1 : 0;
-      const target = btns[idx];
-      const thumb = document.getElementById("viewSwitchThumb");
-      if (!target || !thumb) return;
-      thumb.style.width = target.offsetWidth + "px";
-      thumb.style.transform = `translateX(${target.offsetLeft - 4}px)`;
-      btns.forEach((el, i) => { el.style.opacity = i === idx ? "1" : "0.60"; });
+      const pads = [4, 4, 0, 4];
+      [0, 1, 2, 3].forEach(v => {
+        const btns = document.querySelectorAll(".sw-btn-" + v);
+        const target = btns[idx];
+        const thumb = document.getElementById("swThumb" + v);
+        if (!target || !thumb) return;
+        thumb.style.width = target.offsetWidth + "px";
+        thumb.style.transform = `translateX(${target.offsetLeft - pads[v]}px)`;
+        btns.forEach((el, i) => { el.style.opacity = i === idx ? "1" : "0.56"; });
+      });
     }
 
     function selectNav(idx) {
