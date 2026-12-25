@@ -1013,11 +1013,11 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
-    /* Hero Info & Action Bar Element Variations (Element 02 under Locked Deep Cast Carousel) */
+    /* Hero Info & Action Bar Element Variations (Element 02: Minimal + Icons + Arrows) */
     .hero-bar-wrap {
       position: relative;
       width: 100%;
-      min-height: 146px;
+      min-height: 112px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1046,13 +1046,62 @@
     .hero-bar-variant:not(.is-on) * {
       pointer-events: none !important;
     }
-    .cta-ghost {
-      transition: opacity 200ms ease, background-color 220ms ease, transform 240ms var(--spring-tactile);
+    .hero-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 220ms ease, color 220ms ease, transform 240ms var(--spring-tactile);
     }
-    .theme-dark .cta-ghost { color: rgba(244, 245, 247, 0.68); }
-    .theme-dark .cta-ghost:hover { color: #f4f5f7; background: rgba(255, 255, 255, 0.06); }
-    .theme-light .cta-ghost { color: rgba(16, 18, 23, 0.64); }
-    .theme-light .cta-ghost:hover { color: #101217; background: rgba(16, 18, 23, 0.055); }
+    .hero-icon-btn:active { transform: scale(0.92); }
+    .theme-dark .hero-icon-btn.is-on { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .theme-light .hero-icon-btn.is-on { background: rgba(16, 18, 23, 0.16); color: #101217; }
+
+    /* Optional Card-Flank Stage Arrows (Shown only in Minimal Preset 03: Floating Arrows) */
+    .stage-flank-btn {
+      position: absolute;
+      top: 44%;
+      transform: translateY(-50%) scale(0.92);
+      z-index: 40;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 340ms var(--spring-glide), background-color 200ms ease, visibility 0s linear 280ms;
+    }
+    .stage-flank-btn.is-on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+      transition: opacity 280ms ease, transform 340ms var(--spring-glide), background-color 200ms ease, visibility 0s linear 0s;
+    }
+    .stage-flank-btn:active { transform: translateY(-50%) scale(0.91); }
+
+    /* Quiet On-Demand Info Whisper Pill (Revealed only when clicking the 'i' Info icon) */
+    .hero-info-tray {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: max-height 320ms var(--spring-glide), opacity 240ms ease, transform 320ms var(--spring-glide), margin-top 320ms var(--spring-glide);
+      margin-top: 0;
+    }
+    .hero-info-tray.is-open {
+      max-height: 44px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 10px;
+    }
 
     .cc-card-img {
       width: 100%;
@@ -1668,13 +1717,12 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Home Element 02: Hero Info & Action Bar Variations (Carousel Deep Cast Locked, top-left) -->
+      <!-- Home Element 02: Minimal Icon-Only Hero Bar Variations (Carousel Deep Cast Locked, top-left) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Centered</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Editorial Split</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Minimal</button>
-          <button id="hDirBtn3" onclick="selectHomeDir(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Unified Capsule</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Symmetric</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Framed Deck</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Floating Arrows</button>
         </div>
       </div>
 
@@ -1725,38 +1773,55 @@
         <div class="relative flex-1 min-h-0 mt-4">
 
           <!-- ========================================================== -->
-          <!-- ========================================================== -->
           <!-- VIEW A: LOCKED CENTER STAGE + SOFT FOCUS + DEEP CAST       -->
           <!-- ========================================================== -->
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-              <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
+              <div class="relative w-full">
+                <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
+                <!-- Stage Flank Arrows (Active only in Preset 03: Floating Arrows) -->
+                <button id="stageFlankPrev" onclick="stepGame(-1)" class="stage-flank-btn home-pill-surface left-3 sm:left-8" aria-label="Previous game">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button id="stageFlankNext" onclick="stepGame(1)" class="stage-flank-btn home-pill-surface right-3 sm:right-8" aria-label="Next game">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
 
-              <!-- Element 02: Hero Info & Action Bar Variations (keys 1-4) -->
+              <!-- Element 02: Minimal Hero Bar (No Static Spec Text, Icon-Only Tune + Info, Keys 1-3) -->
               <div id="ccCopy0" class="hero-bar-wrap -mt-2">
 
-                <!-- 01: Centered Classic -->
+                <!-- 01: Symmetric ([<] [tune] [Play] [i] [>]) -->
                 <div id="heroBar0" class="hero-bar-variant is-on">
-                  <div class="flex flex-col items-center text-center space-y-2.5">
-                    <h2 class="js-hero-title text-[34px] sm:text-[40px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
-                    <p class="js-hero-meta text-[13.5px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
-                    <div class="flex items-center justify-center gap-2.5 pt-2">
+                  <div class="flex flex-col items-center text-center space-y-4">
+                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                    <div class="flex items-center justify-center gap-2.5">
                       <button onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
                           <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                       </button>
-                      <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </button>
+                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
                         <span class="js-hero-cta">Play</span>
                       </button>
-                      <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
+                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
                         </svg>
-                        <span>Tune</span>
                       </button>
                       <button onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -1767,75 +1832,77 @@
                   </div>
                 </div>
 
-                <!-- 02: Editorial Split (Aligned Flush to the 532px Active Card Width) -->
+                <!-- 02: Framed Deck ([<]   [Play] [tune] [i]   [>]) -->
                 <div id="heroBar1" class="hero-bar-variant">
-                  <div class="w-full flex items-center justify-between gap-6 px-1" style="max-width:min(532px, 76vw);">
-                    <div class="min-w-0 text-left space-y-1.5">
-                      <h2 class="js-hero-title text-[28px] sm:text-[32px] font-semibold tracking-[-0.038em] leading-tight truncate">It Takes Two</h2>
-                      <p class="js-hero-spec text-[13px] font-medium muted truncate">60 FPS · DXMT + MSync · 1080p</p>
-                    </div>
-                    <div class="shrink-0 flex items-center gap-2">
-                      <button class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                        <span class="js-hero-cta">Play</span>
-                      </button>
-                      <button class="tactile cta-soft w-11 h-11 rounded-full cursor-pointer inline-flex items-center justify-center" aria-label="Tune game settings" title="Tune">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                  <div class="flex flex-col items-center text-center space-y-4">
+                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                    <div class="flex items-center justify-center gap-2.5">
+                      <button onclick="stepGame(-1)" class="cc-step-btn cta-soft mr-2" aria-label="Previous game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                       </button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 03: Minimal (Pure Focus Title + Solid Play + Quiet Ghost Tune + Subtle Spec Below) -->
-                <div id="heroBar2" class="hero-bar-variant">
-                  <div class="flex flex-col items-center text-center space-y-3.5">
-                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                    <div class="flex items-center justify-center gap-2">
                       <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
                         <span class="js-hero-cta">Play</span>
                       </button>
-                      <button class="tactile cta-ghost px-4 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
                         </svg>
-                        <span>Tune</span>
+                      </button>
+                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
+                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
+                        </svg>
+                      </button>
+                      <button onclick="stepGame(1)" class="cc-step-btn cta-soft ml-2" aria-label="Next game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                       </button>
                     </div>
-                    <p class="js-hero-spec text-[12.5px] font-medium muted opacity-80">60 FPS · DXMT + MSync · 1080p</p>
                   </div>
                 </div>
 
-                <!-- 04: Unified Capsule (One Continuous Machined Pill Housing Play + Tune Together) -->
-                <div id="heroBar3" class="hero-bar-variant">
-                  <div class="flex flex-col items-center text-center space-y-2.5">
-                    <h2 class="js-hero-title text-[34px] sm:text-[40px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
-                    <p class="js-hero-spec text-[13px] font-medium muted">60 FPS · DXMT + MSync · 1080p</p>
-                    <div class="pt-1.5">
-                      <div class="home-pill-surface p-1.5 rounded-full inline-flex items-center gap-1">
-                        <button class="tactile cta-solid px-8 py-2.5 rounded-full text-[14.5px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                          <span class="js-hero-cta">Play</span>
-                        </button>
-                        <button class="tactile cta-ghost px-5 py-2.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                            <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                            <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                          </svg>
-                          <span>Tune</span>
-                        </button>
-                      </div>
+                <!-- 03: Floating Arrows (< and > beside card + pure [tune] [Play] [i] below) -->
+                <div id="heroBar2" class="hero-bar-variant">
+                  <div class="flex flex-col items-center text-center space-y-4">
+                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                    <div class="flex items-center justify-center gap-2.5">
+                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </button>
+                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                        <span class="js-hero-cta">Play</span>
+                      </button>
+                      <button onclick="toggleHeroInfo()" class="js-info-btn hero-icon-btn cta-soft" aria-label="Game info" title="Info">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
+                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </div>
 
+              </div>
+
+              <!-- On-Demand Info Whisper Pill (Hidden by default; toggles smoothly via 'i' button) -->
+              <div id="heroInfoTray" class="hero-info-tray flex items-center justify-center">
+                <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted tabular-nums">
+                  <span id="heroInfoText">60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today</span>
+                </div>
               </div>
             </div>
 
@@ -1982,7 +2049,8 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Home Element 02 Hero Bar: 0 Centered, 1 Editorial Split, 2 Minimal, 3 Unified Capsule (Deep Cast locked)
+    let activeHomeDir = 0; // Home Element 02 Minimal Hero Bar: 0 Symmetric, 1 Framed Deck, 2 Floating Arrows
+    let heroInfoOpen = false;
     let c3RafId = null;
     let bgRafId = null;
     let bgProgress = 0; // 0..100 for 17.1s background parallel setup
@@ -2628,7 +2696,7 @@
         if (e.key === "1") selectHomeDir(0);
         if (e.key === "2") selectHomeDir(1);
         if (e.key === "3") selectHomeDir(2);
-        if (e.key === "4") selectHomeDir(3);
+        if (e.key === "i" || e.key === "I") toggleHeroInfo();
         if (!homeBrowseOpen) {
           if (e.key === "ArrowRight") selectGame((activeGame + 1) % GAMES.length);
           if (e.key === "ArrowLeft") selectGame((activeGame - 1 + GAMES.length) % GAMES.length);
@@ -3348,6 +3416,12 @@
       setHomeBrowse(false);
     }
 
+    function toggleHeroInfo(forceState) {
+      heroInfoOpen = typeof forceState === "boolean" ? forceState : !heroInfoOpen;
+      document.getElementById("heroInfoTray")?.classList.toggle("is-open", heroInfoOpen);
+      document.querySelectorAll(".js-info-btn").forEach(b => b.classList.toggle("is-on", heroInfoOpen));
+    }
+
     function syncHomeGameData(animate = false) {
       const g = GAMES[activeGame];
       const ctaWord = g.installed ? "Play" : "Install";
@@ -3356,11 +3430,13 @@
       layoutCenterCarousels();
 
       const applyCopy = () => {
-        const fullMeta = `${g.meta} · ${g.played.split(" · ")[0]}`;
+        const infoLine = g.installed
+          ? `${g.meta} · ${g.size} · ${g.played.split(" · ")[0]}`
+          : `${g.played} · ${g.engine} · ${g.fps}`;
         document.querySelectorAll(".js-hero-title").forEach(el => { el.textContent = g.title; });
-        document.querySelectorAll(".js-hero-meta").forEach(el => { el.textContent = fullMeta; });
-        document.querySelectorAll(".js-hero-spec").forEach(el => { el.textContent = g.meta; });
         document.querySelectorAll(".js-hero-cta").forEach(el => { el.textContent = ctaWord; });
+        const infoEl = document.getElementById("heroInfoText");
+        if (infoEl) infoEl.textContent = infoLine;
         document.getElementById("cc0Count").textContent = countText;
       };
 
@@ -3379,7 +3455,7 @@
 
     function selectHomeDir(idx) {
       activeHomeDir = idx;
-      [0, 1, 2, 3].forEach(i => {
+      [0, 1, 2].forEach(i => {
         const on = i === idx;
         const btn = document.getElementById("hDirBtn" + i);
         if (btn) {
@@ -3389,6 +3465,9 @@
         const pane = document.getElementById("heroBar" + i);
         if (pane) pane.classList.toggle("is-on", on);
       });
+      const showFlank = idx === 2;
+      document.getElementById("stageFlankPrev")?.classList.toggle("is-on", showFlank);
+      document.getElementById("stageFlankNext")?.classList.toggle("is-on", showFlank);
       layoutCenterCarousels();
       requestAnimationFrame(() => {
         updateNavThumb();
