@@ -672,6 +672,30 @@ private struct SnapshotRunner {
             theme: .dark,
             filename: "popup_all_8_master_dark.png"
         )
+
+        // Locked Controllers Side Drawer (372pt Floating Right Inspector) + Native Dual Stream Empty State (Dark & Light)
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                isAllGamesOpen: .constant(false),
+                isControllersPanelOpen: .constant(true)
+            ),
+            theme: .dark,
+            filename: "home_drawer_empty_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                isAllGamesOpen: .constant(false),
+                isControllersPanelOpen: .constant(true)
+            ),
+            theme: .light,
+            filename: "home_drawer_empty_light.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
