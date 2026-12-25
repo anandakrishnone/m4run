@@ -953,10 +953,9 @@
                 <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <span class="text-xs muted w-14 text-left">Steam</span>
                   <div class="inline-flex items-center p-0.5 rounded-full glass">
-                    <button onclick="setQrOpt('badge','mono')" id="qBdg_mono" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Solid</button>
-                    <button onclick="setQrOpt('badge','navy')" id="qBdg_navy" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Navy</button>
-                    <button onclick="setQrOpt('badge','ring')" id="qBdg_ring" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Ring</button>
-                    <button onclick="setQrOpt('badge','ghost')" id="qBdg_ghost" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Open</button>
+                    <button onclick="setQrOpt('badge','original')" id="qBdg_original" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Original</button>
+                    <button onclick="setQrOpt('badge','mono')" id="qBdg_mono" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Mono</button>
+                    <button onclick="setQrOpt('badge','dark')" id="qBdg_dark" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Dark</button>
                   </div>
                 </div>
               </div>
@@ -1576,8 +1575,8 @@
         surface: "ceramic",
         modules: "connected",
         eyes: "squircle",
-        badge: "mono",
-        desc: "Organic fused rounded pills with smooth squircle finder eyes and an authentic solid Steam emblem on calm matte ceramic."
+        badge: "original",
+        desc: "Organic fused rounded pills with smooth squircle finder eyes and the original official Steam logo centered on calm matte ceramic."
       },
       {
         index: "02",
@@ -1586,8 +1585,8 @@
         surface: "obsidian",
         modules: "connected",
         eyes: "squircle",
-        badge: "mono",
-        desc: "Zero white square in dark mode. Crisp white fused QR modules sit directly on a flat obsidian surface with a whisper 1px rim."
+        badge: "original",
+        desc: "Zero white square in dark mode. Crisp white fused QR modules on flat obsidian with the original Steam logo at center."
       },
       {
         index: "03",
@@ -1596,18 +1595,18 @@
         surface: "ceramic",
         modules: "dots",
         eyes: "round",
-        badge: "ring",
-        desc: "Pure mathematical dot grid paired with concentric circular finder eyes and a hairline-ring Steam center mark."
+        badge: "original",
+        desc: "Pure mathematical dot grid paired with concentric circular finder eyes echoing the round original Steam logo."
       },
       {
         index: "04",
-        name: "Viewfinder Navy",
+        name: "Viewfinder",
         short: "Viewfinder",
         surface: "frame",
         modules: "connected",
         eyes: "squircle",
-        badge: "navy",
-        desc: "Optical 4-corner viewfinder brackets framing fused ceramic modules with a subtle flat Steam Navy medallion at center."
+        badge: "original",
+        desc: "Optical 4-corner viewfinder brackets framing fused ceramic modules with the original official Steam logo centered."
       },
       {
         index: "05",
@@ -1616,8 +1615,8 @@
         surface: "pure",
         modules: "crisp",
         eyes: "sharp",
-        badge: "ghost",
-        desc: "High-precision micro-rounded tiles, architectural finder eyes, and an open borderless Steam piston floating directly in negative space."
+        badge: "original",
+        desc: "High-precision micro-rounded tiles, architectural finder eyes, pure white backing, and the original Steam logo."
       },
       {
         index: "06",
@@ -1626,8 +1625,8 @@
         surface: "obsidian",
         modules: "dots",
         eyes: "round",
-        badge: "ring",
-        desc: "Braun-inspired dark-native circular dot matrix with concentric circular eyes and an open circular Steam ring."
+        badge: "original",
+        desc: "Braun-inspired dark-native circular dot matrix with concentric circular eyes and the original Steam logo."
       }
     ];
 
@@ -1748,54 +1747,44 @@
         }
       }
 
-      // Authentic Classic Steam Center Emblem (centered at 145, 145 inside 70x70 quiet zone)
+      // Exact Official Valve Steam Logo (Wikimedia Steam_icon_logo.svg 64x64 + Simple Icons 24x24)
       const cx = total / 2; // 145
       const cy = total / 2; // 145
-      const R = 28.5;
+      const R = 30.5;
+      const scale64 = (R * 2) / 64;
+      const ox64 = (cx - R).toFixed(2);
+      const oy64 = (cy - R).toFixed(2);
 
-      let discFill = fgFill;
-      let markColor = bgFill;
-      let discSvg = "";
+      // Official Wikimedia Steam circle + piston paths (exact Valve geometry, 0..64 coordinate space)
+      const STEAM_DISC_64 = "M1.305 41.202C5.259 54.386 17.488 64 31.959 64c17.673 0 32-14.327 32-32s-14.327-32-32-32C15.001 0 1.124 13.193.028 29.874c2.074 3.477 2.879 5.628 1.275 11.328z";
+      const STEAM_ARM_64 = "M30.31 23.985l.003.158-7.83 11.375c-1.268-.058-2.54.165-3.748.662a8.14 8.14 0 0 0-1.498.8L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016c.6 2.728 2.48 5.12 5.242 6.27a8.88 8.88 0 0 0 11.603-4.782 8.89 8.89 0 0 0 .684-3.656L42.18 36.16l.275.005c6.705 0 12.155-5.466 12.155-12.18s-5.44-12.16-12.155-12.174c-6.702 0-12.155 5.46-12.155 12.174zm-1.88 23.05c-1.454 3.5-5.466 5.147-8.953 3.694a6.84 6.84 0 0 1-3.524-3.362l3.957 1.64a5.04 5.04 0 0 0 6.591-2.719 5.05 5.05 0 0 0-2.715-6.601l-4.1-1.695c1.578-.6 3.372-.62 5.05.077 1.7.703 3 2.027 3.696 3.72s.692 3.56-.01 5.246M42.466 32.1a8.12 8.12 0 0 1-8.098-8.113 8.12 8.12 0 0 1 8.098-8.111 8.12 8.12 0 0 1 8.1 8.111 8.12 8.12 0 0 1-8.1 8.113m-6.068-8.126a6.09 6.09 0 0 1 6.08-6.095c3.355 0 6.084 2.73 6.084 6.095a6.09 6.09 0 0 1-6.084 6.093 6.09 6.09 0 0 1-6.081-6.093z";
 
-      if (cfg.badge === "navy") {
-        discFill = `url(#stNavy_${uid})`;
-        markColor = "#ffffff";
-        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${discFill}"/>`;
-      } else if (cfg.badge === "ring") {
-        markColor = fgFill;
-        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${bgFill}" stroke="${fgFill}" stroke-width="3.2"/>`;
-      } else if (cfg.badge === "ghost") {
-        markColor = fgFill;
-        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R + 1}" fill="${bgFill}"/>`;
+      let steamLogoSvg = "";
+      // Clean quiet-zone backing circle directly behind official Steam emblem
+      const quietRing = `<circle cx="${cx}" cy="${cy}" r="${(R + 5.5).toFixed(1)}" fill="${bgFill}"/>`;
+
+      if (cfg.badge === "mono") {
+        // Official Steam icon silhouette in QR foreground color
+        steamLogoSvg = `${quietRing}
+          <g transform="translate(${ox64} ${oy64}) scale(${scale64.toFixed(5)})">
+            <circle cx="32" cy="32" r="32" fill="${fgFill}"/>
+            <path d="${STEAM_ARM_64}" fill="${bgFill}"/>
+          </g>`;
+      } else if (cfg.badge === "dark") {
+        // Official Steam icon in deep Valve graphite #171a21 + white
+        steamLogoSvg = `${quietRing}
+          <g transform="translate(${ox64} ${oy64}) scale(${scale64.toFixed(5)})">
+            <circle cx="32" cy="32" r="32" fill="#171a21"/>
+            <path d="${STEAM_ARM_64}" fill="#ffffff"/>
+          </g>`;
       } else {
-        // mono solid disc
-        discFill = fgFill;
-        markColor = bgFill;
-        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${discFill}"/>`;
+        // ORIGINAL official Valve Steam logo as-is (7-stop official gradient + exact white piston)
+        steamLogoSvg = `${quietRing}
+          <g transform="translate(${ox64} ${oy64}) scale(${scale64.toFixed(5)})">
+            <path d="${STEAM_DISC_64}" fill="url(#stOfficial_${uid})"/>
+            <path d="${STEAM_ARM_64}" fill="#ffffff"/>
+          </g>`;
       }
-
-      // Authentic Steam Piston Geometry clipped cleanly to disc r=R (for ghost, keep entry rod cleanly rounded inside quiet zone)
-      const clipR = cfg.badge === "ring" ? R - 1.5 : R;
-      const holeColor = (cfg.badge === "ring" || cfg.badge === "ghost") ? bgFill : (cfg.badge === "navy" ? "#153359" : discFill);
-      const entryRod = cfg.badge === "ghost"
-        ? `<line x1="124.5" y1="148.5" x2="137.5" y2="154" stroke="${markColor}" stroke-width="7.8" stroke-linecap="round"/>`
-        : `<line x1="112" y1="143" x2="137.5" y2="154" stroke="${markColor}" stroke-width="8.4" stroke-linecap="round"/>`;
-
-      const steamMark = `
-        <g clip-path="url(#stClip_${uid})">
-          <!-- Lower-left entry rod into lower-left joint -->
-          ${entryRod}
-          <!-- Tapered piston connecting upper-right & lower-left joints -->
-          <polygon points="145.0,131.5 161.2,144.8 143.5,159.5 131.5,148.5" fill="${markColor}"/>
-          <!-- Lower-left joint -->
-          <circle cx="137.5" cy="154.0" r="8.2" fill="${markColor}"/>
-          <circle cx="137.5" cy="154.0" r="4.8" fill="${holeColor}"/>
-          <circle cx="137.5" cy="154.0" r="2.2" fill="${markColor}"/>
-          <!-- Upper-right large hollow wheel + core -->
-          <circle cx="153.5" cy="137.5" r="10.8" fill="${markColor}"/>
-          <circle cx="153.5" cy="137.5" r="6.7" fill="${holeColor}"/>
-          <circle cx="153.5" cy="137.5" r="4.1" fill="${markColor}"/>
-        </g>`;
 
       // Optional 4-Corner Viewfinder Frame Overlay (surface === 'frame')
       let frameSvg = "";
@@ -1816,20 +1805,21 @@
 
       return `<svg viewBox="0 0 ${total} ${total}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="stNavy_${uid}" gradientUnits="userSpaceOnUse" x1="${cx - R}" y1="${cy - R}" x2="${cx + R}" y2="${cy + R}">
-            <stop offset="0%" stop-color="#10233f"/>
-            <stop offset="100%" stop-color="#1d5187"/>
+          <linearGradient id="stOfficial_${uid}" gradientUnits="userSpaceOnUse" x1="32" y1="0" x2="32" y2="64">
+            <stop offset="0%" stop-color="#111d2e"/>
+            <stop offset="21.2%" stop-color="#051839"/>
+            <stop offset="40.7%" stop-color="#0a1b48"/>
+            <stop offset="58.1%" stop-color="#132e62"/>
+            <stop offset="73.8%" stop-color="#144b7e"/>
+            <stop offset="87.3%" stop-color="#136497"/>
+            <stop offset="100%" stop-color="#1387b8"/>
           </linearGradient>
-          <clipPath id="stClip_${uid}">
-            <circle cx="${cx}" cy="${cy}" r="${clipR}"/>
-          </clipPath>
         </defs>
         ${mainBg}
         <g ${contentTransform}>
           <g fill="${fgFill}">${modSvg}</g>
           ${eyesSvg}
-          ${discSvg}
-          ${steamMark}
+          ${steamLogoSvg}
         </g>
         ${frameSvg}
       </svg>`;
@@ -1855,7 +1845,7 @@
         surface: ["ceramic", "obsidian", "pure", "frame"],
         modules: ["connected", "dots", "crisp"],
         eyes: ["squircle", "round", "sharp"],
-        badge: ["mono", "navy", "ring", "ghost"]
+        badge: ["original", "mono", "dark"]
       };
       const prefixes = { surface: "qSurf_", modules: "qMod_", eyes: "qEye_", badge: "qBdg_" };
       Object.entries(groups).forEach(([key, vals]) => {
