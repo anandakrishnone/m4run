@@ -1315,10 +1315,71 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 220ms ease, opacity 220ms ease, transform 220ms var(--spring-tactile);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: background-color 220ms ease, opacity 240ms ease, width 300ms var(--spring-glide), margin 300ms var(--spring-glide), transform 220ms var(--spring-tactile);
     }
     .cc-step-btn:active { transform: scale(0.92); }
-    .cc-step-btn.is-dim { opacity: 0.28; pointer-events: none; }
+    .cc-step-btn.is-dim { opacity: 0.24; pointer-events: none; }
+    .cc-step-btn.is-gone {
+      width: 0;
+      opacity: 0;
+      margin-left: -5px;
+      margin-right: -5px;
+      pointer-events: none;
+    }
+
+    /* Home Library Count Sub-Stages (0 Games Spatial Empty vs 1-12 Games Carousel) */
+    .home-substage {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.99);
+      transition: opacity 320ms var(--spring-expand), transform 420ms var(--spring-glide);
+    }
+    .home-substage.is-on {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .cc-stage-bounce {
+      transition: transform 340ms var(--spring-glide);
+    }
+
+    .cc-seg-wrap {
+      min-height: 18px;
+      transition: opacity 260ms ease, transform 320ms var(--spring-glide);
+    }
+    .cc-seg-wrap.is-hidden {
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+
+    @keyframes emptySyncSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .is-syncing svg {
+      animation: emptySyncSpin 780ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .empty-whisper-tray {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: max-height 300ms var(--spring-glide), opacity 220ms ease, transform 300ms var(--spring-glide), margin-top 300ms var(--spring-glide);
+      margin-top: 0;
+    }
+    .empty-whisper-tray.is-open {
+      max-height: 40px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 16px;
+    }
 
     /* Shared Sliding Capsule Thumbs */
     .nav-thumb {
@@ -1890,16 +1951,15 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Home Element 04: Controllers View Presentation Switcher (Bootstrap Sculpt Locked, top-left) -->
+      <!-- Home Library Count State Switcher (0 / 1 / 2 / 3 / 12 Games, keys 1-5) -->
       <div class="fixed top-4 left-5 z-[62] flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="cModeBtn0" onclick="selectCtrlPanelMode(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Popover</button>
-          <button id="cModeBtn1" onclick="selectCtrlPanelMode(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Side Drawer</button>
-          <button id="cModeBtn2" onclick="selectCtrlPanelMode(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Center Sheet</button>
+          <button id="libCntBtn-0" onclick="setLibraryCount(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">0 Games</button>
+          <button id="libCntBtn-1" onclick="setLibraryCount(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">1 Game</button>
+          <button id="libCntBtn-2" onclick="setLibraryCount(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">2 Games</button>
+          <button id="libCntBtn-3" onclick="setLibraryCount(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">3 Games</button>
+          <button id="libCntBtn-12" onclick="setLibraryCount(12)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">12 Games</button>
         </div>
-        <button onclick="toggleControllerPanel()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Toggle Controllers Panel (C)">
-          Toggle (C)
-        </button>
       </div>
 
       <!-- Crisp Pure Flat Obsidian / Ceramic App Shell (Zero Blurry Backdrop) -->
@@ -1994,59 +2054,93 @@
         <div class="relative flex-1 min-h-0 mt-4">
 
           <!-- ========================================================== -->
-          <!-- VIEW A: LOCKED CENTER STAGE + SOFT FOCUS + DEEP CAST       -->
+          <!-- VIEW A: HOME STAGE (0 GAMES EMPTY OR 1-12 GAMES DECK)      -->
           <!-- ========================================================== -->
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
-            <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-              <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
+            <div class="relative flex-1 w-full min-h-0">
 
-              <!-- LOCKED Element 02: Minimal Symmetric Hero Bar ([<] [tune] [Play] [i] [>]) -->
-              <div id="ccCopy0" class="hero-bar-wrap -mt-2">
-                <div class="flex flex-col items-center text-center space-y-4">
-                  <h2 id="cc0Title" class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                  <div class="flex items-center justify-center gap-2.5">
-                    <button onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+              <!-- STATE 0 GAMES: Pure Flat Spatial Empty Library -->
+              <div id="homeEmptyStage" class="home-substage is-on flex flex-col items-center justify-center text-center px-6">
+                <div class="max-w-lg mx-auto flex flex-col items-center">
+                  <h2 class="text-[38px] sm:text-[50px] font-semibold tracking-[-0.044em] leading-[1.03]">
+                    Your library is empty.
+                  </h2>
+                  <p class="text-[15.5px] sm:text-[17px] font-normal muted mt-3.5 max-w-md leading-relaxed">
+                    Games you own on Steam appear here automatically.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
+                    <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
+                      Browse Steam Store
+                    </button>
+                    <button id="emptySyncBtn" onclick="triggerEmptySync()" class="tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                        <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
-                    </button>
-                    <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                        <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
-                      </svg>
-                    </button>
-                    <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="cc0PlayLabel">Play</span>
-                    </button>
-                    <button id="heroInfoBtn" onclick="toggleHeroInfo()" class="hero-icon-btn cta-soft" aria-label="Game info" title="Info (I)">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
-                        <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                        <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
-                      </svg>
-                    </button>
-                    <button onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
+                      <span id="emptySyncLabel">Sync Library</span>
                     </button>
                   </div>
-                </div>
-
-                <!-- On-Demand Info Whisper Pill (Hidden by default; toggles smoothly via 'i' button) -->
-                <div id="heroInfoTray" class="hero-info-tray flex items-center justify-center">
-                  <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted tabular-nums">
-                    <span id="heroInfoText">60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today</span>
+                  <div id="emptyWhisperTray" class="empty-whisper-tray flex items-center justify-center">
+                    <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted">
+                      <span id="emptyWhisperText">Library up to date · 0 Steam games</span>
+                    </div>
                   </div>
                 </div>
               </div>
+
+              <!-- STATES 1 / 2 / 3 / 12 GAMES: Center Stage + Soft Focus + Deep Cast -->
+              <div id="homeDeckStage" class="home-substage flex flex-col items-center justify-center">
+                <div id="ccStage0" class="cc-stage cc-stage-bounce h-[364px] sm:h-[404px]"></div>
+
+                <!-- LOCKED Element 02: Minimal Symmetric Hero Bar ([<] [tune] [Play] [i] [>]) -->
+                <div id="ccCopy0" class="hero-bar-wrap -mt-2">
+                  <div class="flex flex-col items-center text-center space-y-4">
+                    <h2 id="cc0Title" class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                    <div class="flex items-center justify-center gap-2.5">
+                      <button id="ccStepPrev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                      <button class="hero-icon-btn cta-soft" aria-label="Tune" title="Tune">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7.5h10M18 7.5h2M4 16.5h4M12 16.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="16.5" r="2.1" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </button>
+                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                        <span id="cc0PlayLabel">Play</span>
+                      </button>
+                      <button id="heroInfoBtn" onclick="toggleHeroInfo()" class="hero-icon-btn cta-soft" aria-label="Game info" title="Info (I)">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="1.75"/>
+                          <path d="M12 11.2V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                          <circle cx="12" cy="8.1" r="1.05" fill="currentColor"/>
+                        </svg>
+                      </button>
+                      <button id="ccStepNext" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- On-Demand Info Whisper Pill (Hidden by default; toggles smoothly via 'i' button) -->
+                  <div id="heroInfoTray" class="hero-info-tray flex items-center justify-center">
+                    <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted tabular-nums">
+                      <span id="heroInfoText">60 FPS · DXMT + MSync · 1080p · 48.4 GB · Played today</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
-            <!-- LOCKED Pure Centered Hairline Progress Index (Zero Bottom Text Clutter) -->
-            <div class="shrink-0 w-full max-w-6xl flex items-center justify-center pt-3">
+            <!-- LOCKED Pure Centered Hairline Progress Index (Shown only for 2+ Games) -->
+            <div id="ccSegWrap" class="cc-seg-wrap shrink-0 w-full max-w-6xl flex items-center justify-center pt-3 is-hidden">
               <div id="ccSegBar0" class="flex items-center gap-1.5"></div>
             </div>
           </div>
@@ -2097,7 +2191,7 @@
               <div id="libScrollGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
               <div id="libEmptyState" class="hidden py-20 text-center space-y-3">
                 <p id="libEmptyText" class="text-base font-medium muted">No games match your search.</p>
-                <button onclick="clearLibSearch()" class="tactile cta-soft px-4 py-2 rounded-full text-xs font-medium cursor-pointer">
+                <button id="libEmptyResetBtn" onclick="resetLibFilters()" class="tactile cta-soft px-4 py-2 rounded-full text-xs font-medium cursor-pointer">
                   Clear search
                 </button>
               </div>
@@ -2474,10 +2568,14 @@
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
     let activeHomeDir = 3; // Locked Controller Icon: 04 Bootstrap Sculpt (bi:controller)
     let ctrlIconZoom = 0.82;
-    let ctrlPanelMode = 1; // Element 04 Controllers View: 0 Popover, 1 Side Drawer, 2 Center Sheet
+    let ctrlPanelMode = 1; // Locked Controllers Container: Side Drawer (closed by default, toggle via C or header icon)
     let ctrlSelectedDev = 0;
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
+    let libCount = 0; // Home library count preview: 0, 1, 2, 3, 12
+    let emptySyncTimer = null;
+    let emptyWhisperTimer = null;
+    let bounceTimer = null;
     let ctrlRumble = true;
     let ctrlSteamInput = true;
     let ctrlTestTimer = null;
@@ -3120,8 +3218,10 @@
         }
       } else if (activeStage === 3) {
         if (e.key === "/") {
-          e.preventDefault();
-          setHomeBrowse(true, true);
+          if (libCount > 0) {
+            e.preventDefault();
+            setHomeBrowse(true, true);
+          }
           return;
         }
         if (e.key === "Escape") {
@@ -3134,14 +3234,16 @@
             return;
           }
         }
-        if (e.key === "1") selectCtrlPanelMode(0);
-        if (e.key === "2") selectCtrlPanelMode(1);
-        if (e.key === "3") selectCtrlPanelMode(2);
-        if (e.key === "i" || e.key === "I") toggleHeroInfo();
+        if (e.key === "1") setLibraryCount(0);
+        if (e.key === "2") setLibraryCount(1);
+        if (e.key === "3") setLibraryCount(2);
+        if (e.key === "4") setLibraryCount(3);
+        if (e.key === "5") setLibraryCount(12);
+        if ((e.key === "i" || e.key === "I") && libCount > 0 && !homeBrowseOpen) toggleHeroInfo();
         if (e.key === "c" || e.key === "C") toggleControllerPanel();
-        if (!homeBrowseOpen) {
-          if (e.key === "ArrowRight") selectGame((activeGame + 1) % GAMES.length);
-          if (e.key === "ArrowLeft") selectGame((activeGame - 1 + GAMES.length) % GAMES.length);
+        if (!homeBrowseOpen && libCount > 1) {
+          if (e.key === "ArrowRight") stepGame(1);
+          if (e.key === "ArrowLeft") stepGame(-1);
         }
       } else if (activeStage === 4) {
         if (e.key === "ArrowRight") selectCtrlIcon((activeHomeDir + 1) % CTRL_ICONS.length);
@@ -3678,9 +3780,15 @@
     //   - Mathematically dead-center active card with 60fps spring flank motion
     // =========================================================================
     let ccWheelLock = 0;
+    let ccWheelBound = false;
+
+    function visibleGames() {
+      return GAMES.slice(0, libCount);
+    }
 
     function attachCenterSwipe(el) {
-      if (!el) return;
+      if (!el || ccWheelBound) return;
+      ccWheelBound = true;
       el.addEventListener("wheel", (e) => {
         const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (Math.abs(delta) < 12) return;
@@ -3692,16 +3800,116 @@
       }, { passive: false });
     }
 
+    function nudgeCarouselBoundary(dir) {
+      const stage = document.getElementById("ccStage0");
+      if (!stage) return;
+      if (bounceTimer) clearTimeout(bounceTimer);
+      stage.style.transform = `translate3d(${dir > 0 ? -14 : 14}px, 0, 0)`;
+      bounceTimer = setTimeout(() => {
+        stage.style.transform = "translate3d(0, 0, 0)";
+        bounceTimer = null;
+      }, 150);
+    }
+
     function stepGame(dir) {
-      const next = (activeGame + dir + GAMES.length) % GAMES.length;
+      const list = visibleGames();
+      const n = list.length;
+      if (n <= 1) return;
+
+      // Bounded linear deck for 2..4 games (honest left/right spatial order, zero fake wrap)
+      if (n <= 4) {
+        const next = activeGame + dir;
+        if (next < 0 || next >= n) {
+          nudgeCarouselBoundary(dir);
+          return;
+        }
+        selectGame(next);
+        return;
+      }
+
+      // Full infinite circular wrap for 5+ games
+      const next = (activeGame + dir + n) % n;
       if (next !== activeGame) selectGame(next);
     }
 
+    function updateStepButtons() {
+      const n = visibleGames().length;
+      const prevBtn = document.getElementById("ccStepPrev");
+      const nextBtn = document.getElementById("ccStepNext");
+      if (!prevBtn || !nextBtn) return;
+
+      const hideBoth = n <= 1;
+      const isBounded = n >= 2 && n <= 4;
+
+      prevBtn.classList.toggle("is-gone", hideBoth);
+      nextBtn.classList.toggle("is-gone", hideBoth);
+      prevBtn.classList.toggle("is-dim", isBounded && activeGame === 0);
+      nextBtn.classList.toggle("is-dim", isBounded && activeGame === n - 1);
+    }
+
+    function showEmptyWhisper(msg) {
+      const tray = document.getElementById("emptyWhisperTray");
+      const text = document.getElementById("emptyWhisperText");
+      if (!tray || !text) return;
+      if (emptyWhisperTimer) clearTimeout(emptyWhisperTimer);
+      text.textContent = msg;
+      tray.classList.add("is-open");
+      emptyWhisperTimer = setTimeout(() => {
+        tray.classList.remove("is-open");
+        emptyWhisperTimer = null;
+      }, 2600);
+    }
+
+    function triggerEmptyStore() {
+      showEmptyWhisper("Opening store.steampowered.com");
+    }
+
+    function triggerEmptySync() {
+      const btn = document.getElementById("emptySyncBtn");
+      const lbl = document.getElementById("emptySyncLabel");
+      if (!btn || !lbl) return;
+      if (emptySyncTimer) clearTimeout(emptySyncTimer);
+      btn.classList.add("is-syncing");
+      lbl.textContent = "Syncing...";
+      emptySyncTimer = setTimeout(() => {
+        btn.classList.remove("is-syncing");
+        lbl.textContent = "Sync Library";
+        showEmptyWhisper("Library up to date · 0 Steam games");
+        emptySyncTimer = null;
+      }, 880);
+    }
+
+    function setLibraryCount(count) {
+      libCount = count;
+      [0, 1, 2, 3, 12].forEach(c => {
+        const b = document.getElementById("libCntBtn-" + c);
+        if (!b) return;
+        const on = c === count;
+        b.classList.toggle("is-on", on);
+        b.classList.toggle("muted", !on);
+      });
+
+      if (count === 0) {
+        if (homeBrowseOpen) setHomeBrowse(false, false);
+        if (heroInfoOpen) toggleHeroInfo(false);
+        activeGame = 0;
+      } else {
+        activeGame = 0;
+      }
+
+      document.getElementById("homeEmptyStage")?.classList.toggle("is-on", count === 0);
+      document.getElementById("homeDeckStage")?.classList.toggle("is-on", count > 0);
+      document.getElementById("ccSegWrap")?.classList.toggle("is-hidden", count <= 1);
+
+      buildHomeCollections();
+      updateViewSwitchThumb();
+    }
+
     function buildHomeCollections() {
-      // Locked Center Stage + Soft Focus Carousel: Elevated 16:9 front hero + blurred recessed flanks
+      const list = visibleGames();
       const st0 = document.getElementById("ccStage0");
       if (st0) {
-        st0.innerHTML = GAMES.map((g, idx) => `
+        st0.innerHTML = list.map((g, idx) => `
           <div id="cc0Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(532px, 76vw); height:min(298px, 42vw);">
             <img id="cc0Img-${idx}" src="${g.art}" alt="${g.title}" class="cc-card-img" />
             <div id="cc0Veil-${idx}" class="cc-depth-veil"></div>
@@ -3710,12 +3918,17 @@
         attachCenterSwipe(st0);
       }
 
-      // Flat Hairline Progress Segments
+      // Flat Hairline Progress Segments (2+ Games)
       const segBar = document.getElementById("ccSegBar0");
       if (segBar) {
-        segBar.innerHTML = GAMES.map((g, idx) => `
+        segBar.innerHTML = list.length >= 2 ? list.map((g, idx) => `
           <button onclick="selectGame(${idx})" class="ccSegBar0-seg cc-seg ${idx === activeGame ? "is-active" : ""}" aria-label="${g.title}" title="${g.title}"></button>
-        `).join("");
+        `).join("") : "";
+      }
+
+      const inp = document.getElementById("libSearchInput");
+      if (inp) {
+        inp.placeholder = list.length === 1 ? "Search 1 Steam game..." : `Search ${list.length} Steam games...`;
       }
 
       syncHomeGameData(false);
@@ -3723,18 +3936,26 @@
     }
 
     function layoutCenterCarousels() {
+      const list = visibleGames();
+      const n = list.length;
+      if (n === 0) {
+        updateStepButtons();
+        return;
+      }
       const vw = window.innerWidth;
       const k = Math.max(0.62, Math.min(1, vw / 1220));
-      const n = GAMES.length;
+      const isCircular = n >= 5;
       const half = n / 2;
 
-      GAMES.forEach((_, i) => {
+      list.forEach((_, i) => {
         let d = i - activeGame;
-        if (d > half) d -= n;
-        if (d < -half) d += n;
+        if (isCircular) {
+          if (d > half) d -= n;
+          if (d < -half) d += n;
+        }
         const abs = Math.abs(d);
         const sign = d < 0 ? -1 : 1;
-        const hideWrap = abs >= 4;
+        const hideWrap = isCircular && abs >= 4;
 
         const card = document.getElementById("cc0Card-" + i);
         const img = document.getElementById("cc0Img-" + i);
@@ -3778,17 +3999,20 @@
       });
 
       document.querySelectorAll(".ccSegBar0-seg").forEach((s, i) => s.classList.toggle("is-active", i === activeGame));
+      updateStepButtons();
     }
 
     function renderScrollableLibrary() {
       const grid = document.getElementById("libScrollGrid");
       const empty = document.getElementById("libEmptyState");
       const emptyText = document.getElementById("libEmptyText");
+      const emptyBtn = document.getElementById("libEmptyResetBtn");
       const countEl = document.getElementById("libCountMeta");
       if (!grid) return;
 
+      const list = visibleGames();
       const q = libQuery.trim().toLowerCase();
-      const matched = GAMES.map((g, idx) => ({ ...g, idx })).filter(g => {
+      const matched = list.map((g, idx) => ({ ...g, idx })).filter(g => {
         if (libFilter === "installed" && !g.installed) return false;
         if (libFilter === "cloud" && g.installed) return false;
         if (!q) return true;
@@ -3803,7 +4027,15 @@
       if (matched.length === 0) {
         grid.innerHTML = "";
         if (empty) empty.classList.remove("hidden");
-        if (emptyText) emptyText.textContent = `No games match "${libQuery.trim()}"`;
+        if (emptyText) {
+          if (q) emptyText.textContent = `No games match "${libQuery.trim()}".`;
+          else if (libFilter === "cloud") emptyText.textContent = "No cloud-only games in your library.";
+          else if (libFilter === "installed") emptyText.textContent = "No installed games yet.";
+          else emptyText.textContent = "Your library is empty.";
+        }
+        if (emptyBtn) {
+          emptyBtn.textContent = q ? "Clear search" : "Show all";
+        }
         return;
       }
 
@@ -3823,6 +4055,14 @@
           </div>
         </div>
       `).join("");
+    }
+
+    function resetLibFilters() {
+      if (libQuery.trim()) {
+        clearLibSearch();
+      } else {
+        setLibFilter("all");
+      }
     }
 
     function onLibSearch(val) {
@@ -3857,6 +4097,7 @@
     }
 
     function setHomeBrowse(open, focusSearch = false) {
+      if (open && libCount === 0) return;
       homeBrowseOpen = open;
       document.getElementById("psCarouselView")?.classList.toggle("is-on", !open);
       document.getElementById("psBrowseView")?.classList.toggle("is-on", open);
@@ -4066,7 +4307,13 @@
     }
 
     function syncHomeGameData(animate = false) {
-      const g = GAMES[activeGame];
+      const list = visibleGames();
+      if (list.length === 0) {
+        layoutCenterCarousels();
+        return;
+      }
+      if (activeGame >= list.length) activeGame = 0;
+      const g = list[activeGame];
       const ctaWord = g.installed ? "Play" : "Install";
 
       layoutCenterCarousels();
@@ -4181,7 +4428,7 @@
     }
 
     function updateViewSwitchThumb() {
-      document.getElementById("hdrAllWrapSplit")?.classList.toggle("is-hidden", homeBrowseOpen);
+      document.getElementById("hdrAllWrapSplit")?.classList.toggle("is-hidden", homeBrowseOpen || libCount === 0);
     }
 
     function selectNav(idx) {
@@ -4191,7 +4438,8 @@
     }
 
     function selectGame(idx) {
-      if (idx === activeGame) return;
+      const list = visibleGames();
+      if (idx < 0 || idx >= list.length || idx === activeGame) return;
       activeGame = idx;
       syncHomeGameData(true);
     }
@@ -4210,20 +4458,19 @@
       if (!ctrlPopoverOpen || ctrlPanelMode !== 0) return;
       const pop = document.getElementById("ctrlPopover");
       const b1 = document.getElementById("ctrlBtnSplit");
-      const modeBar = document.getElementById("cModeBtn0")?.parentElement?.parentElement;
-      if (pop?.contains(e.target) || b1?.contains(e.target) || modeBar?.contains(e.target)) return;
+      if (pop?.contains(e.target) || b1?.contains(e.target)) return;
       toggleControllerPanel(false);
     });
 
-    // Boot Prototype (Opens on Home with Locked Bootstrap Sculpt Icon + Element 04 Controllers View!)
+    // Boot Prototype (Opens on Home showcasing 0 / 1 / 2 / 3 / 12 Library States; Side Drawer ready via C or header icon)
     buildConceptStrip();
     buildQrPresetStrip();
     buildCtrlPresetStrip();
-    buildHomeCollections();
     syncAllLogos(false);
     syncAllQRs(false);
     enterHome();
-    selectCtrlPanelMode(1);
+    setLibraryCount(0);
+    toggleControllerPanel(false);
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
