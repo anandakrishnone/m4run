@@ -98,6 +98,14 @@ public struct GameLibraryItem: Sendable, Identifiable, Equatable {
     public var carouselMetaLine: String {
         "\(metaSummary) · \(playedShortLabel)"
     }
+
+    /// On-demand Info Whisper Pill copy revealed only when the user opens the [i] button.
+    public var infoSummary: String {
+        if installed {
+            return "\(fpsLabel) · \(engineLabel) · \(resolutionLabel) · \(sizeLabel) · \(playedShortLabel)"
+        }
+        return "Steam Cloud · \(sizeLabel) · \(engineLabel) · \(fpsLabel)"
+    }
 }
 
 // MARK: - Catalog & Local Steam Artwork Discovery
