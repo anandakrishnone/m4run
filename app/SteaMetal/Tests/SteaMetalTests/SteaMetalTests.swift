@@ -365,4 +365,67 @@ final class SteaMetalTests: XCTestCase {
         model.setHeroInfoExpanded(true)
         XCTAssertTrue(model.isHeroInfoExpanded)
     }
+
+    // MARK: - 8. Locked Element 03: Open Editorial Header, All Games Filter/Search & Transitions
+
+    func testAllGamesLibraryFilteringAndSearch() {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+
+        let all = GameLibrarySearchEngine.filter(games: games, filter: .all, query: "")
+        let installed = GameLibrarySearchEngine.filter(games: games, filter: .installed, query: "")
+        let cloud = GameLibrarySearchEngine.filter(games: games, filter: .cloud, query: "")
+
+        XCTAssertEqual(all.count, 12)
+        XCTAssertEqual(installed.count, 8)
+        XCTAssertEqual(cloud.count, 4)
+        XCTAssertTrue(installed.allSatisfy { $0.game.installed })
+        XCTAssertTrue(cloud.allSatisfy { !$0.game.installed })
+        XCTAssertEqual(GameLibrarySearchEngine.countLabel(for: 1), "1 game")
+        XCTAssertEqual(GameLibrarySearchEngine.countLabel(for: 12), "12 games")
+
+        // Case-insensitive search across title, engine, tag, fps, and resolution
+        let byTitle = GameLibrarySearchEngine.filter(games: games, filter: .all, query: "  hollow  ")
+        XCTAssertEqual(byTitle.map(\.game.title), ["Hollow Knight"])
+        XCTAssertEqual(byTitle.first?.index, 2)
+
+        let byEngine = GameLibrarySearchEngine.filter(games: games, filter: .all, query: "D3DMetal 4")
+        XCTAssertEqual(byEngine.count, 3)
+
+        let byEngineCloud = GameLibrarySearchEngine.filter(games: games, filter: .cloud, query: "d3dmetal")
+        XCTAssertEqual(byEngineCloud.map(\.game.title), ["Cyberpunk 2077", "Control"])
+
+        let noMatch = GameLibrarySearchEngine.filter(games: games, filter: .all, query: "nonexistent-title")
+        XCTAssertTrue(noMatch.isEmpty)
+
+        // Verify responsive grid column counts
+        XCTAssertEqual(AllGamesLibraryView.columnCount(for: 1092), 4)
+        XCTAssertEqual(AllGamesLibraryView.columnCount(for: 760), 3)
+        XCTAssertEqual(AllGamesLibraryView.columnCount(for: 480), 2)
+    }
+
+    @MainActor
+    func testAllGamesAndCarouselStateTransitions() {
+        let model = AppFlowModel(
+            games: GameLibraryCatalog.defaultGames(resolveLocalArt: false),
+            initialBeat: .home
+        )
+
+        XCTAssertFalse(model.isAllGamesOpen)
+        XCTAssertEqual(model.activeGameIndex, 0)
+
+        model.openAllGames()
+        XCTAssertTrue(model.isAllGamesOpen)
+
+        // Picking a game from All Games selects it and returns cleanly to Carousel
+        model.pickGameFromAllGames(at: 5)
+        XCTAssertEqual(model.activeGameIndex, 5)
+        XCTAssertFalse(model.isAllGamesOpen)
+
+        // Re-opening and using Left Back returns to Carousel keeping active selection
+        model.openAllGames()
+        XCTAssertTrue(model.isAllGamesOpen)
+        model.closeAllGames()
+        XCTAssertFalse(model.isAllGamesOpen)
+        XCTAssertEqual(model.activeGameIndex, 5)
+    }
 }
