@@ -80,6 +80,7 @@ public final class AppFlowModel {
     }
 
     public func toggleHeroInfo() {
+        guard !games.isEmpty else { return }
         withAnimation(SteaMetalTheme.Motion.glide) {
             isHeroInfoExpanded.toggle()
         }
@@ -87,11 +88,12 @@ public final class AppFlowModel {
 
     public func setHeroInfoExpanded(_ expanded: Bool) {
         withAnimation(SteaMetalTheme.Motion.glide) {
-            isHeroInfoExpanded = expanded
+            isHeroInfoExpanded = games.isEmpty ? false : expanded
         }
     }
 
     public func openAllGames() {
+        guard !games.isEmpty else { return }
         withAnimation(SteaMetalTheme.Motion.glide) {
             isAllGamesOpen = true
         }
