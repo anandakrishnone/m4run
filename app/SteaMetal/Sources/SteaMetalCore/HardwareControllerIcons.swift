@@ -52,28 +52,36 @@ public enum ControllerMetaSeparator: String, Sendable, Equatable, CaseIterable {
 
 public struct ControllerToastMetadata: Sendable, Equatable {
     public let controller: HardwareControllerKind
-    public let batteryPercent: Int
+    /// Optional battery percentage (wireless Bluetooth only; always `nil` for wired USB-C).
+    public let batteryPercent: Int?
     public let connection: ControllerConnectionType
     public let separator: ControllerMetaSeparator
 
     public init(
         controller: HardwareControllerKind,
-        batteryPercent: Int,
+        batteryPercent: Int? = nil,
         connection: ControllerConnectionType,
-        separator: ControllerMetaSeparator = .cleanBreath
+        separator: ControllerMetaSeparator = .besideTitle
     ) {
         self.controller = controller
-        self.batteryPercent = max(0, min(100, batteryPercent))
         self.connection = connection
         self.separator = separator
+        if connection == .usbC {
+            self.batteryPercent = nil
+        } else if let pct = batteryPercent {
+            self.batteryPercent = max(0, min(100, pct))
+        } else {
+            self.batteryPercent = nil
+        }
     }
 
-    public var isCharging: Bool {
+    public var isWired: Bool {
         connection == .usbC
     }
 
+    /// Low battery coral warning applies strictly to wireless Bluetooth controllers below 20%.
     public var isLowBattery: Bool {
-        BatteryGlyphMath.isLowBattery(percent: batteryPercent, isCharging: isCharging)
+        connection == .bluetooth && (batteryPercent ?? 100) < BatteryGlyphMath.lowBatteryThreshold
     }
 
     /// Consumer-clean controller title (never exposes XInput, HID, P1, or P2).
@@ -81,8 +89,11 @@ public struct ControllerToastMetadata: Sendable, Equatable {
         controller.displayName
     }
 
-    public var batteryLabel: String {
-        "\(batteryPercent)%"
+    public var statusSubtitle: String {
+        if connection == .bluetooth, let pct = batteryPercent {
+            return "\(pct)%"
+        }
+        return "Connected"
     }
 }
 
@@ -518,19 +529,26 @@ public struct BatteryGlyphView: View {
 public struct ConnectionSymbolView: View {
     public let connection: ControllerConnectionType
     public let scale: CGFloat
+    public let strokeOpacity: Double?
 
     private static let bluetoothPath: Path = SVGPathParser.parse(
         "M4.2 5.9 L13.8 14.1 L9 18.2 V1.8 L13.8 5.9 L4.2 14.1"
     )
 
-    public init(connection: ControllerConnectionType, scale: CGFloat = 1.0) {
+    public init(
+        connection: ControllerConnectionType,
+        scale: CGFloat = 1.0,
+        strokeOpacity: Double? = nil
+    ) {
         self.connection = connection
         self.scale = scale
+        self.strokeOpacity = strokeOpacity
     }
 
     public var body: some View {
         switch connection {
         case .bluetooth:
+            let alpha = strokeOpacity ?? 0.84
             Canvas { context, size in
                 let sx = size.width / 18.0
                 let sy = size.height / 20.0
@@ -538,7 +556,7 @@ public struct ConnectionSymbolView: View {
 
                 context.stroke(
                     Self.bluetoothPath,
-                    with: .color(Color.white.opacity(0.84)),
+                    with: .color(Color.white.opacity(alpha)),
                     style: StrokeStyle(lineWidth: 1.7, lineCap: .round, lineJoin: .round)
                 )
             }
@@ -546,6 +564,8 @@ public struct ConnectionSymbolView: View {
             .accessibilityLabel("Bluetooth")
 
         case .usbC:
+            let outerAlpha = strokeOpacity ?? 0.80
+            let innerAlpha = min(1.0, outerAlpha + 0.10)
             Canvas { context, size in
                 let sx = size.width / 24.0
                 let sy = size.height / 13.0
@@ -553,12 +573,12 @@ public struct ConnectionSymbolView: View {
 
                 context.stroke(
                     Path(roundedRect: CGRect(x: 1.0, y: 1.4, width: 22.0, height: 10.2), cornerRadius: 5.1),
-                    with: .color(Color.white.opacity(0.80)),
+                    with: .color(Color.white.opacity(outerAlpha)),
                     lineWidth: 1.4
                 )
                 context.fill(
                     Path(roundedRect: CGRect(x: 6.2, y: 5.35, width: 11.6, height: 2.3), cornerRadius: 1.15),
-                    with: .color(Color.white.opacity(0.90))
+                    with: .color(Color.white.opacity(innerAlpha))
                 )
             }
             .frame(width: 19.0 * scale, height: 10.5 * scale)
