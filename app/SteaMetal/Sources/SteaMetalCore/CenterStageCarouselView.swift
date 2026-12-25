@@ -17,9 +17,13 @@ public struct CenterStageCarouselView: View {
     @Binding public var activeIndex: Int
     /// Optional outer window width matching `window.innerWidth` for responsive flank spacing.
     public var referenceWindowWidth: CGFloat?
+    /// External 14pt damped spring rubber-band nudge applied when hitting bounded deck edges.
+    public var boundaryBounceOffset: CGFloat
     public var onSelectActiveCard: ((GameLibraryItem) -> Void)?
 
     @State private var hoveredIndex: Int?
+    @State private var internalBounceOffset: CGFloat = 0
+    @State private var bounceResetTask: Task<Void, Never>?
 
     /// Extra vertical overhang padding so the Deep Cast bottom shadow fades to zero
     /// without hitting a hard clip edge inside the horizontal edge-fade mask.
@@ -29,11 +33,13 @@ public struct CenterStageCarouselView: View {
         games: [GameLibraryItem],
         activeIndex: Binding<Int>,
         referenceWindowWidth: CGFloat? = nil,
+        boundaryBounceOffset: CGFloat = 0,
         onSelectActiveCard: ((GameLibraryItem) -> Void)? = nil
     ) {
         self.games = games
         self._activeIndex = activeIndex
         self.referenceWindowWidth = referenceWindowWidth
+        self.boundaryBounceOffset = boundaryBounceOffset
         self.onSelectActiveCard = onSelectActiveCard
     }
 
@@ -44,12 +50,14 @@ public struct CenterStageCarouselView: View {
             let stageH = CarouselLayoutEngine.stageHeight(for: layoutViewportW)
             let cardSize = CarouselLayoutEngine.cardSize(for: layoutViewportW)
             let centerY = stageH * CarouselLayoutEngine.verticalAnchorRatio + Self.shadowVerticalBleed
+            let safeActiveIndex = games.isEmpty ? 0 : max(0, min(games.count - 1, activeIndex))
+            let totalBounceX = isSnapshot ? 0 : (boundaryBounceOffset + internalBounceOffset)
 
             ZStack {
                 ForEach(Array(games.enumerated()), id: \.element.id) { idx, game in
                     let layout = CarouselLayoutEngine.layout(
                         index: idx,
-                        activeIndex: activeIndex,
+                        activeIndex: safeActiveIndex,
                         count: games.count,
                         viewportWidth: layoutViewportW,
                         isDark: theme.isDark
@@ -117,7 +125,8 @@ public struct CenterStageCarouselView: View {
                     }
                 }
             }
-            .offset(y: -Self.shadowVerticalBleed)
+            .offset(x: totalBounceX, y: -Self.shadowVerticalBleed)
+            .animation(isSnapshot ? nil : SteaMetalTheme.Motion.carouselGlide, value: totalBounceX)
         }
         .frame(height: 404)
         .focusable()
@@ -141,8 +150,31 @@ public struct CenterStageCarouselView: View {
 
     private func step(_ delta: Int) {
         guard !games.isEmpty else { return }
-        let next = CarouselLayoutEngine.stepIndex(current: activeIndex, delta: delta, count: games.count)
-        selectGame(next)
+        let outcome = CarouselLayoutEngine.resolveStep(
+            current: activeIndex,
+            delta: delta,
+            count: games.count
+        )
+        if outcome.hitBoundary {
+            triggerBoundaryBounce(outcome.bounceOffsetX)
+            return
+        }
+        selectGame(outcome.nextIndex)
+    }
+
+    private func triggerBoundaryBounce(_ offsetX: CGFloat) {
+        guard !isSnapshot else { return }
+        bounceResetTask?.cancel()
+        withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+            internalBounceOffset = offsetX
+        }
+        bounceResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+                internalBounceOffset = 0
+            }
+        }
     }
 }
 
