@@ -230,6 +230,16 @@ public enum GameLibraryCatalog {
         return candidates.first { fm.fileExists(atPath: $0.path) }
     }
 
+    /// Resolves a game's procedural cover spec by Steam AppID for miniature ring artwork.
+    public static func coverSpec(forAppID appID: Int) -> GameCoverSpec {
+        let key = String(appID)
+        let games = defaultGames(resolveLocalArt: false)
+        if let match = games.first(where: { $0.id == key }) {
+            return match.cover
+        }
+        return games[0].cover
+    }
+
     public static func defaultGames(resolveLocalArt: Bool = true) -> [GameLibraryItem] {
         let specs: [(String, String, Bool, String, String, String, String, String, String, String, GameCoverSpec)] = [
             (
@@ -319,19 +329,26 @@ public enum GameLibraryCatalog {
 /// or crisp native Retina vector artwork matching the SteaMetal art system.
 public struct GameCoverArtView: View {
     @Environment(\.steametalSnapshotMode) private var isSnapshot
-    public let game: GameLibraryItem
+    public let cover: GameCoverSpec
+    public let localArtworkURL: URL?
 
     public init(game: GameLibraryItem) {
-        self.game = game
+        self.cover = game.cover
+        self.localArtworkURL = game.localArtworkURL
+    }
+
+    public init(cover: GameCoverSpec, localArtworkURL: URL? = nil) {
+        self.cover = cover
+        self.localArtworkURL = localArtworkURL
     }
 
     public var body: some View {
-        if !isSnapshot, let url = game.localArtworkURL, let nsImage = NSImage(contentsOf: url) {
+        if !isSnapshot, let url = localArtworkURL, let nsImage = NSImage(contentsOf: url) {
             Image(nsImage: nsImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            ProceduralCoverCanvas(spec: game.cover)
+            ProceduralCoverCanvas(spec: cover)
         }
     }
 }
