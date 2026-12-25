@@ -514,10 +514,10 @@
         <!-- Minimal Top Identity Header -->
         <div class="flex items-center gap-3">
           <div id="studioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
-          <div class="flex items-baseline gap-2.5">
-            <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Step 01 · Identity & App Icon</span>
-          </div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
+              <span class="text-xs muted">Step 01 · Identity Locked (1.07x)</span>
+            </div>
         </div>
 
         <!-- Centerpiece Gallery Showcase -->
@@ -536,8 +536,8 @@
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="flex items-center gap-3 px-4 py-1.5 rounded-full glass">
                 <span class="text-xs font-medium muted">M Zoom</span>
-                <input id="zoomSlider" type="range" min="1.05" max="1.45" step="0.01" value="1.26" oninput="setZoom(parseFloat(this.value))" class="w-28 accent-white cursor-pointer" />
-                <span id="zoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.26x</span>
+                <input id="zoomSlider" type="range" min="1.00" max="1.45" step="0.01" value="1.07" oninput="setZoom(parseFloat(this.value))" class="w-28 accent-white cursor-pointer" />
+                <span id="zoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.07x</span>
               </div>
 
               <div class="flex items-center p-1 rounded-full glass">
@@ -950,9 +950,9 @@
     ];
 
     let activeStage = 0; // 0 = Logo Studio, 1 = First Launch, 2 = Home
-    let activeLogoIdx = 1; // Default to Subtle Two-Tone
-    let zoomScale = 1.26; // Continuous 1.05x .. 1.45x live zoom inside r=46.5 circle
-    let useDiscFill = true;
+    let activeLogoIdx = 1; // Locked: Subtle Two-Tone
+    let zoomScale = 1.07; // Locked: 1.07x inside r=46.5 circle
+    let useDiscFill = true; // Locked: Filled Disc
 
     function buildDetachedMarkParts(uid, logo, { scale, discFill, animatable = false, isGlyph = false } = {}) {
       const mainColor = isGlyph ? "currentColor" : logo.mainColor;
