@@ -827,4 +827,108 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertEqual(center.items.last?.title, "Library synced")
         XCTAssertEqual(center.items.last?.subtitle, "12 Steam games up to date")
     }
+
+    // MARK: - 13. Locked Card 01: 6 MIT Hardware Controller Vectors, Battery & Connection Symbols
+
+    func testAllSixHardwareControllerVectorBoundsAndAspectSizing() {
+        XCTAssertEqual(HardwareControllerKind.allCases.count, 6)
+
+        let expectedNames: [HardwareControllerKind: String] = [
+            .xbox: "Xbox Wireless",
+            .dualsense: "DualSense",
+            .ds4: "DualShock 4",
+            .switchPro: "Switch Pro",
+            .joycon: "Switch Joy-Con",
+            .generic: "Game Controller"
+        ]
+
+        for kind in HardwareControllerKind.allCases {
+            XCTAssertEqual(kind.displayName, expectedNames[kind])
+
+            let spec = HardwareControllerGeometry.spec(for: kind)
+            XCTAssertFalse(spec.fillPaths.isEmpty, "\(kind) must have fill paths")
+            XCTAssertFalse(spec.cutoutPaths.isEmpty, "\(kind) must have transparent cutout paths")
+
+            let fillRect = spec.fillBoundingRect
+            let cutRect = spec.cutoutBoundingRect
+            XCTAssertFalse(fillRect.isEmpty)
+            XCTAssertFalse(cutRect.isEmpty)
+
+            // Every vector fits cleanly within its declared SVG viewBox bounds
+            XCTAssertGreaterThanOrEqual(fillRect.minX, -2.0)
+            XCTAssertGreaterThanOrEqual(fillRect.minY, -2.0)
+            XCTAssertLessThanOrEqual(fillRect.maxX, spec.viewBoxSize.width + 2.0)
+            XCTAssertLessThanOrEqual(fillRect.maxY, spec.viewBoxSize.height + 2.0)
+
+            // Cutouts lie within the shell footprint
+            XCTAssertGreaterThan(cutRect.minX, fillRect.minX - 1.0)
+            XCTAssertLessThan(cutRect.maxX, fillRect.maxX + 1.0)
+            XCTAssertGreaterThan(cutRect.minY, fillRect.minY - 1.0)
+            XCTAssertLessThan(cutRect.maxY, fillRect.maxY + 1.0)
+
+            // Proportional sizing inside 38x38 Ring Timer
+            let ringSize = kind.ringIconSize(baseWidth: 23.0)
+            if kind == .joycon {
+                XCTAssertEqual(ringSize.width, 23.0 * 0.84, accuracy: 1e-4)
+                XCTAssertEqual(ringSize.height, 23.0 * 0.94, accuracy: 1e-4)
+            } else {
+                XCTAssertEqual(ringSize.width, 23.0, accuracy: 1e-4)
+                XCTAssertEqual(ringSize.height, 23.0 * 0.72, accuracy: 1e-4)
+            }
+        }
+    }
+
+    func testBatteryProportionalFillAndLowBatteryThreshold() {
+        // Endpoints & midpoint linear mapping (4...100% -> 1.8...16.5)
+        XCTAssertEqual(BatteryGlyphMath.fillWidth(for: 0), 1.8, accuracy: 1e-4)
+        XCTAssertEqual(BatteryGlyphMath.fillWidth(for: 4), 1.8, accuracy: 1e-4)
+        XCTAssertEqual(BatteryGlyphMath.fillWidth(for: 52), 9.15, accuracy: 1e-4)
+        XCTAssertEqual(BatteryGlyphMath.fillWidth(for: 100), 16.5, accuracy: 1e-4)
+        XCTAssertEqual(BatteryGlyphMath.fillWidth(for: 140), 16.5, accuracy: 1e-4)
+
+        // Low battery threshold (<20% wireless only; USB-C charging suppresses low-battery warning)
+        XCTAssertTrue(BatteryGlyphMath.isLowBattery(percent: 19, isCharging: false))
+        XCTAssertTrue(BatteryGlyphMath.isLowBattery(percent: 14, isCharging: false))
+        XCTAssertFalse(BatteryGlyphMath.isLowBattery(percent: 20, isCharging: false))
+        XCTAssertFalse(BatteryGlyphMath.isLowBattery(percent: 84, isCharging: false))
+        XCTAssertFalse(BatteryGlyphMath.isLowBattery(percent: 14, isCharging: true))
+        XCTAssertFalse(BatteryGlyphMath.isLowBattery(percent: 5, isCharging: true))
+    }
+
+    @MainActor
+    func testCard01ControllerSanitizationAndWarningState() {
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: [], toastCenter: center, initialBeat: .home)
+
+        model.notifyControllerConnected(controller: .xbox, batteryPercent: 84, connection: .bluetooth)
+        let xboxCard = center.items.last
+        XCTAssertEqual(xboxCard?.title, "Xbox Wireless")
+        XCTAssertEqual(xboxCard?.subtitle, "84%")
+        XCTAssertEqual(xboxCard?.actionLabel, "Setup")
+        XCTAssertEqual(xboxCard?.isWarning, false)
+        XCTAssertEqual(xboxCard?.controllerMetadata?.separator, .cleanBreath)
+
+        // Verify zero protocol/slot/transport jargon leaks into consumer copy
+        let forbiddenTokens = ["XInput", "HID", "P1", "P2", "Bluetooth", "USB-C"]
+        for token in forbiddenTokens {
+            XCTAssertFalse(xboxCard?.title.contains(token) == true)
+            XCTAssertFalse(xboxCard?.subtitle.contains(token) == true)
+        }
+
+        // Low battery wireless triggers warning ring; USB-C charging does not
+        let lowWireless = center.enqueueController(controller: .switchPro, batteryPercent: 14, connection: .bluetooth)
+        XCTAssertTrue(lowWireless.isWarning)
+        XCTAssertTrue(lowWireless.controllerMetadata?.isLowBattery == true)
+
+        let lowCharging = center.enqueueController(controller: .dualsense, batteryPercent: 14, connection: .usbC)
+        XCTAssertFalse(lowCharging.isWarning)
+        XCTAssertTrue(lowCharging.controllerMetadata?.isCharging == true)
+
+        // Tapping Setup opens Controllers panel and dismisses popup
+        XCTAssertFalse(model.isControllersPanelOpen)
+        if let id = xboxCard?.id {
+            center.triggerAction(for: id)
+        }
+        XCTAssertTrue(model.isControllersPanelOpen)
+    }
 }
