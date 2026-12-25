@@ -189,6 +189,19 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "15_home_all_games_light.png"
         )
+
+        // 16: Locked Bootstrap Sculpt Controller Icon Circle Active Highlight State (Dark)
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                isAllGamesOpen: .constant(false),
+                isControllersPanelOpen: .constant(true)
+            ),
+            theme: .dark,
+            filename: "16_home_controller_active_dark.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
