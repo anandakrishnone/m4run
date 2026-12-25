@@ -1408,17 +1408,10 @@
             <div id="c3PhaseCatchup" class="phase-pane is-on flex flex-col justify-center">
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 1: SPATIAL NUMERAL (Pure Live Process, Zero Numbering) -->
+              <!-- LAYOUT 1: SPATIAL NUMERAL (Pure Live Process, Zero Clutter)   -->
               <!-- ============================================================ -->
               <div id="catchLayout0" class="catch-layout is-on">
                 <div class="space-y-8">
-                  <div class="inline-flex items-center gap-2 text-xs font-medium muted is-checked">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Signed in to Steam</span>
-                  </div>
-
                   <div class="flex flex-wrap items-end justify-between gap-6">
                     <div class="flex items-baseline gap-1.5">
                       <span id="c3CatchPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">38</span>
@@ -1457,13 +1450,6 @@
                   <p id="catOrbitMeta" class="text-[14px] font-medium muted tabular-nums">
                     38% · ~6s remaining
                   </p>
-
-                  <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-70 mt-7 is-checked">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Signed in to Steam</span>
-                  </div>
                 </div>
               </div>
 
@@ -1472,13 +1458,6 @@
               <!-- ============================================================ -->
               <div id="catchLayout2" class="catch-layout">
                 <div class="w-full max-w-[400px] mx-auto flex flex-col">
-                  <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-75 mb-4 is-checked">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Signed in to Steam</span>
-                  </div>
-
                   <h2 id="catHorizTitle" class="text-[28px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-tight mb-6">
                     Initializing Metal graphics.
                   </h2>
@@ -1495,7 +1474,7 @@
               </div>
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 4: EDITORIAL STEPS (Checked Steam + Inline Hairline)   -->
+              <!-- LAYOUT 4: EDITORIAL STEPS (Pure Setup Steps + Inline Hairline)-->
               <!-- ============================================================ -->
               <div id="catchLayout3" class="catch-layout">
                 <div class="w-full max-w-[384px] mx-auto">
@@ -1507,21 +1486,6 @@
                   </div>
 
                   <div class="space-y-5">
-                    <!-- Step 0: Steam Account (Already Done on Entry!) -->
-                    <div class="ed-step-row is-done">
-                      <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                          <span class="ed-step-icon">
-                            <svg class="ed-check-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                              <path class="sp-check-path" d="M5 12.8l4.5 4.5L19 7.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                          </span>
-                          <span class="text-[15px] font-medium">Steam account</span>
-                        </div>
-                        <span class="text-xs font-medium muted">Signed in</span>
-                      </div>
-                    </div>
-
                     <!-- Step 1: Metal runtime -->
                     <div id="edStep0" class="ed-step-row is-active">
                       <div class="flex items-center justify-between gap-3">
@@ -2717,7 +2681,7 @@
 
     // Real live process currently executing inside SteaMetal's cold Apple Silicon setup
     function getProcessState(pct, done) {
-      if (done || pct >= 100) return { stage: 3, label: "Ready" };
+      if (done || pct >= 100) return { stage: 3, label: "Almost there" };
       if (pct < 34) return { stage: 0, label: "Creating Metal prefix" };
       if (pct < 62) return { stage: 0, label: "Initializing Metal graphics" };
       if (pct < 78) return { stage: 0, label: "Applying system tuning" };
@@ -2738,7 +2702,7 @@
       const pInt = Math.round(pct);
       const pctStr = String(pInt).padStart(2, "0");
 
-      // Layout 1: Spatial Numeral (Live Process right beside the numeral, zero 01/02/03 list)
+      // Layout 1: Spatial Numeral (Live Process right beside the numeral, zero clutter)
       const catchPct = document.getElementById("c3CatchPct");
       const catchBar = document.getElementById("c3CatchBar");
       const catchStatus = document.getElementById("c3CatchStatus");
@@ -2749,8 +2713,8 @@
         catchBar.style.width = pct.toFixed(2) + "%";
         catchBar.classList.toggle("is-working", !done);
       }
-      setLiveProcessText(catchStatus, done ? "Ready." : label);
-      if (catchMeta) catchMeta.textContent = done ? "Complete" : `~${remSec}s remaining`;
+      setLiveProcessText(catchStatus, done ? "Almost there." : label);
+      if (catchMeta) catchMeta.textContent = done ? "Opening your library" : `~${remSec}s remaining`;
 
       // Layout 2: Centered Orbit
       const orbitArc = document.getElementById("catOrbitArc");
@@ -2762,7 +2726,7 @@
         orbitArc.setAttribute("stroke-dashoffset", dashOff.toFixed(2));
       }
       if (orbitStage) orbitStage.classList.toggle("is-complete", done);
-      setLiveProcessText(orbitTitle, done ? "Ready." : `${label}.`);
+      setLiveProcessText(orbitTitle, done ? "Almost there." : `${label}.`);
       if (orbitMeta) orbitMeta.textContent = done ? "Opening your library" : `${pInt}% · ~${remSec}s remaining`;
 
       // Layout 3: Pure Horizon
@@ -2770,19 +2734,19 @@
       const horizBar = document.getElementById("catHorizBar");
       const horizSub = document.getElementById("catHorizSub");
       const horizPct = document.getElementById("catHorizPct");
-      setLiveProcessText(horizTitle, done ? "Ready." : `${label}.`);
+      setLiveProcessText(horizTitle, done ? "Almost there." : `${label}.`);
       if (horizBar) {
         horizBar.style.width = pct.toFixed(2) + "%";
         horizBar.classList.toggle("is-working", !done);
       }
-      if (horizSub) horizSub.textContent = done ? "Apple Silicon · Metal" : `~${remSec}s remaining`;
+      if (horizSub) horizSub.textContent = done ? "Opening your library" : `~${remSec}s remaining`;
       if (horizPct) horizPct.textContent = `${pInt}%`;
 
       // Layout 4: Editorial Steps (Live current process title + smooth per-step inline hairline)
       const stepsTitle = document.getElementById("catStepsTitle");
       const stepsEta = document.getElementById("catStepsEta");
-      setLiveProcessText(stepsTitle, done ? "Ready." : `${label}.`);
-      if (stepsEta) stepsEta.textContent = done ? "Complete" : `~${remSec}s left`;
+      setLiveProcessText(stepsTitle, done ? "Almost there." : `${label}.`);
+      if (stepsEta) stepsEta.textContent = done ? "Opening library" : `~${remSec}s left`;
 
       // Split visual sub-progress cleanly across steps (0..78% Metal, 78..92% Controllers, 92..100% Library)
       const ranges = [[0, 78], [78, 92], [92, 100]];
