@@ -12,6 +12,8 @@ public struct MinimalSymmetricHeroBarView: View {
     @Environment(\.steametalSnapshotMode) private var isSnapshot
 
     public let game: GameLibraryItem
+    public let activeIndex: Int
+    public let gameCount: Int
     @Binding public var isInfoExpanded: Bool
     public let onStepPrevious: () -> Void
     public let onStepNext: () -> Void
@@ -20,6 +22,8 @@ public struct MinimalSymmetricHeroBarView: View {
 
     public init(
         game: GameLibraryItem,
+        activeIndex: Int = 0,
+        gameCount: Int = 12,
         isInfoExpanded: Binding<Bool>,
         onStepPrevious: @escaping () -> Void,
         onStepNext: @escaping () -> Void,
@@ -27,6 +31,8 @@ public struct MinimalSymmetricHeroBarView: View {
         onTune: (() -> Void)? = nil
     ) {
         self.game = game
+        self.activeIndex = activeIndex
+        self.gameCount = gameCount
         self._isInfoExpanded = isInfoExpanded
         self.onStepPrevious = onStepPrevious
         self.onStepNext = onStepNext
@@ -34,7 +40,13 @@ public struct MinimalSymmetricHeroBarView: View {
         self.onTune = onTune
     }
 
+    private var stepState: CarouselStepButtonState {
+        CarouselLayoutEngine.stepButtonState(activeIndex: activeIndex, count: gameCount)
+    }
+
     public var body: some View {
+        let state = stepState
+
         VStack(spacing: 0) {
             VStack(spacing: 16) {
                 Text(game.title)
@@ -44,13 +56,19 @@ public struct MinimalSymmetricHeroBarView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
 
-                // Dead-center symmetrical action row: 38 + 10 + 42 + 10 + [Play] + 10 + 42 + 10 + 38
+                // Dead-center symmetrical action row:
+                // - 2+ games: [<] (38) [Tune] (42) [Play] [i] (42) [>] (38)
+                // - 1 game:   [Tune] (42) [Play] [i] (42) (< and > collapsed cleanly)
                 HStack(spacing: 10) {
-                    stepCircleButton(
-                        pointsRight: false,
-                        accessibilityLabel: "Previous game",
-                        action: onStepPrevious
-                    )
+                    if state.showStepButtons {
+                        stepCircleButton(
+                            pointsRight: false,
+                            isDimmed: state.isPreviousDimmed,
+                            accessibilityLabel: "Previous game",
+                            action: onStepPrevious
+                        )
+                        .transition(.opacity.combined(with: .scale(scale: 0.72)))
+                    }
 
                     tuneIconButton
 
@@ -58,12 +76,17 @@ public struct MinimalSymmetricHeroBarView: View {
 
                     infoIconButton
 
-                    stepCircleButton(
-                        pointsRight: true,
-                        accessibilityLabel: "Next game",
-                        action: onStepNext
-                    )
+                    if state.showStepButtons {
+                        stepCircleButton(
+                            pointsRight: true,
+                            isDimmed: state.isNextDimmed,
+                            accessibilityLabel: "Next game",
+                            action: onStepNext
+                        )
+                        .transition(.opacity.combined(with: .scale(scale: 0.72)))
+                    }
                 }
+                .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: state)
             }
             .id(game.id)
             .transition(.opacity)
@@ -77,6 +100,7 @@ public struct MinimalSymmetricHeroBarView: View {
 
     private func stepCircleButton(
         pointsRight: Bool,
+        isDimmed: Bool,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) -> some View {
@@ -91,7 +115,11 @@ public struct MinimalSymmetricHeroBarView: View {
                 .background(Circle().fill(theme.softActionFill))
         }
         .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.92))
+        .opacity(isDimmed ? CarouselLayoutEngine.dimmedStepOpacity : 1.0)
+        .disabled(isDimmed)
+        .allowsHitTesting(!isDimmed)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(isDimmed ? "Boundary reached" : "Available")
     }
 
     private var tuneIconButton: some View {
