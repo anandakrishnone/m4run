@@ -739,6 +739,14 @@
     }
     .catch-layout.is-on { display: block; }
 
+    @keyframes procRise {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .proc-swap {
+      animation: procRise 300ms var(--spring-glide);
+    }
+
     /* 02 Centered Orbit: Pure Flat Thin Progress Ring Around Round SteaMetal Icon */
     .orbit-track { stroke: currentColor; opacity: 0.12; }
     .orbit-arc {
@@ -1320,10 +1328,10 @@
       <!-- Early Sign-In Progress Switcher + Flow Preview Controls (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="catBtn0" onclick="selectCatchLayout(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">01 Spatial</button>
-          <button id="catBtn1" onclick="selectCatchLayout(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">02 Orbit</button>
-          <button id="catBtn2" onclick="selectCatchLayout(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">03 Horizon</button>
-          <button id="catBtn3" onclick="selectCatchLayout(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">04 Steps</button>
+          <button id="catBtn0" onclick="selectCatchLayout(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Spatial</button>
+          <button id="catBtn1" onclick="selectCatchLayout(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Orbit</button>
+          <button id="catBtn2" onclick="selectCatchLayout(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Horizon</button>
+          <button id="catBtn3" onclick="selectCatchLayout(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Steps</button>
         </div>
         <button onclick="previewCatchupScreen()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Replay Early Sign-In Progress (38% to 100%)">
           Replay
@@ -1400,7 +1408,7 @@
             <div id="c3PhaseCatchup" class="phase-pane is-on flex flex-col justify-center">
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 01: SPATIAL NUMERAL (Hero Tabular Numeral + 3-Step)    -->
+              <!-- LAYOUT 1: SPATIAL NUMERAL (Pure Live Process, Zero Numbering) -->
               <!-- ============================================================ -->
               <div id="catchLayout0" class="catch-layout is-on">
                 <div class="space-y-8">
@@ -1416,48 +1424,23 @@
                       <span id="c3CatchPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">38</span>
                       <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
                     </div>
-                    <div class="text-right space-y-1 pb-2">
-                      <p id="c3CatchStatus" class="text-[17px] sm:text-[19px] font-medium">Finishing Metal setup</p>
-                      <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~8s remaining</p>
+                    <div class="text-right space-y-1.5 pb-2">
+                      <p id="c3CatchStatus" class="text-[17px] sm:text-[19px] font-medium">Initializing Metal graphics</p>
+                      <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~6s remaining</p>
                     </div>
                   </div>
 
                   <div class="hair-track w-full">
                     <div id="c3CatchBar" class="hair-fill is-live-raf is-working"></div>
                   </div>
-
-                  <!-- Borderless 3-Step Horizontal Typographic Index -->
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
-                    <div id="c3CatchStep0" class="sp-substep">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="muted tabular-nums text-xs">01</span>
-                      <span>Metal runtime</span>
-                    </div>
-                    <div id="c3CatchStep1" class="sp-substep">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="muted tabular-nums text-xs">02</span>
-                      <span>Controller input</span>
-                    </div>
-                    <div id="c3CatchStep2" class="sp-substep">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="muted tabular-nums text-xs">03</span>
-                      <span>Steam library</span>
-                    </div>
-                  </div>
                 </div>
               </div>
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 02: CENTERED ORBIT (Round SteaMetal Mark + Thin Ring)  -->
+              <!-- LAYOUT 2: CENTERED ORBIT (Round SteaMetal Mark + Thin Ring)   -->
               <!-- ============================================================ -->
               <div id="catchLayout1" class="catch-layout">
-                <div id="catOrbitStage" class="orbit-stage w-full max-w-[344px] mx-auto flex flex-col items-center text-center">
+                <div id="catOrbitStage" class="orbit-stage w-full max-w-[380px] mx-auto flex flex-col items-center text-center">
                   <div class="relative w-[132px] h-[132px] flex items-center justify-center mb-7">
                     <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 132 132" fill="none">
                       <circle class="orbit-track" cx="66" cy="66" r="61" stroke-width="1.8"/>
@@ -1468,11 +1451,11 @@
                     </div>
                   </div>
 
-                  <h2 id="catOrbitTitle" class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none mb-2.5">
-                    Finishing setup.
+                  <h2 id="catOrbitTitle" class="text-[26px] sm:text-[30px] font-semibold tracking-[-0.035em] leading-tight mb-2.5">
+                    Initializing Metal graphics.
                   </h2>
                   <p id="catOrbitMeta" class="text-[14px] font-medium muted tabular-nums">
-                    Preparing Metal · 38% · ~8s left
+                    38% · ~6s remaining
                   </p>
 
                   <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-70 mt-7 is-checked">
@@ -1485,10 +1468,10 @@
               </div>
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 03: PURE HORIZON (Gallery-Quiet Single Hairline)       -->
+              <!-- LAYOUT 3: PURE HORIZON (Gallery-Quiet Single Hairline)        -->
               <!-- ============================================================ -->
               <div id="catchLayout2" class="catch-layout">
-                <div class="w-full max-w-[384px] mx-auto flex flex-col">
+                <div class="w-full max-w-[400px] mx-auto flex flex-col">
                   <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-75 mb-4 is-checked">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                       <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1496,8 +1479,8 @@
                     <span>Signed in to Steam</span>
                   </div>
 
-                  <h2 id="catHorizTitle" class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] leading-tight mb-6">
-                    Preparing Metal.
+                  <h2 id="catHorizTitle" class="text-[28px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-tight mb-6">
+                    Initializing Metal graphics.
                   </h2>
 
                   <div class="hair-track w-full">
@@ -1505,22 +1488,22 @@
                   </div>
 
                   <div class="flex items-center justify-between text-xs font-medium muted mt-3 tabular-nums">
-                    <span id="catHorizSub">~8s remaining</span>
+                    <span id="catHorizSub">~6s remaining</span>
                     <span id="catHorizPct">38%</span>
                   </div>
                 </div>
               </div>
 
               <!-- ============================================================ -->
-              <!-- LAYOUT 04: EDITORIAL STEPS (Checked Steam + Inline Hairline)  -->
+              <!-- LAYOUT 4: EDITORIAL STEPS (Checked Steam + Inline Hairline)   -->
               <!-- ============================================================ -->
               <div id="catchLayout3" class="catch-layout">
-                <div class="w-full max-w-[368px] mx-auto">
+                <div class="w-full max-w-[384px] mx-auto">
                   <div class="flex items-baseline justify-between gap-4 mb-8">
-                    <h2 id="catStepsTitle" class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none">
-                      Almost ready.
+                    <h2 id="catStepsTitle" class="text-[24px] sm:text-[26px] font-semibold tracking-[-0.032em] leading-tight">
+                      Initializing Metal graphics.
                     </h2>
-                    <span id="catStepsEta" class="text-xs font-medium muted tabular-nums">~8s left</span>
+                    <span id="catStepsEta" class="text-xs font-medium muted tabular-nums shrink-0">~6s left</span>
                   </div>
 
                   <div class="space-y-5">
@@ -2732,36 +2715,44 @@
       previewCatchupScreen();
     }
 
+    // Real live process currently executing inside SteaMetal's cold Apple Silicon setup
+    function getProcessState(pct, done) {
+      if (done || pct >= 100) return { stage: 3, label: "Ready" };
+      if (pct < 34) return { stage: 0, label: "Creating Metal prefix" };
+      if (pct < 62) return { stage: 0, label: "Initializing Metal graphics" };
+      if (pct < 78) return { stage: 0, label: "Applying system tuning" };
+      if (pct < 92) return { stage: 1, label: "Mapping controller input" };
+      return { stage: 2, label: "Linking Steam library" };
+    }
+
+    // Subtle 300ms rise-in ONLY when the active process string changes (never flickers at 60fps)
+    function setLiveProcessText(el, nextText) {
+      if (!el || el.textContent === nextText) return;
+      el.textContent = nextText;
+      el.classList.remove("proc-swap");
+      void el.offsetWidth;
+      el.classList.add("proc-swap");
+    }
+
     function updateCatchUpUI(pct, stage, label, remSec, done) {
       const pInt = Math.round(pct);
       const pctStr = String(pInt).padStart(2, "0");
 
-      // Layout 01: Spatial Numeral
+      // Layout 1: Spatial Numeral (Live Process right beside the numeral, zero 01/02/03 list)
       const catchPct = document.getElementById("c3CatchPct");
       const catchBar = document.getElementById("c3CatchBar");
       const catchStatus = document.getElementById("c3CatchStatus");
       const catchMeta = document.getElementById("c3CatchMeta");
-      const cs0 = document.getElementById("c3CatchStep0");
-      const cs1 = document.getElementById("c3CatchStep1");
-      const cs2 = document.getElementById("c3CatchStep2");
 
       if (catchPct) catchPct.textContent = pctStr;
       if (catchBar) {
         catchBar.style.width = pct.toFixed(2) + "%";
         catchBar.classList.toggle("is-working", !done);
       }
-      if (catchStatus) catchStatus.textContent = done ? "Ready." : (stage === 0 ? "Finishing Metal setup" : label);
+      setLiveProcessText(catchStatus, done ? "Ready." : label);
       if (catchMeta) catchMeta.textContent = done ? "Complete" : `~${remSec}s remaining`;
 
-      if (cs0 && cs1 && cs2) {
-        [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
-        if (stage >= 0) cs0.classList.add("is-active");
-        if (stage >= 1) { cs0.classList.add("is-done"); cs1.classList.add("is-active"); }
-        if (stage >= 2) { cs1.classList.add("is-done"); cs2.classList.add("is-active"); }
-        if (stage >= 3 || done) { cs0.classList.add("is-done"); cs1.classList.add("is-done"); cs2.classList.add("is-done"); }
-      }
-
-      // Layout 02: Centered Orbit
+      // Layout 2: Centered Orbit
       const orbitArc = document.getElementById("catOrbitArc");
       const orbitStage = document.getElementById("catOrbitStage");
       const orbitTitle = document.getElementById("catOrbitTitle");
@@ -2771,15 +2762,15 @@
         orbitArc.setAttribute("stroke-dashoffset", dashOff.toFixed(2));
       }
       if (orbitStage) orbitStage.classList.toggle("is-complete", done);
-      if (orbitTitle) orbitTitle.textContent = done ? "Ready." : "Finishing setup.";
-      if (orbitMeta) orbitMeta.textContent = done ? "Metal ready · Opening library" : `${label} · ${pInt}% · ~${remSec}s left`;
+      setLiveProcessText(orbitTitle, done ? "Ready." : `${label}.`);
+      if (orbitMeta) orbitMeta.textContent = done ? "Opening your library" : `${pInt}% · ~${remSec}s remaining`;
 
-      // Layout 03: Pure Horizon
+      // Layout 3: Pure Horizon
       const horizTitle = document.getElementById("catHorizTitle");
       const horizBar = document.getElementById("catHorizBar");
       const horizSub = document.getElementById("catHorizSub");
       const horizPct = document.getElementById("catHorizPct");
-      if (horizTitle) horizTitle.textContent = done ? "Ready." : `${label}.`;
+      setLiveProcessText(horizTitle, done ? "Ready." : `${label}.`);
       if (horizBar) {
         horizBar.style.width = pct.toFixed(2) + "%";
         horizBar.classList.toggle("is-working", !done);
@@ -2787,10 +2778,10 @@
       if (horizSub) horizSub.textContent = done ? "Apple Silicon · Metal" : `~${remSec}s remaining`;
       if (horizPct) horizPct.textContent = `${pInt}%`;
 
-      // Layout 04: Editorial Steps (Smooth per-step progress mapping)
+      // Layout 4: Editorial Steps (Live current process title + smooth per-step inline hairline)
       const stepsTitle = document.getElementById("catStepsTitle");
       const stepsEta = document.getElementById("catStepsEta");
-      if (stepsTitle) stepsTitle.textContent = done ? "Ready." : "Almost ready.";
+      setLiveProcessText(stepsTitle, done ? "Ready." : `${label}.`);
       if (stepsEta) stepsEta.textContent = done ? "Complete" : `~${remSec}s left`;
 
       // Split visual sub-progress cleanly across steps (0..78% Metal, 78..92% Controllers, 92..100% Library)
@@ -2841,15 +2832,10 @@
         const eased = 1 - Math.pow(1 - t, 1.42);
         const pct = startPct + (100 - startPct) * eased;
         const remSec = Math.max(0, Math.ceil((previewDur - elapsed) / 1000));
-
-        let stage = 0;
-        let label = "Preparing Metal";
-        if (pct >= 78 && pct < 92) { stage = 1; label = "Mapping controllers"; }
-        else if (pct >= 92 && pct < 100) { stage = 2; label = "Linking Steam"; }
-        else if (t >= 1) { stage = 3; label = "Ready"; }
+        const proc = getProcessState(pct, t >= 1);
 
         bgProgress = pct;
-        updateCatchUpUI(Math.min(100, pct), stage, label, remSec, t >= 1);
+        updateCatchUpUI(Math.min(100, pct), proc.stage, proc.label, remSec, t >= 1);
 
         if (t < 1) {
           bgRafId = requestAnimationFrame(tickPreview);
@@ -2875,12 +2861,8 @@
         pct = 94 + 6 * u;
       }
       const remSec = Math.max(0, Math.ceil((total - elapsedMs) / 1000));
-      let stage = 0;
-      let label = "Preparing Metal";
-      if (pct >= 78 && pct < 92) { stage = 1; label = "Mapping controllers"; }
-      else if (pct >= 92 && pct < 100) { stage = 2; label = "Linking Steam"; }
-      else if (t >= 1) { stage = 3; label = "Ready"; }
-      return { pct: Math.min(100, pct), stage, label, remSec, done: t >= 1 };
+      const proc = getProcessState(pct, t >= 1);
+      return { pct: Math.min(100, pct), stage: proc.stage, label: proc.label, remSec, done: t >= 1 };
     }
 
     function replayFromWelcome() {
@@ -2965,7 +2947,8 @@
       if (!bgDone) {
         syncCatchLayoutButtons();
         const remSec = Math.max(1, Math.ceil(((100 - bgProgress) / 100) * 17.1));
-        updateCatchUpUI(bgProgress, bgProgress >= 92 ? 2 : (bgProgress >= 78 ? 1 : 0), "Preparing Metal", remSec, false);
+        const proc = getProcessState(bgProgress, false);
+        updateCatchUpUI(bgProgress, proc.stage, proc.label, remSec, false);
         setSpatialPhase(2.5);
         return;
       }
