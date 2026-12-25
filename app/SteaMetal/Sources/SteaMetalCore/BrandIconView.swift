@@ -52,9 +52,9 @@ public struct BrandIconView: View, @MainActor Animatable {
             let innerScale = zoomScale * ratio
             let ty = min(2.5, 43.5 - 30.8 * zoomScale) * ratio
 
-            let pieceLeft = BrandIconGeometry.leftPillarPath()
-            let pieceRight = BrandIconGeometry.rightPillarPath()
-            let crankSilhouette = BrandIconGeometry.crankSilhouettePath()
+            let pieceLeft = BrandIconGeometry.cachedLeftPillar
+            let pieceRight = BrandIconGeometry.cachedRightPillar
+            let crankSilhouette = BrandIconGeometry.cachedCrankSilhouette
 
             let mainColor = Color(hex: 0xCAD0DC)
             let crankColor = Color.white
@@ -98,14 +98,14 @@ public struct BrandIconView: View, @MainActor Animatable {
 
                     crank.fill(crankSilhouette, with: .color(crankColor))
 
-                    // Punch inner joint apertures
+                    // Punch inner joint apertures (cached static paths: zero per-frame allocations)
                     crank.blendMode = .destinationOut
-                    crank.fill(BrandIconGeometry.lowerJointHole(), with: .color(.black))
-                    crank.fill(BrandIconGeometry.upperJointCutout(), with: .color(.black))
+                    crank.fill(BrandIconGeometry.cachedLowerJointHole, with: .color(.black))
+                    crank.fill(BrandIconGeometry.cachedUpperJointCutout, with: .color(.black))
 
                     // Restore solid center dot inside upper joint ring
                     crank.blendMode = .normal
-                    crank.fill(BrandIconGeometry.upperJointCenterDot(), with: .color(crankColor))
+                    crank.fill(BrandIconGeometry.cachedUpperJointCenterDot, with: .color(crankColor))
                 }
             }
 
@@ -152,7 +152,15 @@ public struct InteractiveBrandIconView: View {
 }
 
 /// Exact 120x120 vector coordinates matching the locked SteaMetal mark.
+/// Loop 10: Static cached immutable paths guarantee zero Path allocations during 120 Hz Canvas animation.
 public enum BrandIconGeometry {
+    public static let cachedLeftPillar: Path = leftPillarPath()
+    public static let cachedRightPillar: Path = rightPillarPath()
+    public static let cachedCrankSilhouette: Path = crankSilhouettePath()
+    public static let cachedLowerJointHole: Path = lowerJointHole()
+    public static let cachedUpperJointCutout: Path = upperJointCutout()
+    public static let cachedUpperJointCenterDot: Path = upperJointCenterDot()
+
     public static func leftPillarPath() -> Path {
         var path = Path()
         path.move(to: CGPoint(x: 10, y: 132))
