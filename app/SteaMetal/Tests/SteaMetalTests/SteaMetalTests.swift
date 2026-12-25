@@ -1508,7 +1508,9 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertEqual(ControllersDrawerSpec.closeStrokeWidth, 1.85, accuracy: 1e-6)
         XCTAssertEqual(ControllersDrawerSpec.closeHitTarget, 28.0, accuracy: 1e-6)
         XCTAssertEqual(ControllersDrawerSpec.closeBaseOpacity, 0.56, accuracy: 1e-6)
-        XCTAssertEqual(ControllersDrawerSpec.ctaHeight, 40.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.ctaHeight, 34.0, accuracy: 1e-6)
+        XCTAssertEqual(ControllersDrawerSpec.navyBridgeStartHex, 0x1C72E2)
+        XCTAssertEqual(ControllersDrawerSpec.navyBridgeEndHex, 0x12459B)
 
         // Seamless modulo offset math: leftward (0 -> -setWidth) & rightward (-setWidth -> 0)
         let topSetW = NativeDualStreamMath.singleSetWidth(
@@ -1595,6 +1597,269 @@ final class SteaMetalTests: XCTestCase {
             ControllersDrawerSpec.emptySubtitle,
             "Supports wireless Bluetooth and wired USB-C controllers natively."
         )
-        XCTAssertEqual(ControllersDrawerSpec.bluetoothButtonLabel, "Open Bluetooth Settings")
+        XCTAssertEqual(ControllersDrawerSpec.bluetoothButtonLabel, "Bluetooth Settings")
+    }
+
+    // MARK: - 22. Pure Native Swift Engine, Quickselect Frametime Ring, Log Ring & Zero-Fork GPU Guard
+
+    func testFrametimeRingProfilerQuickselectMatchesExactSortAndFiltersLoadingPauses() {
+        let profiler = FrametimeRingProfiler(capacityPowerOfTwo: 512)
+        var rawMicros: [UInt32] = []
+        for i in 0..<400 {
+            let us: UInt32 = (i % 40 == 0) ? 28_500 : UInt32(15_800 + (i * 37) % 1_900)
+            rawMicros.append(us)
+            profiler.record(frametimeMicros: us, width: 1920, height: 1080)
+        }
+        // Loading stall (>500ms) and bogus (<0.2ms) must be filtered out
+        profiler.record(frametimeMicros: 900_000)
+        profiler.record(frametimeMicros: 50)
+
+        let m = profiler.computeMetrics()
+        XCTAssertEqual(m.sampleCount, 400)
+        XCTAssertEqual(m.stutterCount, 10)
+        XCTAssertEqual(m.renderResolutionLabel, "1920x1080")
+
+        let sorted = rawMicros.sorted()
+        let expectedP50 = Double(sorted[Int((399.0 * 0.50).rounded())]) / 1000.0
+        let expectedP99 = Double(sorted[Int((399.0 * 0.99).rounded())]) / 1000.0
+        XCTAssertEqual(m.p50Ms, expectedP50, accuracy: 0.002)
+        XCTAssertEqual(m.p99Ms, expectedP99, accuracy: 0.002)
+        XCTAssertGreaterThan(m.avgFps, 50.0)
+        XCTAssertGreaterThan(m.low1PctFps, 30.0)
+    }
+
+    func testSteaMetalLogStoreRingWrapFilteringAndPlainTextExport() {
+        let store = SteaMetalLogStore(capacityPowerOfTwo: 16)
+        for i in 0..<24 {
+            store.append(
+                level: i % 5 == 0 ? .warning : .info,
+                category: i % 2 == 0 ? .metal : .engine,
+                message: "Event \(i) DXMT shader pipeline"
+            )
+        }
+        // Capacity capped cleanly at 16 (zero unbounded memory growth)
+        XCTAssertEqual(store.count, 16)
+        let metalOnly = store.entries(category: .metal, query: "shader")
+        XCTAssertEqual(metalOnly.count, 8)
+        let warnings = store.entries(minimumLevel: .warning)
+        XCTAssertGreaterThanOrEqual(warnings.count, 3)
+
+        let exported = store.exportPlainText()
+        XCTAssertTrue(exported.contains("# SteaMetal Runtime Log (16 entries)"))
+        XCTAssertTrue(exported.contains("[Metal]"))
+    }
+
+    func testNativeGpuGuardDenylistProtectsSystemMessagingAndAllowlistsBrowserGpuOnly() {
+        let protected = [
+            "/Applications/WhatsApp.app/Contents/MacOS/WhatsApp",
+            "/tmp/.waconnect/waconnect-server",
+            "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon",
+            "/Applications/Antigravity.app/Contents/Frameworks/Antigravity Helper --type=gpu-process",
+            "/opt/wine/bin/wine64 ItTakesTwo.exe"
+        ]
+        for cmd in protected {
+            XCTAssertTrue(NativeGpuGuard.isProtected(commandLowercased: cmd.lowercased()))
+            XCTAssertNil(NativeGpuGuard.classifySafeGpuHog(commandLowercased: cmd.lowercased()))
+        }
+
+        let chromeGpu = "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper --type=gpu-process"
+        let match = NativeGpuGuard.classifySafeGpuHog(commandLowercased: chromeGpu.lowercased())
+        XCTAssertEqual(match?.appName, "Chrome")
+        XCTAssertEqual(match?.role, "GPU")
+    }
+
+    func testNativeSwiftEngineRegeditPayloadAndLaunchPlanEnv() {
+        let reg = SteaMetalNativeEngine.buildPrefixInitReg()
+        XCTAssertTrue(reg.hasPrefix("REGEDIT4\r\n\r\n"))
+        XCTAssertTrue(reg.contains("[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Services\\winebus]"))
+        let valueLines = reg.split(separator: "\r\n").filter { $0.hasPrefix("\"") && $0.contains("=") }
+        XCTAssertEqual(valueLines.count, 13)
+
+        let paths = SteaMetalRuntimePaths.discover(homeDirectory: URL(fileURLWithPath: "/tmp/steametal_test_home"))
+        let plan = SteaMetalNativeEngine.buildLaunchPlan(
+            paths: paths,
+            config: SteaMetalLaunchConfig(appID: "1426210", mode: .dxmt, targetFPS: 60, metalFXScale: 1.35, enableHUD: true),
+            gameArguments: ["ItTakesTwo.exe"]
+        )
+        XCTAssertEqual(plan.environment["WINEMSYNC"], "1")
+        XCTAssertEqual(plan.environment["ROSETTA_ADVERTISE_AVX"], "1")
+        XCTAssertEqual(plan.environment["MTL_SHADER_VALIDATION"], "0")
+        XCTAssertEqual(plan.environment["DXMT_METALFX_SPATIAL_SWAPCHAIN"], "1")
+        XCTAssertTrue(plan.environment["DXMT_CONFIG"]?.contains("1.35") == true)
+        XCTAssertEqual(plan.environment["MTL_HUD_ENABLED"], "1")
+    }
+
+    func testAppleSiliconTelemetrySamplerReturnsBoundedRealMetrics() {
+        let sampler = AppleSiliconTelemetrySampler()
+        let snap = sampler.sample(includeWineProcessScan: false)
+        XCTAssertGreaterThanOrEqual(snap.gpuPercent, 0.0)
+        XCTAssertLessThanOrEqual(snap.gpuPercent, 100.0)
+        XCTAssertGreaterThan(snap.memoryTotalGB, 4.0)
+        XCTAssertGreaterThan(snap.metalWorkingSetMaxGB, 1.0)
+    }
+
+    // MARK: - 23. Pre-Install Playability Engine (5 Optimization Loops)
+
+    func testPlayabilityEngineFiveOptimizationLoopsAcrossMacTiersAndAntiCheat() {
+        let m4Base16 = MacHardwareSpec.presetM4Base16GB(availableStorageGB: 140)
+        let m1Base8 = MacHardwareSpec.presetM1Base8GB(availableStorageGB: 60)
+        let m4Max64 = MacHardwareSpec.presetM4Max64GB(availableStorageGB: 512)
+        let lowDiskM4 = MacHardwareSpec.presetM4Base16GB(availableStorageGB: 12)
+
+        // Loop 2: Kernel Anti-Cheat hard-blocks BEFORE wasting 75 GB download
+        let apexProfile = GameHardwareRequirementProfile(
+            appID: "1172470", title: "Apex Legends",
+            graphicsAPI: .dx11, antiCheat: .kernelEAC,
+            installSizeGB: 75.0, estimatedWorkingSetGB: 8.0,
+            gpuComputeDemand1080p60: 0.85, bandwidthDemand1080p60GBs: 95.0
+        )
+        let apexReport = PlayabilityEngine.evaluate(profile: apexProfile, hardware: m4Max64)
+        XCTAssertEqual(apexReport.verdict, .unsupported)
+        XCTAssertEqual(apexReport.primaryBottleneck, .antiCheat)
+        XCTAssertFalse(apexReport.verdict.isInstallRecommended)
+
+        // Loop 1 & 4: Native Metal & M4 Base vs M4 Max scaling
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let itTakesTwo = games[0] // 1426210
+        let cyberpunk = games[8]  // 1091500
+        let ittM4 = PlayabilityEngine.evaluate(game: itTakesTwo, hardware: m4Base16)
+        XCTAssertEqual(ittM4.verdict, .runsGreat)
+        XCTAssertGreaterThanOrEqual(ittM4.predictedAvgFPS, 58)
+        XCTAssertEqual(ittM4.recommendedBackend, "DXMT + MSync")
+
+        // Loop 3: Low storage gate catches insufficient disk before install
+        let ittLowDisk = PlayabilityEngine.evaluate(game: itTakesTwo, hardware: lowDiskM4)
+        XCTAssertEqual(ittLowDisk.verdict, .lowStorage)
+        XCTAssertEqual(ittLowDisk.primaryBottleneck, .storage)
+
+        // Loop 3: 8 GB UMA pressure warns on heavy DX12 Cyberpunk while 64 GB M4 Max runs great
+        let cpM1 = PlayabilityEngine.evaluate(game: cyberpunk, hardware: m1Base8)
+        let cpMax = PlayabilityEngine.evaluate(game: cyberpunk, hardware: m4Max64)
+        XCTAssertLessThan(cpM1.predictedAvgFPS, cpMax.predictedAvgFPS)
+        XCTAssertEqual(cpMax.verdict, .runsGreat)
+    }
+
+    // MARK: - 24. Background Auto-Update Checker (SemVer, ETag 304, Offline Silence, SHA-256)
+
+    private struct MockUpdateTransport: UpdateHTTPTransport {
+        let handler: @Sendable (URL, String?) throws -> UpdateHTTPResponse
+        func fetchLatestRelease(url: URL, etag: String?) async throws -> UpdateHTTPResponse {
+            try handler(url, etag)
+        }
+    }
+
+    @MainActor
+    func testAutoUpdateCheckerSemVerETagCachingSHA256AndOfflineSilence() async {
+        XCTAssertTrue(SteaMetalVersion(parsing: "v0.4.0")! < SteaMetalVersion(parsing: "v0.5.0")!)
+        XCTAssertTrue(SteaMetalVersion(parsing: "0.5.0-beta.1")! < SteaMetalVersion(parsing: "0.5.0")!)
+
+        let samplePayload = Data("steametal-release-binary".utf8)
+        let validSHA = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        XCTAssertTrue(AutoUpdateChecker.verifySHA256(data: Data(), expectedHex: validSHA))
+        XCTAssertFalse(AutoUpdateChecker.verifySHA256(data: samplePayload, expectedHex: validSHA))
+
+        let releaseJSON = """
+        {
+          "tag_name": "v0.5.0",
+          "name": "SteaMetal 0.5.0",
+          "html_url": "https://github.com/anandakrishnone/steametal/releases/tag/v0.5.0",
+          "body": "Native Swift engine.\\nSHA256: \(validSHA)"
+        }
+        """.data(using: .utf8)!
+
+        let checker = AutoUpdateChecker(
+            currentVersion: SteaMetalVersion(major: 0, minor: 4, patch: 0),
+            transport: MockUpdateTransport { _, etag in
+                if etag == "\"etag-v050\"" {
+                    return UpdateHTTPResponse(statusCode: 304, etag: "\"etag-v050\"", body: Data())
+                }
+                return UpdateHTTPResponse(statusCode: 200, etag: "\"etag-v050\"", body: releaseJSON)
+            }
+        )
+
+        let first = await checker.checkNow(silentIfOffline: true)
+        if case .updateAvailable(let info) = first {
+            XCTAssertEqual(info.version, SteaMetalVersion(major: 0, minor: 5, patch: 0))
+            XCTAssertEqual(info.expectedSHA256, validSHA)
+        } else {
+            XCTFail("Expected updateAvailable, got \(first)")
+        }
+
+        // Second check sends cached If-None-Match ETag and hits 304 Not Modified
+        let second = await checker.checkNow(silentIfOffline: true)
+        if case .upToDate = second {
+            XCTAssertEqual(checker.cachedETag, "\"etag-v050\"")
+        } else {
+            XCTFail("Expected 304 upToDate, got \(second)")
+        }
+
+        // Offline failure stays silent during startup background checks
+        let offlineChecker = AutoUpdateChecker(
+            transport: MockUpdateTransport { _, _ in throw URLError(.notConnectedToInternet) }
+        )
+        let off = await offlineChecker.checkNow(silentIfOffline: true)
+        if case .offlineSilent = off {
+            XCTAssertNotNil(offlineChecker.lastCheckedAt)
+        } else {
+            XCTFail("Expected offlineSilent, got \(off)")
+        }
+    }
+
+    // MARK: - 25. Full Controller Navigation Layer, Live Circularity Math & Splash Choreography
+
+    @MainActor
+    func testControllerNavigationCircularityMathAndSplashChoreographyPhases() {
+        // 36-sector circularity analyzer accuracy on unit circle vs square gate
+        var perfect = CircularityAnalyzer()
+        for i in 0..<36 {
+            let theta = (Double(i) / 36.0) * 2.0 * .pi
+            perfect.record(StickAxisVector(x: cos(theta), y: sin(theta)))
+        }
+        XCTAssertEqual(perfect.coveredSectors, 36)
+        XCTAssertLessThan(perfect.averageErrorPercent, 0.05)
+
+        let realistic = CircularityAnalyzer.sampleRealisticTrace()
+        XCTAssertEqual(realistic.coveredSectors, 36)
+        XCTAssertGreaterThan(realistic.averageErrorPercent, 1.0)
+        XCTAssertLessThan(realistic.averageErrorPercent, 12.0)
+
+        // Full Gamepad Navigation controls tabs, carousel, drawer, and tester window
+        let hub = ControllerHubModel(initialDevices: ConnectedControllerDevice.samplePreviewDevices())
+        let model = AppFlowModel(
+            games: GameLibraryCatalog.defaultGames(resolveLocalArt: false),
+            initialBeat: .home,
+            controllerHub: hub
+        )
+        XCTAssertEqual(model.activeTab, .library)
+        XCTAssertEqual(model.activeGameIndex, 0)
+
+        hub.dispatchNav(.moveRight)
+        XCTAssertEqual(model.activeGameIndex, 1)
+        hub.dispatchNav(.nextTab)
+        XCTAssertEqual(model.activeTab, .performance)
+        hub.dispatchNav(.nextTab)
+        XCTAssertEqual(model.activeTab, .system)
+        hub.dispatchNav(.previousTab)
+        hub.dispatchNav(.previousTab)
+        XCTAssertEqual(model.activeTab, .library)
+
+        hub.dispatchNav(.controllers)
+        XCTAssertTrue(model.isControllersPanelOpen)
+        hub.dispatchNav(.confirm)
+        XCTAssertTrue(hub.isTesterWindowOpen)
+        hub.closeConfigureTester()
+        hub.dispatchNav(.back)
+        XCTAssertFalse(model.isControllersPanelOpen)
+
+        // Splash choreography: Steam crank appears first (0.28) BEFORE titanium M pillars lock in (0.65 -> 1.0)
+        let phase1 = SplashChoreographyFrame.evaluate(progress: 0.28)
+        let phase2 = SplashChoreographyFrame.evaluate(progress: 0.56)
+        let phase3 = SplashChoreographyFrame.evaluate(progress: 1.0)
+        XCTAssertGreaterThan(phase1.crankOpacity, 0.7)
+        XCTAssertEqual(phase1.pillarsOpacity, 0.0, accuracy: 1e-6)
+        XCTAssertGreaterThan(phase2.pillarsOpacity, 0.5)
+        XCTAssertEqual(phase3.leftPillarOffsetX, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(phase3.rightPillarOffsetX, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(phase3.wordmarkOpacity, 1.0, accuracy: 1e-6)
     }
 }
