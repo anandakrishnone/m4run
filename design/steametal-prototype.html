@@ -532,23 +532,29 @@
               </div>
             </div>
 
-            <!-- Clean Geometry Controls: Corner Radius + Optional Ring + Spring Preview -->
+            <!-- Clean Geometry Controls: Ring Treatment + Corner Radius + Spring Preview -->
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="flex items-center p-1 rounded-full glass">
-                <button onclick="setCorners(true)" id="btnRounded" class="opt-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-                  Rounded
+                <button onclick="setRingMode('rimfill')" id="btnRimFill" class="opt-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+                  Filled to Ring
                 </button>
-                <button onclick="setCorners(false)" id="btnSharp" class="opt-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-                  Sharp
+                <button onclick="setRingMode('filled_disc')" id="btnFilledDisc" class="opt-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+                  Filled Disc
+                </button>
+                <button onclick="setRingMode('quiet_ring')" id="btnQuietRing" class="opt-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+                  Quiet Ring
+                </button>
+                <button onclick="setRingMode('none')" id="btnNoRing" class="opt-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+                  No Ring
                 </button>
               </div>
 
               <div class="flex items-center p-1 rounded-full glass">
-                <button onclick="setRing(false)" id="btnNoRing" class="opt-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-                  No Ring
+                <button onclick="setCorners(true)" id="btnRounded" class="opt-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+                  Rounded
                 </button>
-                <button onclick="setRing(true)" id="btnRing" class="opt-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-                  Quiet Ring
+                <button onclick="setCorners(false)" id="btnSharp" class="opt-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+                  Sharp
                 </button>
               </div>
 
@@ -891,10 +897,12 @@
         name: "Pure Obsidian",
         short: "Obsidian",
         bg1: "#16181e", bg2: "#0a0b0e",
+        disc1: "#212530", disc2: "#11131a",
+        ringStroke: "rgba(255,255,255,0.17)",
         rim1: "rgba(255,255,255,0.16)", rim2: "rgba(255,255,255,0.03)",
         glow: "rgba(255,255,255,0.06)",
         mainColor: "#ffffff", crankColor: "#ffffff",
-        desc: "Zero metal texture. Matte obsidian macOS squircle with the pure white 3-piece detached M and Steam crank suspended across razor-clean negative space."
+        desc: "Zero metal texture. Matte obsidian macOS squircle with the pure white 3-piece detached M and Steam crank anchored cleanly into a subtle filled circular disc."
       },
       {
         id: "twotone",
@@ -902,21 +910,25 @@
         name: "Subtle Two-Tone",
         short: "Two-Tone",
         bg1: "#16181e", bg2: "#0a0b0e",
+        disc1: "#232834", disc2: "#12151d",
+        ringStroke: "rgba(255,255,255,0.18)",
         rim1: "rgba(255,255,255,0.16)", rim2: "rgba(255,255,255,0.03)",
         glow: "rgba(210,224,255,0.08)",
         mainColor: "#bfc8d8", crankColor: "#ffffff",
-        desc: "Calm two-tone contrast with zero skeuomorphism: soft cool-grey outer M pillars let the bright white floating Steam crank pop effortlessly."
+        desc: "Calm two-tone contrast with zero skeuomorphism: soft cool-grey outer M pillars anchored into the filled disc let the pure white floating Steam crank pop."
       },
       {
         id: "steamnavy",
         index: "03",
         name: "Steam Navy",
         short: "Steam Navy",
-        bg1: "#0d1b33", bg2: "#1b406b",
+        bg1: "#0c182d", bg2: "#17375e",
+        disc1: "#122647", disc2: "#1e4b7d",
+        ringStroke: "rgba(185,222,255,0.28)",
         rim1: "rgba(185,220,255,0.26)", rim2: "rgba(120,175,255,0.05)",
         glow: "rgba(110,185,255,0.16)",
-        mainColor: "#ffffff", crankColor: "#ffffff",
-        desc: "Clean flat midnight-navy to steel-blue gradient honoring Steam's classic color DNA without any metal grain or 3D bevel noise."
+        mainColor: "#dbe6f5", crankColor: "#ffffff",
+        desc: "Clean flat midnight-navy to steel-blue gradient honoring Steam's classic badge DNA without any metal grain or 3D bevel noise."
       },
       {
         id: "ceramic",
@@ -924,30 +936,37 @@
         name: "Ceramic White",
         short: "Ceramic",
         bg1: "#ffffff", bg2: "#edf0f5",
+        disc1: "#e6e9f2", disc2: "#f5f7fb",
+        ringStroke: "rgba(16,18,24,0.12)",
         rim1: "rgba(255,255,255,0.98)", rim2: "rgba(16,18,24,0.09)",
         glow: "rgba(255,255,255,0.8)",
-        mainColor: "#111318", crankColor: "#111318",
-        desc: "Pure ceramic white squircle with crisp deep carbon-ink 3-piece detached geometry. Clean Braun and Apple hardware restraint."
+        mainColor: "#2c313d", crankColor: "#0e1015",
+        desc: "Pure ceramic white squircle with a calm tonal disc and crisp deep carbon-ink 3-piece detached geometry."
       },
       {
         id: "liquidink",
         index: "05",
         name: "Liquid Ink",
         short: "Liquid Ink",
-        bg1: "#151a28", bg2: "#090b11",
+        bg1: "#141826", bg2: "#090b11",
+        disc1: "#1f2640", disc2: "#101423",
+        ringStroke: "rgba(185,205,255,0.22)",
         rim1: "rgba(195,212,255,0.22)", rim2: "rgba(140,165,255,0.04)",
         glow: "rgba(130,160,255,0.16)",
-        mainColor: "#f6f8fc", crankColor: "#ffffff",
-        desc: "Deep dark obsidian-indigo glass surface with a whisper of cool ambient depth glow behind pure crisp white vector geometry."
+        mainColor: "#cad4ea", crankColor: "#ffffff",
+        desc: "Deep obsidian-indigo surface with a subtle filled disc and pure crisp white floating crank geometry."
       }
     ];
 
     let activeStage = 0; // 0 = Logo Studio, 1 = First Launch, 2 = Home
-    let activeLogoIdx = 0;
+    let activeLogoIdx = 1; // Default to user's chosen Subtle Two-Tone!
     let useRounded = true;
-    let useRing = false;
+    let ringMode = "rimfill"; // rimfill | filled_disc | quiet_ring | none
 
-    function buildDetachedMarkParts(uid, mainColor, crankColor, { rounded, ring, animatable = false } = {}) {
+    function buildDetachedMarkParts(uid, logo, { rounded, mode, animatable = false, isGlyph = false } = {}) {
+      const mainColor = isGlyph ? "currentColor" : logo.mainColor;
+      const crankColor = isGlyph ? "currentColor" : logo.crankColor;
+
       const crankSilhouette = `
         <circle cx="58.2" cy="76.8" r="14.0"/>
         <circle cx="75.2" cy="49.2" r="10.2"/>
@@ -955,19 +974,44 @@
       `;
 
       const gapStroke = 6.8;
+      const extendBottom = !isGlyph && mode === "rimfill";
 
-      const piece1 = rounded
-        ? `M 24 86.2 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 86.2 C 40 89.0 37.8 91 35.2 91 L 28.8 91 C 26.2 91 24 89.0 24 86.2 Z`
-        : `M 24 89.2 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 89.2 C 40 90.2 39.2 91 38.2 91 L 25.8 91 C 24.8 91 24 90.2 24 89.2 Z`;
+      const piece1 = extendBottom
+        ? (rounded
+            ? `M 24 116 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 116 Z`
+            : `M 24 116 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 116 Z`)
+        : (rounded
+            ? `M 24 86.2 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 86.2 C 40 89.0 37.8 91 35.2 91 L 28.8 91 C 26.2 91 24 89.0 24 86.2 Z`
+            : `M 24 89.2 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 89.2 C 40 90.2 39.2 91 38.2 91 L 25.8 91 C 24.8 91 24 90.2 24 89.2 Z`);
 
-      const piece3 = rounded
-        ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 86.2 C 96 89.0 93.8 91 91.2 91 L 84.8 91 C 82.2 91 80 89.0 80 86.2 L 80 58.5 L 67.6 37.6 Z`
-        : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 89.2 C 96 90.2 95.2 91 94.2 91 L 81.8 91 C 80.8 91 80 90.2 80 89.2 L 80 59 L 67.2 38.0 Z`;
+      const piece3 = extendBottom
+        ? (rounded
+            ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 116 L 80 116 L 80 58.5 L 67.6 37.6 Z`
+            : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 116 L 80 116 L 80 59 L 67.2 38.0 Z`)
+        : (rounded
+            ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 86.2 C 96 89.0 93.8 91 91.2 91 L 84.8 91 C 82.2 91 80 89.0 80 86.2 L 80 58.5 L 67.6 37.6 Z`
+            : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 89.2 C 96 90.2 95.2 91 94.2 91 L 81.8 91 C 80.8 91 80 90.2 80 89.2 L 80 59 L 67.2 38.0 Z`);
 
-      const innerTransform = ring ? `transform="translate(60 60) scale(0.84) translate(-60 -60)"` : "";
-      const ringEl = ring
-        ? `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${mainColor}" stroke-opacity="0.16" stroke-width="2.2"/>`
-        : "";
+      let innerTransform = "";
+      let discLayer = "";
+      let ringOverlay = "";
+      let clipAttr = "";
+
+      if (!isGlyph && mode !== "none") {
+        if (mode === "rimfill") {
+          innerTransform = `transform="translate(60 64.5) scale(0.94) translate(-60 -60)"`;
+          discLayer = `<circle cx="60" cy="60" r="46.5" fill="url(#disc_${uid})"/>`;
+          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
+          clipAttr = `clip-path="url(#clip_${uid})"`;
+        } else if (mode === "filled_disc") {
+          innerTransform = `transform="translate(60 60) scale(0.90) translate(-60 -60)"`;
+          discLayer = `<circle cx="60" cy="60" r="46.5" fill="url(#disc_${uid})"/>`;
+          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
+        } else if (mode === "quiet_ring") {
+          innerTransform = `transform="translate(60 60) scale(0.86) translate(-60 -60)"`;
+          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="2.1"/>`;
+        }
+      }
 
       const clsL = animatable ? `class="sm-piece-l"` : "";
       const clsC = animatable ? `class="sm-piece-c"` : "";
@@ -975,6 +1019,14 @@
 
       return `
         <defs>
+          ${!isGlyph ? `
+          <linearGradient id="disc_${uid}" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="100" y2="106">
+            <stop offset="0%" stop-color="${logo.disc1}"/>
+            <stop offset="100%" stop-color="${logo.disc2}"/>
+          </linearGradient>
+          <clipPath id="clip_${uid}">
+            <circle cx="60" cy="60" r="46.5"/>
+          </clipPath>` : ""}
           <mask id="cut_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
             <rect width="120" height="120" fill="white"/>
             <g fill="black" stroke="black" stroke-width="${gapStroke}" stroke-linejoin="round" stroke-linecap="round">
@@ -988,18 +1040,21 @@
             <circle cx="75.2" cy="49.2" r="3.4" fill="white"/>
           </mask>
         </defs>
-        ${ringEl}
-        <g ${innerTransform}>
-          <g ${clsL}>
-            <path d="${piece1}" fill="${mainColor}" mask="url(#cut_${uid})"/>
+        ${discLayer}
+        <g ${clipAttr}>
+          <g ${innerTransform}>
+            <g ${clsL}>
+              <path d="${piece1}" fill="${mainColor}" mask="url(#cut_${uid})"/>
+            </g>
+            <g ${clsR}>
+              <path d="${piece3}" fill="${mainColor}" mask="url(#cut_${uid})"/>
+            </g>
+            <g ${clsC} fill="${crankColor}" mask="url(#crk_${uid})">
+              ${crankSilhouette}
+            </g>
           </g>
-          <g ${clsR}>
-            <path d="${piece3}" fill="${mainColor}" mask="url(#cut_${uid})"/>
-          </g>
-          <g ${clsC} fill="${crankColor}" mask="url(#crk_${uid})">
-            ${crankSilhouette}
-          </g>
-        </g>`;
+        </g>
+        ${ringOverlay}`;
     }
 
     function renderIconSVG(logo, uid, animatable = false) {
@@ -1021,7 +1076,7 @@
           </defs>
           <rect x="0.5" y="0.5" width="119" height="119" rx="27.5" fill="url(#bg_${uid})"/>
           <rect x="0.5" y="0.5" width="119" height="119" rx="27.5" fill="url(#gl_${uid})"/>
-          ${buildDetachedMarkParts(uid, logo.mainColor, logo.crankColor, { rounded: useRounded, ring: useRing, animatable })}
+          ${buildDetachedMarkParts(uid, logo, { rounded: useRounded, mode: ringMode, animatable, isGlyph: false })}
           <rect x="1.15" y="1.15" width="117.7" height="117.7" rx="26.85" fill="none" stroke="url(#rm_${uid})" stroke-width="1.3"/>
         </svg>`;
     }
@@ -1029,7 +1084,7 @@
     function renderGlyphSVG(uid) {
       return `
         <svg viewBox="16 20 88 80" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-          ${buildDetachedMarkParts(uid, "currentColor", "currentColor", { rounded: useRounded, ring: false, animatable: false })}
+          ${buildDetachedMarkParts(uid, LOGOS[activeLogoIdx], { rounded: useRounded, mode: "none", animatable: false, isGlyph: true })}
         </svg>`;
     }
 
@@ -1122,13 +1177,21 @@
       syncAllLogos(false);
     }
 
-    function setRing(ring) {
-      if (ring === useRing) return;
-      useRing = ring;
-      document.getElementById("btnNoRing").classList.toggle("is-on", !ring);
-      document.getElementById("btnNoRing").classList.toggle("muted", ring);
-      document.getElementById("btnRing").classList.toggle("is-on", ring);
-      document.getElementById("btnRing").classList.toggle("muted", !ring);
+    function setRingMode(mode) {
+      if (mode === ringMode) return;
+      ringMode = mode;
+      const map = {
+        rimfill: "btnRimFill",
+        filled_disc: "btnFilledDisc",
+        quiet_ring: "btnQuietRing",
+        none: "btnNoRing"
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        const on = k === mode;
+        el.classList.toggle("is-on", on);
+        el.classList.toggle("muted", !on);
+      });
       syncAllLogos(false);
     }
 
