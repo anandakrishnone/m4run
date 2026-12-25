@@ -292,10 +292,8 @@ private struct SnapshotRunner {
                     connection: .bluetooth,
                     progress: 0.74
                 ),
-                PopupToastItem(
-                    kind: .sync,
-                    title: "Library synced",
-                    subtitle: "12 Steam games up to date",
+                PopupToastItem.librarySynced(
+                    event: .library(gameCount: 12),
                     progress: 0.58
                 )
             ],
@@ -373,6 +371,174 @@ private struct SnapshotRunner {
             ControllerVectorContactSheet(),
             theme: .dark,
             filename: "popup_ctrl_vectors_dark.png"
+        )
+
+        // Card 02 Progress Gallery: Preparing shaders (68%), Shaders ready (100% + Play), Up to date (100% + Restart)
+        let itTakesTwo = snapshotGames[0]
+        let hollowKnight = snapshotGames[2]
+        let hades2 = snapshotGames[3]
+
+        let progressGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.progressTask(
+                    metadata: ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 0.68)
+                ),
+                PopupToastItem.progressTask(
+                    metadata: ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 1.0)
+                ),
+                PopupToastItem.progressTask(
+                    metadata: ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 1.0)
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: progressGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_progress_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: progressGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_progress_gallery_light.png"
+        )
+
+        // Card 02 2x3 Studio Contact Sheet (In-Progress vs 100% Complete across Shaders, Install, Update + 3x Ring Strip)
+        try render(
+            ProgressStatesContactSheet(itTakesTwo: itTakesTwo, hollowKnight: hollowKnight),
+            theme: .dark,
+            filename: "popup_progress_states_dark.png"
+        )
+
+        // Card 03 Game Launch (Coral Stop) Gallery: Starting game (orbiting arc) + Now playing (settled 100% ring)
+        let launchGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.gameLaunch(
+                    metadata: LaunchToastMetadata(game: itTakesTwo, phase: .starting)
+                ),
+                PopupToastItem.gameLaunch(
+                    metadata: LaunchToastMetadata(game: hades2, phase: .running)
+                ),
+                PopupToastItem.gameLaunch(
+                    metadata: LaunchToastMetadata(game: hollowKnight, phase: .starting)
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: launchGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_launch_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: launchGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_launch_gallery_light.png"
+        )
+
+        // Card 04 Library Synced (Steam Crest, No Tick, Quiet X) Gallery: all 3 sync events stacked on Home
+        let syncGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.librarySynced(
+                    event: .library(gameCount: 12),
+                    progress: 0.78
+                ),
+                PopupToastItem.librarySynced(
+                    event: .newGame(title: "Hades II"),
+                    progress: 0.62
+                ),
+                PopupToastItem.librarySynced(
+                    event: .cloudSaves(gameTitle: "It Takes Two"),
+                    progress: 0.46
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: syncGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_sync_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: syncGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_sync_gallery_light.png"
+        )
+
+        // Card 05 Battery Low (Coral Controller + Quiet X) Gallery: Xbox 15%, DualSense 8%, Switch Joy-Con 4% left
+        let batteryLowGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.controllerBatteryLow(
+                    controller: .xbox,
+                    batteryPercent: 15,
+                    progress: 0.78
+                ),
+                PopupToastItem.controllerBatteryLow(
+                    controller: .dualsense,
+                    batteryPercent: 8,
+                    progress: 0.62
+                ),
+                PopupToastItem.controllerBatteryLow(
+                    controller: .joycon,
+                    batteryPercent: 4,
+                    progress: 0.44
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: batteryLowGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_battery_low_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: batteryLowGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_battery_low_gallery_light.png"
         )
     }
 
@@ -510,6 +676,134 @@ private struct ControllerVectorContactSheet: View {
             }
             .padding(44)
         }
+    }
+}
+
+private struct ProgressStatesContactSheet: View {
+    @Environment(\.steametalTheme) private var theme
+
+    let itTakesTwo: GameLibraryItem
+    let hollowKnight: GameLibraryItem
+
+    private var entries: [(String, ProgressToastMetadata)] {
+        [
+            ("Shaders 68%", ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 0.68)),
+            ("Shaders 100%", ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 1.0)),
+            ("Install 42%", ProgressToastMetadata(task: .install, game: hollowKnight, progress: 0.42)),
+            ("Install 100%", ProgressToastMetadata(task: .install, game: hollowKnight, progress: 1.0)),
+            ("Update 74%", ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 0.74)),
+            ("Update 100%", ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 1.0))
+        ]
+    }
+
+    var body: some View {
+        let rows = entries
+        ZStack {
+            theme.canvasBackground
+                .ignoresSafeArea()
+
+            VStack(spacing: 34) {
+                VStack(spacing: 6) {
+                    Text("Card 02 · Progress & Shaders Artwork Ring")
+                        .font(.system(size: 24, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundStyle(theme.primaryInk)
+                    Text("In-Progress vs 100% Complete Across Shaders, Install, and Update + 3x Ring Check")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(theme.mutedInk)
+                }
+
+                // 2x3 Grid: Left = In Progress, Right = 100% Complete with Play / Restart CTA
+                VStack(spacing: 16) {
+                    ForEach(0..<3, id: \.self) { row in
+                        HStack(spacing: 18) {
+                            ForEach(0..<2, id: \.self) { col in
+                                let meta = rows[row * 2 + col].1
+                                SteamNavyPopupCardView(item: PopupToastItem.progressTask(metadata: meta))
+                            }
+                        }
+                    }
+                }
+
+                // Magnified 3x Artwork Ring fidelity inspection strip on Steam Navy (#162A45)
+                HStack(spacing: 16) {
+                    ForEach(0..<rows.count, id: \.self) { idx in
+                        let label = rows[idx].0
+                        let meta = rows[idx].1
+                        VStack(spacing: 10) {
+                            ZStack {
+                                Circle()
+                                    .stroke(SteamNavyPopupSpec.ringTrackStroke, lineWidth: 5.0)
+                                    .frame(width: 96, height: 96)
+
+                                Circle()
+                                    .trim(from: 0, to: CGFloat(meta.progress))
+                                    .stroke(
+                                        Color.white,
+                                        style: StrokeStyle(lineWidth: 5.0, lineCap: .round)
+                                    )
+                                    .rotationEffect(.degrees(-90))
+                                    .frame(width: 96, height: 96)
+
+                                if let cover = meta.gameCover, meta.usesGameArtwork {
+                                    ZStack {
+                                        Circle()
+                                            .fill(SteamNavyPopupSpec.progressArtBackdrop)
+                                        GameCoverArtView(cover: cover)
+                                            .opacity(
+                                                meta.isComplete
+                                                    ? SteamNavyPopupSpec.progressArtCompleteOpacity
+                                                    : SteamNavyPopupSpec.progressArtActiveOpacity
+                                            )
+                                        if meta.isComplete {
+                                            MagnifiedCheckGlyph()
+                                                .stroke(
+                                                    Color.white,
+                                                    style: StrokeStyle(lineWidth: 6.2, lineCap: .round, lineJoin: .round)
+                                                )
+                                                .frame(width: 46, height: 46)
+                                        }
+                                    }
+                                    .frame(width: 76, height: 76)
+                                    .clipShape(Circle())
+                                } else if meta.isComplete {
+                                    MagnifiedCheckGlyph()
+                                        .stroke(
+                                            Color.white,
+                                            style: StrokeStyle(lineWidth: 6.2, lineCap: .round, lineJoin: .round)
+                                        )
+                                        .frame(width: 46, height: 46)
+                                } else {
+                                    BrandIconView(size: 70)
+                                }
+                            }
+                            .frame(width: 112, height: 112)
+                            .background(
+                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                    .fill(SteamNavyPopupSpec.surfaceFill)
+                            )
+
+                            Text(label)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(theme.mutedInk)
+                        }
+                    }
+                }
+            }
+            .padding(44)
+        }
+    }
+}
+
+private struct MagnifiedCheckGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24.0
+        let sy = rect.height / 24.0
+        var path = Path()
+        path.move(to: CGPoint(x: 5.5 * sx, y: 12.5 * sy))
+        path.addLine(to: CGPoint(x: 10.0 * sx, y: 17.0 * sy))
+        path.addLine(to: CGPoint(x: 18.8 * sx, y: 7.8 * sy))
+        return path
     }
 }
 
