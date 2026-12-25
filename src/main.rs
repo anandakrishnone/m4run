@@ -18,7 +18,7 @@ use engine::{
     RuntimePaths,
 };
 use gpu_guard::{cmd_resume_all, GpuGuard};
-use native::{read_gpu_stats, read_power_state};
+use native::{has_wineserver_running, read_gpu_stats, read_power_state};
 use profile::{list_all_profiles, scaffold_profile, GameProfile};
 use telemetry::{
     check_preflight_gpu, compare_benchmarks, print_summary, record_manual_bench, TelemetrySession,
@@ -312,19 +312,16 @@ fn cmd_steam(paths: &RuntimePaths, mode: RunMode, minimal: bool) -> Result<(), S
         "d3d11,dxgi,d3d10core,winemetal=n,b;nvapi64,nvngx,mscoree,mshtml=d",
     );
     cmd.arg("C:\\Program Files (x86)\\Steam\\steam.exe");
+    let steam_args = [
+        "-noverifyfiles",
+        "-cef-disable-gpu",
+        "-cef-disable-sandbox",
+        "-tcp",
+    ];
     if minimal {
-        cmd.args([
-            "-silent",
-            "-nofriendsui",
-            "-nochatui",
-            "-noverifyfiles",
-            "-cef-disable-gpu",
-            "-cef-disable-sandbox",
-            "-tcp",
-        ]);
-    } else {
-        cmd.args(["-cef-disable-gpu", "-cef-disable-sandbox", "-tcp"]);
+        cmd.args(["-silent", "-nofriendsui", "-nochatui"]);
     }
+    cmd.args(steam_args);
     let st = cmd.status().map_err(|e| e.to_string())?;
     println!("[info] Steam exited with {:?}", st.code());
     Ok(())
@@ -338,6 +335,7 @@ fn cmd_run(
     res_override: Option<String>,
     direct_flag: bool,
     via_steam_flag: bool,
+    keep_steam: bool,
     hud: bool,
     uncap_flag: bool,
     triple_buffer_flag: bool,
@@ -382,8 +380,8 @@ fn cmd_run(
     }
     wire_shared_steam_links(paths, &prefix)?;
 
-    // Only stop wineservers when one is actually active (saves ~500 ms cold startup)
-    if any_wineserver_running() {
+    // Only stop wineservers when one is actually active (unless --keep-steam reuses live Steam IPC)
+    if !keep_steam && any_wineserver_running() {
         kill_wineserver(paths, RunMode::Raw, &paths.prefixes_dir.join("raw-base"));
         kill_wineserver(paths, RunMode::Dxmt, &paths.prefixes_dir.join("dxmt-base"));
         kill_wineserver(paths, RunMode::Tuned, &paths.prefixes_dir.join("m4-base"));
@@ -434,7 +432,7 @@ fn cmd_run(
         "  Engine:       {}",
         match mode {
             RunMode::Raw => "Stock Wine Staging 11.23 (WineD3D OpenGL 4.1, NO ESync, NO D3DMetal)",
-            RunMode::Dxmt => "CrossOver 24.0.7 Wine + Native Mach MSync + DXMT v0.81 (1-hop DX11 -> Metal + MetalFX)",
+            RunMode::Dxmt => "Wine 10.0 (Sikarugir) + Native Mach MSync + DXMT v0.81 (1-hop DX11 -> Metal + MetalFX)",
             RunMode::Tuned => "GPTK 3.0 (CrossOver Wine32on64 + Apple D3DMetal 3.0 + ESync + AVX + MetalFX)",
             RunMode::Metal4 => "GPTK 4 (CrossOver Wine32on64 + Apple D3DMetal 4.0b4 + D3DM_MTL4=1 + ESync)",
         }
@@ -522,10 +520,27 @@ fn cmd_run(
         }
         let mut cmd = build_wine_command(paths, mode, &prefix, Some(&profile), metalfx, hud);
         inject_bench(&mut cmd);
-        cmd.current_dir(exe.parent().unwrap_or(&game_dir));
+        cmd.env("SteamAppId", appid);
+        cmd.env("SteamGameId", appid);
+        let root_appid_txt = game_dir.join("steam_appid.txt");
+        let exe_dir = exe.parent().unwrap_or(&game_dir);
+        let exe_appid_txt = exe_dir.join("steam_appid.txt");
+        if root_appid_txt.exists() && !exe_appid_txt.exists() {
+            let _ = fs::copy(&root_appid_txt, &exe_appid_txt);
+        }
+        cmd.current_dir(exe_dir);
         cmd.arg(&exe);
-        cmd.args(&profile.launch_args);
-        if force_dx12 && !profile.launch_args.iter().any(|a| a == "-dx12") {
+        let filtered_args: Vec<&String> = profile
+            .launch_args
+            .iter()
+            .filter(|a| {
+                // Never pass -dx12 to DX11-only backends (raw WineD3D / DXMT)
+                !(a.eq_ignore_ascii_case("-dx12")
+                    && matches!(mode, RunMode::Raw | RunMode::Dxmt))
+            })
+            .collect();
+        cmd.args(&filtered_args);
+        if force_dx12 && !filtered_args.iter().any(|a| a.eq_ignore_ascii_case("-dx12")) {
             cmd.arg("-dx12");
         }
         cmd.status().map_err(|e| e.to_string())?
@@ -537,20 +552,21 @@ fn cmd_run(
         let mut cmd = build_wine_command(paths, mode, &prefix, Some(&profile), metalfx, hud);
         inject_bench(&mut cmd);
         cmd.arg("C:\\Program Files (x86)\\Steam\\steam.exe");
-        if mode == RunMode::Tuned || mode == RunMode::Metal4 {
-            cmd.args([
-                "-silent",
-                "-no-dwrite",
-                "-nofriendsui",
-                "-nochatui",
-                "-noverifyfiles",
-                "-cef-disable-gpu",
-                "-applaunch",
-                appid,
-            ]);
-        } else {
-            cmd.args(["-applaunch", appid]);
-        }
+        cmd.args([
+            "-silent",
+            "-no-dwrite",
+            "-nofriendsui",
+            "-nochatui",
+            "-noverifyfiles",
+            "-nobootstrapupdate",
+            "-skipinitialbootstrap",
+            "-norepairfiles",
+            "-overridepackageurl",
+            "-cef-disable-gpu",
+            "-cef-disable-sandbox",
+            "-applaunch",
+            appid,
+        ]);
         cmd.args(&profile.launch_args);
         if force_dx12 {
             cmd.arg("-dx12");
@@ -683,8 +699,72 @@ fn run_cli(args: &[String]) -> Result<(), String> {
             cmd_resume_all();
             Ok(())
         }
+        "status" => {
+            let gpu = read_gpu_stats().unwrap_or_default();
+            let pwr = read_power_state();
+            let wine_live = has_wineserver_running();
+            let as_json = has_flag(args, "--json");
+            if as_json {
+                println!(
+                    "{{\"gpu_util_pct\":{:.1},\"renderer_pct\":{:.1},\"tiler_pct\":{:.1},\"gpu_mem_mb\":{:.1},\"thermal_state\":{},\"thermal_label\":\"{}\",\"low_power_mode\":{},\"wine_active\":{},\"engines\":{{\"raw\":{},\"dxmt\":{},\"tuned\":{},\"metal4\":{}}}}}",
+                    gpu.gpu_util_pct,
+                    gpu.renderer_pct,
+                    gpu.tiler_pct,
+                    gpu.gpu_mem_mb,
+                    pwr.thermal_state,
+                    pwr.thermal_label(),
+                    pwr.low_power_mode != 0,
+                    wine_live,
+                    paths.wine_bin(RunMode::Raw).exists(),
+                    paths.wine_bin(RunMode::Dxmt).exists(),
+                    paths.wine_bin(RunMode::Tuned).exists(),
+                    paths.wine_bin(RunMode::Metal4).exists(),
+                );
+            } else {
+                println!(
+                    "GPU: {:.0}% ({:.0} MB) | Thermal: {} | Low Power: {} | Wine Active: {}",
+                    gpu.gpu_util_pct,
+                    gpu.gpu_mem_mb,
+                    pwr.thermal_label(),
+                    if pwr.low_power_mode != 0 { "ON" } else { "OFF" },
+                    if wine_live { "yes" } else { "no" }
+                );
+            }
+            Ok(())
+        }
         "profiles" => {
             let list = list_all_profiles(&paths.profiles_dir);
+            let as_json = has_flag(args, "--json");
+            if as_json {
+                print!("[");
+                for (i, p) in list.iter().enumerate() {
+                    if i > 0 {
+                        print!(",");
+                    }
+                    let inst = p.game_dir(&paths.shared_steamapps).is_some();
+                    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+                    print!(
+                        "{{\"appid\":\"{}\",\"name\":\"{}\",\"engine\":\"{}\",\"graphics_api\":\"{}\",\"preferred_backend\":\"{}\",\"sync\":\"{}\",\"target_fps\":{},\"internal_res\":\"{}\",\"metalfx_scale\":{:.2},\"direct_launch\":{},\"uncap_displaysync\":{},\"triple_buffer\":{},\"ignore_barriers\":{},\"status\":\"{}\",\"installed\":{}}}",
+                        esc(&p.appid),
+                        esc(&p.name),
+                        esc(&p.engine),
+                        esc(&p.graphics_api),
+                        esc(&p.preferred_backend),
+                        esc(&p.sync),
+                        p.target_fps,
+                        esc(&p.internal_res),
+                        p.metalfx_scale,
+                        p.direct_launch,
+                        p.uncap_displaysync,
+                        p.triple_buffer,
+                        p.ignore_barriers,
+                        esc(&p.status),
+                        inst
+                    );
+                }
+                println!("]");
+                return Ok(());
+            }
             if list.is_empty() {
                 println!("No profiles found in {}", paths.profiles_dir.display());
             } else {
@@ -788,6 +868,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
                 let res = flag_val(args, "--res");
                 let direct = has_flag(args, "--direct");
                 let via_steam = has_flag(args, "--steam");
+                let keep_steam = has_flag(args, "--keep-steam");
                 let hud = !has_flag(args, "--no-hud");
                 let uncap = has_flag(args, "--uncap");
                 let triple_buffer = has_flag(args, "--triple-buffer");
@@ -807,6 +888,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
                     res,
                     direct,
                     via_steam,
+                    keep_steam,
                     hud,
                     uncap,
                     triple_buffer,
