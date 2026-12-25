@@ -26,6 +26,42 @@ public enum SteamNavyPopupSpec {
     public static let setupCTAHorizontalPadding: CGFloat = 14.0
     public static let dismissIconBaseOpacity: Double = 0.42
 
+    // Locked Card 02 (Progress & Shaders) Artwork Ring tokens
+    public static let progressArtBackdropHex: UInt32 = 0x0D1A2D
+    public static let progressArtBackdrop = Color(hex: progressArtBackdropHex)
+    public static let progressArtworkDiameter: CGFloat = 26.0
+    public static let progressBrandDiameter: CGFloat = 24.0
+    public static let progressArtActiveOpacity: Double = 0.95
+    public static let progressArtCompleteOpacity: Double = 0.35
+    public static let progressCheckSize: CGFloat = 16.0
+    public static let progressCheckStrokeWidth: CGFloat = 2.15
+    public static let progressPercentFontSize: CGFloat = 12.5
+    public static let progressPercentTrailingPadding: CGFloat = 4.0
+    public static let progressSubjectInk = Color.white.opacity(0.72)
+
+    // Locked Card 03 (Game Launch - Coral Stop) Artwork Sweep tokens
+    public static let launchOrbitArcFraction: Double = 0.33
+    public static let launchOrbitDuration: TimeInterval = 1.35
+    public static let coralStopFillOpacity: Double = 0.18
+    public static let coralStopHoverOpacity: Double = 0.28
+    public static let coralStopInkHex: UInt32 = 0xFF9BA3
+    public static let coralStopFill = Color(hex: warningAccentHex, opacity: coralStopFillOpacity)
+    public static let coralStopHoverFill = Color(hex: warningAccentHex, opacity: coralStopHoverOpacity)
+    public static let coralStopInk = Color(hex: coralStopInkHex)
+    public static let launchCTAHeight: CGFloat = 30.0
+    public static let launchCTAHorizontalPadding: CGFloat = 14.0
+
+    // Locked Card 04 (Library Synced - Steam Crest + Quiet X) tokens
+    public static let syncCrestSize: CGFloat = 20.0
+    public static let syncDismissBaseOpacity: Double = 0.56
+    public static let syncDismissHoverFill = Color.white.opacity(0.12)
+
+    // Locked Card 05 (Battery Low - Coral Controller) tokens
+    public static let batteryLowDuration: TimeInterval = 4.8
+    public static let batteryLowMinPercent: Int = 1
+    public static let batteryLowMaxPercent: Int = 19
+    public static let batteryCriticalThreshold: Int = 5
+
     public static let cardWidth: CGFloat = 334.0
     public static let minHorizontalMargin: CGFloat = 40.0
     public static let cardCornerRadius: CGFloat = 22.0
@@ -57,10 +93,271 @@ public enum SteamNavyPopupSpec {
 
 public enum PopupToastKind: String, Sendable, Equatable, CaseIterable {
     case controller
+    case progress
     case sync
     case launch
     case store
     case warning
+}
+
+// MARK: - Locked Card 02: Progress & Shaders Metadata
+
+public enum ProgressToastTask: String, Sendable, Equatable, CaseIterable, Identifiable {
+    case shaders
+    case install
+    case update
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .shaders: return "Shaders"
+        case .install: return "Install"
+        case .update: return "Update"
+        }
+    }
+
+    public var activeTitle: String {
+        switch self {
+        case .shaders: return "Preparing shaders"
+        case .install: return "Installing"
+        case .update: return "Updating SteaMetal"
+        }
+    }
+
+    public var doneTitle: String {
+        switch self {
+        case .shaders: return "Shaders ready"
+        case .install: return "Installed"
+        case .update: return "Up to date"
+        }
+    }
+
+    public var doneAction: String {
+        switch self {
+        case .shaders, .install: return "Play"
+        case .update: return "Restart"
+        }
+    }
+}
+
+public struct ProgressToastMetadata: Sendable, Equatable {
+    public let task: ProgressToastTask
+    public let subject: String
+    public let progress: Double
+    public let gameCover: GameCoverSpec?
+    public let localArtworkURL: URL?
+
+    public init(
+        task: ProgressToastTask,
+        subject: String,
+        progress: Double,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil
+    ) {
+        self.task = task
+        self.subject = Self.sanitizeSubject(subject)
+        self.progress = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
+        if task == .update {
+            self.gameCover = nil
+            self.localArtworkURL = nil
+        } else {
+            self.gameCover = gameCover
+            self.localArtworkURL = localArtworkURL
+        }
+    }
+
+    public init(
+        task: ProgressToastTask,
+        game: GameLibraryItem,
+        progress: Double
+    ) {
+        self.init(
+            task: task,
+            subject: game.title,
+            progress: progress,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL
+        )
+    }
+
+    public var isComplete: Bool {
+        progress >= 1.0
+    }
+
+    public var percentText: String {
+        if isComplete {
+            return "100%"
+        }
+        let rounded = min(99, max(0, Int((progress * 100.0).rounded())))
+        return "\(rounded)%"
+    }
+
+    public var displayTitle: String {
+        isComplete ? task.doneTitle : task.activeTitle
+    }
+
+    public var doneActionLabel: String {
+        task.doneAction
+    }
+
+    public var usesGameArtwork: Bool {
+        task != .update && gameCover != nil
+    }
+
+    /// Strips middots and trailing telemetry fragments so Card 02 copy stays purely consumer-clean.
+    public static func sanitizeSubject(_ raw: String) -> String {
+        let primary = raw.split(separator: "·", maxSplits: 1, omittingEmptySubsequences: false).first
+            .map(String.init) ?? raw
+        return primary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+// MARK: - Locked Card 03: Game Launch (Coral Stop + Artwork Sweep) Metadata
+
+public enum LaunchPhase: String, Sendable, Equatable, CaseIterable {
+    case starting
+    case running
+
+    public var subtitle: String {
+        switch self {
+        case .starting: return "Starting game"
+        case .running: return "Now playing"
+        }
+    }
+}
+
+public struct LaunchToastMetadata: Sendable, Equatable {
+    public let gameTitle: String
+    public let gameID: Int
+    public let phase: LaunchPhase
+    public let gameCover: GameCoverSpec
+    public let localArtworkURL: URL?
+
+    public init(
+        gameTitle: String,
+        gameID: Int,
+        phase: LaunchPhase = .starting,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil
+    ) {
+        self.gameTitle = Self.sanitizeTitle(gameTitle)
+        self.gameID = gameID
+        self.phase = phase
+        self.gameCover = gameCover ?? GameLibraryCatalog.coverSpec(forAppID: gameID)
+        self.localArtworkURL = localArtworkURL
+    }
+
+    public init(
+        game: GameLibraryItem,
+        phase: LaunchPhase = .starting
+    ) {
+        self.init(
+            gameTitle: game.title,
+            gameID: Int(game.id) ?? 0,
+            phase: phase,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL
+        )
+    }
+
+    public var subtitle: String {
+        phase.subtitle
+    }
+
+    public var isRunning: Bool {
+        phase == .running
+    }
+
+    public var actionLabel: String {
+        "Stop"
+    }
+
+    /// Strips middots and technical telemetry so Card 03 copy stays strictly consumer-clean.
+    public static func sanitizeTitle(_ raw: String) -> String {
+        let primary = raw.split(separator: "·", maxSplits: 1, omittingEmptySubsequences: false).first
+            .map(String.init) ?? raw
+        return primary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+// MARK: - Locked Card 04: Library Synced (Steam Crest, No Tick, Quiet X) Metadata
+
+public enum SyncToastEvent: Sendable, Equatable {
+    case library(gameCount: Int)
+    case newGame(title: String)
+    case cloudSaves(gameTitle: String)
+
+    public var title: String {
+        switch self {
+        case .library:
+            return "Library synced"
+        case .newGame:
+            return "New game found"
+        case .cloudSaves:
+            return "Cloud saves synced"
+        }
+    }
+
+    public var subtitle: String {
+        switch self {
+        case .library(let gameCount):
+            let count = max(0, gameCount)
+            return count == 1 ? "1 Steam game up to date" : "\(count) Steam games up to date"
+        case .newGame(let title):
+            let clean = SyncToastMetadata.sanitizeCopy(title)
+            return "\(clean) added to library"
+        case .cloudSaves(let gameTitle):
+            let clean = SyncToastMetadata.sanitizeCopy(gameTitle)
+            return "\(clean) up to date"
+        }
+    }
+}
+
+public struct SyncToastMetadata: Sendable, Equatable {
+    public let event: SyncToastEvent
+    public let title: String
+    public let subtitle: String
+
+    public init(event: SyncToastEvent) {
+        self.event = event
+        self.title = event.title
+        self.subtitle = event.subtitle
+    }
+
+    /// Strips middots and trailing technical fragments so Card 04 copy stays strictly consumer-clean.
+    public static func sanitizeCopy(_ raw: String) -> String {
+        let primary = raw.split(separator: "·", maxSplits: 1, omittingEmptySubsequences: false).first
+            .map(String.init) ?? raw
+        return primary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+// MARK: - Locked Card 05: Battery Low (Coral Controller + Quiet X) Metadata
+
+public struct BatteryLowToastMetadata: Sendable, Equatable {
+    public let controller: HardwareControllerKind
+    public let batteryPercent: Int
+
+    public init(controller: HardwareControllerKind, batteryPercent: Int) {
+        self.controller = controller
+        self.batteryPercent = max(
+            SteamNavyPopupSpec.batteryLowMinPercent,
+            min(SteamNavyPopupSpec.batteryLowMaxPercent, batteryPercent)
+        )
+    }
+
+    public var displayTitle: String {
+        controller.displayName
+    }
+
+    public var isCritical: Bool {
+        batteryPercent <= SteamNavyPopupSpec.batteryCriticalThreshold
+    }
+
+    public var remainingLabel: String {
+        isCritical ? "\(batteryPercent)% left" : "\(batteryPercent)% remaining"
+    }
 }
 
 public struct PopupToastItem: Identifiable, Sendable, Equatable {
@@ -75,6 +372,14 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let progress: Double?
     /// Optional Card 01 structured controller hardware payload (consumer-clean title, battery, transport symbol).
     public let controllerMetadata: ControllerToastMetadata?
+    /// Optional Card 02 structured progress payload (Artwork Ring + live percent -> Play/Restart CTA).
+    public let progressMetadata: ProgressToastMetadata?
+    /// Optional Card 03 structured game launch payload (Artwork Sweep + Coral Stop pill).
+    public let launchMetadata: LaunchToastMetadata?
+    /// Optional Card 04 structured sync payload (Official monochrome Steam Crest, no tick, quiet dismiss X).
+    public let syncMetadata: SyncToastMetadata?
+    /// Optional Card 05 structured low-battery warning payload (Coral Controller ring + quiet dismiss X).
+    public let batteryLowMetadata: BatteryLowToastMetadata?
     public var isPaused: Bool
     public var remainingDuration: TimeInterval
     public var resumedAt: Date?
@@ -89,22 +394,57 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
         controllerMetadata: ControllerToastMetadata? = nil,
+        progressMetadata: ProgressToastMetadata? = nil,
+        launchMetadata: LaunchToastMetadata? = nil,
+        syncMetadata: SyncToastMetadata? = nil,
+        batteryLowMetadata: BatteryLowToastMetadata? = nil,
         isPaused: Bool = false,
         remainingDuration: TimeInterval? = nil,
         resumedAt: Date? = Date()
     ) {
         self.id = id
         self.kind = kind
-        self.title = controllerMetadata?.displayTitle ?? title
-        self.subtitle = subtitle
-        self.actionLabel = actionLabel
-        self.isWarning = isWarning || (controllerMetadata?.isLowBattery ?? false)
+        self.title = batteryLowMetadata?.displayTitle
+            ?? syncMetadata?.title
+            ?? launchMetadata?.gameTitle
+            ?? progressMetadata?.displayTitle
+            ?? controllerMetadata?.displayTitle
+            ?? title
+        self.subtitle = batteryLowMetadata?.remainingLabel
+            ?? syncMetadata?.subtitle
+            ?? launchMetadata?.subtitle
+            ?? progressMetadata?.subject
+            ?? subtitle
+        self.actionLabel = (batteryLowMetadata != nil || syncMetadata != nil)
+            ? nil
+            : (launchMetadata?.actionLabel
+                ?? progressMetadata.map { $0.isComplete ? $0.doneActionLabel : nil }
+                ?? actionLabel)
+        self.isWarning = isWarning
+            || (batteryLowMetadata != nil)
+            || (controllerMetadata?.isLowBattery ?? false)
         self.duration = max(0.1, duration)
-        self.progress = progress
+        self.progress = launchMetadata.map { $0.isRunning ? 1.0 : SteamNavyPopupSpec.launchOrbitArcFraction }
+            ?? progressMetadata?.progress
+            ?? progress
         self.controllerMetadata = controllerMetadata
+        self.progressMetadata = progressMetadata
+        self.launchMetadata = launchMetadata
+        self.syncMetadata = syncMetadata
+        self.batteryLowMetadata = batteryLowMetadata
         self.isPaused = isPaused
         self.remainingDuration = max(0, remainingDuration ?? max(0.1, duration))
         self.resumedAt = isPaused ? nil : resumedAt
+    }
+
+    public var shouldAutoDismiss: Bool {
+        if let launchMetadata {
+            return launchMetadata.isRunning
+        }
+        if let progressMetadata {
+            return progressMetadata.isComplete
+        }
+        return progress == nil
     }
 
     /// Convenience initializer for locked Card 01 (`Controller`) popups with sanitized hardware metadata.
@@ -137,6 +477,103 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         )
     }
 
+    /// Convenience initializer for locked Card 02 (`Progress & Shaders`) popups with Artwork Ring metadata.
+    public static func progressTask(
+        id: UUID = UUID(),
+        metadata: ProgressToastMetadata,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        PopupToastItem(
+            id: id,
+            kind: .progress,
+            title: metadata.displayTitle,
+            subtitle: metadata.subject,
+            actionLabel: metadata.isComplete ? metadata.doneActionLabel : nil,
+            isWarning: false,
+            duration: duration,
+            progress: metadata.progress,
+            progressMetadata: metadata,
+            isPaused: !metadata.isComplete,
+            remainingDuration: duration,
+            resumedAt: metadata.isComplete ? now : nil
+        )
+    }
+
+    /// Convenience initializer for locked Card 03 (`Game Launch` - Coral Stop) popups with Artwork Sweep metadata.
+    public static func gameLaunch(
+        id: UUID = UUID(),
+        metadata: LaunchToastMetadata,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        PopupToastItem(
+            id: id,
+            kind: .launch,
+            title: metadata.gameTitle,
+            subtitle: metadata.subtitle,
+            actionLabel: metadata.actionLabel,
+            isWarning: false,
+            duration: duration,
+            progress: metadata.isRunning ? 1.0 : SteamNavyPopupSpec.launchOrbitArcFraction,
+            launchMetadata: metadata,
+            isPaused: !metadata.isRunning,
+            remainingDuration: duration,
+            resumedAt: metadata.isRunning ? now : nil
+        )
+    }
+
+    /// Convenience initializer for locked Card 04 (`Library Synced` - Steam Crest, No Tick, Quiet X) popups.
+    public static func librarySynced(
+        id: UUID = UUID(),
+        event: SyncToastEvent,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = SyncToastMetadata(event: event)
+        return PopupToastItem(
+            id: id,
+            kind: .sync,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: nil,
+            isWarning: false,
+            duration: duration,
+            progress: progress,
+            syncMetadata: meta,
+            isPaused: false,
+            remainingDuration: duration,
+            resumedAt: now
+        )
+    }
+
+    /// Convenience initializer for locked Card 05 (`Battery Low` - Coral Controller + Quiet X) popups.
+    public static func controllerBatteryLow(
+        id: UUID = UUID(),
+        controller: HardwareControllerKind,
+        batteryPercent: Int,
+        duration: TimeInterval = SteamNavyPopupSpec.batteryLowDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = BatteryLowToastMetadata(controller: controller, batteryPercent: batteryPercent)
+        return PopupToastItem(
+            id: id,
+            kind: .warning,
+            title: meta.displayTitle,
+            subtitle: meta.remainingLabel,
+            actionLabel: nil,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            batteryLowMetadata: meta,
+            isPaused: false,
+            remainingDuration: duration,
+            resumedAt: now
+        )
+    }
+
     public func currentRemainingFraction(at now: Date = Date()) -> Double {
         if let progress {
             return max(0.0, min(1.0, progress))
@@ -162,6 +599,7 @@ public final class PopupToastCenter {
 
     private var actions: [UUID: @MainActor () -> Void] = [:]
     private var dismissTasks: [UUID: Task<Void, Never>] = [:]
+    private var hoveredIDs: Set<UUID> = []
 
     public init(
         initialItems: [PopupToastItem] = [],
@@ -183,6 +621,8 @@ public final class PopupToastCenter {
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
         controllerMetadata: ControllerToastMetadata? = nil,
+        syncMetadata: SyncToastMetadata? = nil,
+        batteryLowMetadata: BatteryLowToastMetadata? = nil,
         now: Date = Date(),
         onAction: (@MainActor () -> Void)? = nil
     ) -> PopupToastItem {
@@ -204,6 +644,8 @@ public final class PopupToastCenter {
             duration: duration,
             progress: progress,
             controllerMetadata: controllerMetadata,
+            syncMetadata: syncMetadata,
+            batteryLowMetadata: batteryLowMetadata,
             isPaused: false,
             remainingDuration: duration,
             resumedAt: now
@@ -222,6 +664,49 @@ public final class PopupToastCenter {
         }
 
         return item
+    }
+
+    @discardableResult
+    public func enqueueSync(
+        event: SyncToastEvent,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = SyncToastMetadata(event: event)
+        return enqueue(
+            kind: .sync,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: nil,
+            isWarning: false,
+            duration: duration,
+            progress: progress,
+            syncMetadata: meta,
+            now: now
+        )
+    }
+
+    @discardableResult
+    public func presentBatteryLowToast(
+        controller: HardwareControllerKind,
+        batteryPercent: Int,
+        duration: TimeInterval = SteamNavyPopupSpec.batteryLowDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = BatteryLowToastMetadata(controller: controller, batteryPercent: batteryPercent)
+        return enqueue(
+            kind: .warning,
+            title: meta.displayTitle,
+            subtitle: meta.remainingLabel,
+            actionLabel: nil,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            batteryLowMetadata: meta,
+            now: now
+        )
     }
 
     @discardableResult
@@ -256,18 +741,206 @@ public final class PopupToastCenter {
         )
     }
 
+    @discardableResult
+    public func upsertProgressToast(
+        id: UUID = UUID(),
+        metadata: ProgressToastMetadata,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        now: Date = Date(),
+        onAction: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        if let onAction {
+            actions[id] = onAction
+        }
+
+        let isHovered = hoveredIDs.contains(id)
+        let shouldPause = !metadata.isComplete || isHovered
+
+        if let index = items.firstIndex(where: { $0.id == id }) {
+            let previous = items[index]
+            let wasComplete = previous.progressMetadata?.isComplete == true
+
+            let updated = PopupToastItem(
+                id: id,
+                kind: .progress,
+                title: metadata.displayTitle,
+                subtitle: metadata.subject,
+                actionLabel: metadata.isComplete ? metadata.doneActionLabel : nil,
+                isWarning: false,
+                duration: duration,
+                progress: metadata.progress,
+                progressMetadata: metadata,
+                isPaused: shouldPause,
+                remainingDuration: (wasComplete && metadata.isComplete) ? previous.remainingDuration : duration,
+                resumedAt: shouldPause ? nil : (wasComplete ? (previous.resumedAt ?? now) : now)
+            )
+
+            items[index] = updated
+
+            if !metadata.isComplete {
+                dismissTasks[id]?.cancel()
+                dismissTasks.removeValue(forKey: id)
+            } else if !wasComplete && autoScheduleTimers && !isHovered {
+                scheduleDismiss(for: id, after: updated.remainingDuration)
+            }
+
+            return updated
+        }
+
+        // Evict oldest live popup(s) to keep stack strictly within maxVisible (3)
+        while items.count >= maxVisible {
+            if let oldest = items.first {
+                removeImmediately(id: oldest.id)
+            } else {
+                break
+            }
+        }
+
+        let item = PopupToastItem(
+            id: id,
+            kind: .progress,
+            title: metadata.displayTitle,
+            subtitle: metadata.subject,
+            actionLabel: metadata.isComplete ? metadata.doneActionLabel : nil,
+            isWarning: false,
+            duration: duration,
+            progress: metadata.progress,
+            progressMetadata: metadata,
+            isPaused: shouldPause,
+            remainingDuration: duration,
+            resumedAt: shouldPause ? nil : now
+        )
+
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            items.append(item)
+        }
+
+        if metadata.isComplete && autoScheduleTimers && !isHovered {
+            scheduleDismiss(for: id, after: item.remainingDuration)
+        }
+
+        return item
+    }
+
+    @discardableResult
+    public func upsertLaunchToast(
+        id: UUID = UUID(),
+        metadata: LaunchToastMetadata,
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        now: Date = Date(),
+        onStop: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        if let onStop {
+            actions[id] = onStop
+        }
+
+        let isHovered = hoveredIDs.contains(id)
+        let shouldPause = !metadata.isRunning || isHovered
+
+        if let index = items.firstIndex(where: { $0.id == id }) {
+            let previous = items[index]
+            let wasRunning = previous.launchMetadata?.isRunning == true
+
+            let updated = PopupToastItem(
+                id: id,
+                kind: .launch,
+                title: metadata.gameTitle,
+                subtitle: metadata.subtitle,
+                actionLabel: metadata.actionLabel,
+                isWarning: false,
+                duration: duration,
+                progress: metadata.isRunning ? 1.0 : SteamNavyPopupSpec.launchOrbitArcFraction,
+                launchMetadata: metadata,
+                isPaused: shouldPause,
+                remainingDuration: (wasRunning && metadata.isRunning) ? previous.remainingDuration : duration,
+                resumedAt: shouldPause ? nil : (wasRunning ? (previous.resumedAt ?? now) : now)
+            )
+
+            items[index] = updated
+
+            if !metadata.isRunning {
+                dismissTasks[id]?.cancel()
+                dismissTasks.removeValue(forKey: id)
+            } else if !wasRunning && autoScheduleTimers && !isHovered {
+                scheduleDismiss(for: id, after: updated.remainingDuration)
+            }
+
+            return updated
+        }
+
+        // Evict oldest live popup(s) to keep stack strictly within maxVisible (3)
+        while items.count >= maxVisible {
+            if let oldest = items.first {
+                removeImmediately(id: oldest.id)
+            } else {
+                break
+            }
+        }
+
+        let item = PopupToastItem(
+            id: id,
+            kind: .launch,
+            title: metadata.gameTitle,
+            subtitle: metadata.subtitle,
+            actionLabel: metadata.actionLabel,
+            isWarning: false,
+            duration: duration,
+            progress: metadata.isRunning ? 1.0 : SteamNavyPopupSpec.launchOrbitArcFraction,
+            launchMetadata: metadata,
+            isPaused: shouldPause,
+            remainingDuration: duration,
+            resumedAt: shouldPause ? nil : now
+        )
+
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            items.append(item)
+        }
+
+        if metadata.isRunning && autoScheduleTimers && !isHovered {
+            scheduleDismiss(for: id, after: item.remainingDuration)
+        }
+
+        return item
+    }
+
     public func dismiss(id: UUID) {
         dismissTasks[id]?.cancel()
         dismissTasks.removeValue(forKey: id)
         actions.removeValue(forKey: id)
+        hoveredIDs.remove(id)
         withAnimation(SteaMetalTheme.Motion.glide) {
             items.removeAll { $0.id == id }
         }
     }
 
     public func setPaused(_ paused: Bool, for id: UUID, now: Date = Date()) {
+        if paused {
+            hoveredIDs.insert(id)
+        } else {
+            hoveredIDs.remove(id)
+        }
+
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         var item = items[index]
+
+        // Running Card 02 progress and Card 03 starting toasts stay exempt from auto-dismiss until ready
+        if let progressMeta = item.progressMetadata, !progressMeta.isComplete {
+            dismissTasks[id]?.cancel()
+            dismissTasks.removeValue(forKey: id)
+            item.isPaused = true
+            item.resumedAt = nil
+            items[index] = item
+            return
+        }
+        if let launchMeta = item.launchMetadata, !launchMeta.isRunning {
+            dismissTasks[id]?.cancel()
+            dismissTasks.removeValue(forKey: id)
+            item.isPaused = true
+            item.resumedAt = nil
+            items[index] = item
+            return
+        }
+
         guard item.isPaused != paused else { return }
 
         if paused {
@@ -287,7 +960,7 @@ public final class PopupToastCenter {
             item.isPaused = false
             item.resumedAt = now
             items[index] = item
-            if autoScheduleTimers && item.progress == nil {
+            if autoScheduleTimers && item.shouldAutoDismiss {
                 scheduleDismiss(for: id, after: item.remainingDuration)
             }
         }
@@ -305,6 +978,7 @@ public final class PopupToastCenter {
         }
         dismissTasks.removeAll()
         actions.removeAll()
+        hoveredIDs.removeAll()
         withAnimation(SteaMetalTheme.Motion.glide) {
             items.removeAll()
         }
@@ -314,6 +988,7 @@ public final class PopupToastCenter {
         dismissTasks[id]?.cancel()
         dismissTasks.removeValue(forKey: id)
         actions.removeValue(forKey: id)
+        hoveredIDs.remove(id)
         items.removeAll { $0.id == id }
     }
 
@@ -443,7 +1118,7 @@ public struct SteamNavyPopupCardView: View {
     }
 
     private var glyphColor: Color {
-        if item.controllerMetadata != nil {
+        if item.controllerMetadata != nil || item.batteryLowMetadata != nil {
             return SteamNavyPopupSpec.primaryInk
         }
         return item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
@@ -455,7 +1130,15 @@ public struct SteamNavyPopupCardView: View {
         HStack(spacing: SteamNavyPopupSpec.contentSpacing) {
             ringTimerVessel
 
-            if let meta = item.controllerMetadata {
+            if let batteryLowMeta = item.batteryLowMetadata {
+                batteryLowCopyColumn(batteryLowMeta)
+            } else if let syncMeta = item.syncMetadata {
+                syncCopyColumn(syncMeta)
+            } else if let launchMeta = item.launchMetadata {
+                launchCopyColumn(launchMeta)
+            } else if let progressMeta = item.progressMetadata {
+                progressCopyColumn(progressMeta)
+            } else if let meta = item.controllerMetadata {
                 controllerCopyColumn(meta)
             } else {
                 standardCopyColumn
@@ -477,6 +1160,74 @@ public struct SteamNavyPopupCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title), \(item.subtitle)")
+    }
+
+    private func batteryLowCopyColumn(_ meta: BatteryLowToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(meta.displayTitle)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            HStack(spacing: 5) {
+                BatteryGlyphView(percent: meta.batteryPercent, isLow: true)
+                Text(meta.remainingLabel)
+                    .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(SteamNavyPopupSpec.lowBatteryTextInk)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func syncCopyColumn(_ meta: SyncToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.title)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func launchCopyColumn(_ meta: LaunchToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.gameTitle)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func progressCopyColumn(_ meta: ProgressToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.displayTitle)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subject)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var standardCopyColumn: some View {
@@ -611,13 +1362,115 @@ public struct SteamNavyPopupCardView: View {
 
     @ViewBuilder
     private var ringTimerVessel: some View {
-        if !isSnapshot && !item.isPaused && item.progress == nil {
+        if let launchMeta = item.launchMetadata {
+            launchArtworkSweepVessel(launchMeta)
+        } else if let progressMeta = item.progressMetadata {
+            progressArtworkRingVessel(progressMeta)
+        } else if !isSnapshot && !item.isPaused && item.progress == nil {
             TimelineView(.animation) { timeline in
                 ringVesselBody(fraction: item.currentRemainingFraction(at: timeline.date))
             }
         } else {
             ringVesselBody(fraction: item.currentRemainingFraction())
         }
+    }
+
+    private func launchArtworkSweepVessel(_ meta: LaunchToastMetadata) -> some View {
+        ZStack {
+            // 33pt track ring (r = 16.5pt inside 38x38 vessel, 1.75pt stroke)
+            Circle()
+                .stroke(
+                    SteamNavyPopupSpec.ringTrackStroke,
+                    lineWidth: SteamNavyPopupSpec.ringStrokeWidth
+                )
+                .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
+
+            if meta.isRunning {
+                // Settled complete 100% white ring once live
+                Circle()
+                    .trim(from: 0, to: 1.0)
+                    .stroke(
+                        SteamNavyPopupSpec.primaryInk,
+                        style: StrokeStyle(
+                            lineWidth: SteamNavyPopupSpec.ringStrokeWidth,
+                            lineCap: .round
+                        )
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
+            } else {
+                // Smooth continuous 1.35s orbiting ~33% white arc while starting
+                LaunchOrbitArcView()
+            }
+
+            // 26x26 circular miniature game artwork
+            ZStack {
+                Circle()
+                    .fill(SteamNavyPopupSpec.progressArtBackdrop)
+                GameCoverArtView(cover: meta.gameCover, localArtworkURL: meta.localArtworkURL)
+            }
+            .frame(
+                width: SteamNavyPopupSpec.progressArtworkDiameter,
+                height: SteamNavyPopupSpec.progressArtworkDiameter
+            )
+            .clipShape(Circle())
+        }
+        .frame(width: SteamNavyPopupSpec.ringVesselSize, height: SteamNavyPopupSpec.ringVesselSize)
+    }
+
+    private func progressArtworkRingVessel(_ meta: ProgressToastMetadata) -> some View {
+        ZStack {
+            // 33pt track ring (r = 16.5pt inside 38x38 vessel, 1.75pt stroke)
+            Circle()
+                .stroke(
+                    SteamNavyPopupSpec.ringTrackStroke,
+                    lineWidth: SteamNavyPopupSpec.ringStrokeWidth
+                )
+                .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
+
+            // Forward-filling clockwise 0% -> 100% progress arc from 12 o'clock (-90 deg)
+            Circle()
+                .trim(from: 0, to: CGFloat(meta.progress))
+                .stroke(
+                    SteamNavyPopupSpec.primaryInk,
+                    style: StrokeStyle(
+                        lineWidth: SteamNavyPopupSpec.ringStrokeWidth,
+                        lineCap: .round
+                    )
+                )
+                .rotationEffect(.degrees(-90))
+                .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
+                .animation(isSnapshot ? nil : .linear(duration: 0.14), value: meta.progress)
+
+            if let cover = meta.gameCover, meta.usesGameArtwork {
+                ZStack {
+                    Circle()
+                        .fill(SteamNavyPopupSpec.progressArtBackdrop)
+
+                    GameCoverArtView(cover: cover, localArtworkURL: meta.localArtworkURL)
+                        .opacity(
+                            meta.isComplete
+                                ? SteamNavyPopupSpec.progressArtCompleteOpacity
+                                : SteamNavyPopupSpec.progressArtActiveOpacity
+                        )
+                        .animation(isSnapshot ? nil : .easeInOut(duration: 0.20), value: meta.isComplete)
+
+                    if meta.isComplete {
+                        ProgressCompletionCheckView()
+                    }
+                }
+                .frame(
+                    width: SteamNavyPopupSpec.progressArtworkDiameter,
+                    height: SteamNavyPopupSpec.progressArtworkDiameter
+                )
+                .clipShape(Circle())
+            } else if meta.isComplete {
+                ProgressCompletionCheckView()
+            } else {
+                BrandIconView(size: SteamNavyPopupSpec.progressBrandDiameter)
+            }
+        }
+        .frame(width: SteamNavyPopupSpec.ringVesselSize, height: SteamNavyPopupSpec.ringVesselSize)
     }
 
     private func ringVesselBody(fraction: Double) -> some View {
@@ -659,13 +1512,10 @@ public struct SteamNavyPopupCardView: View {
             } else {
                 BootstrapControllerIconView(size: 16)
             }
+        case .progress:
+            ProgressCompletionCheckView()
         case .sync:
-            PopupCheckGlyph()
-                .stroke(
-                    glyphColor,
-                    style: StrokeStyle(lineWidth: 2.1, lineCap: .round, lineJoin: .round)
-                )
-                .frame(width: 15, height: 15)
+            MonochromeSteamCrestView(size: SteamNavyPopupSpec.syncCrestSize)
         case .launch:
             PopupPlayGlyph()
                 .fill(glyphColor)
@@ -678,55 +1528,82 @@ public struct SteamNavyPopupCardView: View {
                 )
                 .frame(width: 15, height: 15)
         case .warning:
-            PopupAlertGlyph()
-                .frame(width: 15, height: 15)
+            if let meta = item.batteryLowMetadata {
+                HardwareControllerIconView(kind: meta.controller, baseWidth: 23.0)
+                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+            } else {
+                PopupAlertGlyph()
+                    .frame(width: 15, height: 15)
+            }
         }
     }
 
-    // MARK: - Right Slot: Crisp Solid White Setup CTA (Card 01) / Action Pill / Subtle Dismiss X
+    // MARK: - Right Slot: Coral Stop (Card 03), Live % -> Play/Restart (Card 02), Setup (Card 01), Action / Dismiss X
 
     @ViewBuilder
     private var trailingControl: some View {
-        if let actionLabel = item.actionLabel, !actionLabel.isEmpty {
-            let isSolidWhiteCTA = item.controllerMetadata != nil
-            Button(action: onAction) {
-                Text(actionLabel)
-                    .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
-                    .foregroundStyle(
-                        isSolidWhiteCTA
-                            ? SteamNavyPopupSpec.setupCTAInk
-                            : SteamNavyPopupSpec.primaryInk
-                    )
-                    .padding(.horizontal, isSolidWhiteCTA ? SteamNavyPopupSpec.setupCTAHorizontalPadding : 12)
-                    .frame(height: isSolidWhiteCTA ? SteamNavyPopupSpec.setupCTAHeight : nil)
-                    .padding(.vertical, isSolidWhiteCTA ? 0 : 6)
-                    .background(
-                        Capsule()
-                            .fill(
-                                isSolidWhiteCTA
-                                    ? (isActionHovered ? SteamNavyPopupSpec.setupCTAHoverFill : SteamNavyPopupSpec.setupCTAFill)
-                                    : (isActionHovered ? SteamNavyPopupSpec.actionPillHoverFill : SteamNavyPopupSpec.actionPillFill)
-                            )
-                    )
+        if let launchMeta = item.launchMetadata {
+            coralStopCTAButton(label: launchMeta.actionLabel)
+        } else if let progressMeta = item.progressMetadata {
+            if progressMeta.isComplete {
+                solidWhiteCTAButton(label: progressMeta.doneActionLabel)
+            } else {
+                Text(progressMeta.percentText)
+                    .font(.system(size: SteamNavyPopupSpec.progressPercentFontSize, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                    .padding(.trailing, SteamNavyPopupSpec.progressPercentTrailingPadding)
+                    .fixedSize()
             }
-            .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
-            .onHover { hovering in
-                guard !isSnapshot else { return }
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    isActionHovered = hovering
+        } else if let actionLabel = item.actionLabel, !actionLabel.isEmpty {
+            let isSolidWhiteCTA = item.controllerMetadata != nil
+            if isSolidWhiteCTA {
+                solidWhiteCTAButton(label: actionLabel)
+            } else {
+                Button(action: onAction) {
+                    Text(actionLabel)
+                        .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
+                        .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule()
+                                .fill(
+                                    isActionHovered
+                                        ? SteamNavyPopupSpec.actionPillHoverFill
+                                        : SteamNavyPopupSpec.actionPillFill
+                                )
+                        )
+                }
+                .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
+                .onHover { hovering in
+                    guard !isSnapshot else { return }
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        isActionHovered = hovering
+                    }
                 }
             }
         } else {
+            let usesQuietDismiss = item.syncMetadata != nil || item.batteryLowMetadata != nil
+            let baseDismissOpacity = usesQuietDismiss
+                ? SteamNavyPopupSpec.syncDismissBaseOpacity
+                : SteamNavyPopupSpec.dismissIconBaseOpacity
             Button(action: onDismiss) {
-                PopupDismissXGlyph()
-                    .stroke(
-                        SteamNavyPopupSpec.primaryInk,
-                        style: StrokeStyle(lineWidth: 2.1, lineCap: .round)
-                    )
-                    .frame(width: 11, height: 11)
-                    .frame(width: 24, height: 24)
-                    .opacity(isDismissHovered ? 1.0 : SteamNavyPopupSpec.dismissIconBaseOpacity)
-                    .contentShape(Circle())
+                ZStack {
+                    if usesQuietDismiss && isDismissHovered {
+                        Circle()
+                            .fill(SteamNavyPopupSpec.syncDismissHoverFill)
+                    }
+                    PopupDismissXGlyph()
+                        .stroke(
+                            SteamNavyPopupSpec.primaryInk,
+                            style: StrokeStyle(lineWidth: 2.1, lineCap: .round)
+                        )
+                        .frame(width: 11, height: 11)
+                        .opacity(isDismissHovered ? 1.0 : baseDismissOpacity)
+                }
+                .frame(width: 24, height: 24)
+                .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .onHover { hovering in
@@ -737,6 +1614,155 @@ public struct SteamNavyPopupCardView: View {
             }
             .accessibilityLabel("Dismiss")
         }
+    }
+
+    private func coralStopCTAButton(label: String) -> some View {
+        Button(action: onAction) {
+            Text(label)
+                .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
+                .foregroundStyle(SteamNavyPopupSpec.coralStopInk)
+                .padding(.horizontal, SteamNavyPopupSpec.launchCTAHorizontalPadding)
+                .frame(height: SteamNavyPopupSpec.launchCTAHeight)
+                .background(
+                    Capsule()
+                        .fill(
+                            isActionHovered
+                                ? SteamNavyPopupSpec.coralStopHoverFill
+                                : SteamNavyPopupSpec.coralStopFill
+                        )
+                )
+        }
+        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
+        .onHover { hovering in
+            guard !isSnapshot else { return }
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isActionHovered = hovering
+            }
+        }
+    }
+
+    private func solidWhiteCTAButton(label: String) -> some View {
+        Button(action: onAction) {
+            Text(label)
+                .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
+                .foregroundStyle(SteamNavyPopupSpec.setupCTAInk)
+                .padding(.horizontal, SteamNavyPopupSpec.setupCTAHorizontalPadding)
+                .frame(height: SteamNavyPopupSpec.setupCTAHeight)
+                .background(
+                    Capsule()
+                        .fill(
+                            isActionHovered
+                                ? SteamNavyPopupSpec.setupCTAHoverFill
+                                : SteamNavyPopupSpec.setupCTAFill
+                        )
+                )
+        }
+        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
+        .onHover { hovering in
+            guard !isSnapshot else { return }
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isActionHovered = hovering
+            }
+        }
+    }
+}
+
+/// Exact official Valve 64x64 Steam mark rendered monochrome (#FFFFFF disc with transparent
+/// destinationOut piston arm knockout) so any solid card surface shows through cleanly.
+public struct MonochromeSteamCrestView: View {
+    public let size: CGFloat
+
+    public init(size: CGFloat = SteamNavyPopupSpec.syncCrestSize) {
+        self.size = size
+    }
+
+    public var body: some View {
+        Canvas { context, canvasSize in
+            let side = min(canvasSize.width, canvasSize.height)
+            let scale = side / 64.0
+            let dx = (canvasSize.width - side) * 0.5
+            let dy = (canvasSize.height - side) * 0.5
+
+            context.drawLayer { layer in
+                layer.translateBy(x: dx, y: dy)
+                layer.scaleBy(x: scale, y: scale)
+                layer.fill(OfficialSteamLogoGeometry.discPath, with: .color(.white))
+                layer.blendMode = .destinationOut
+                layer.fill(OfficialSteamLogoGeometry.armPath, with: .color(.black))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Continuous 1.35s smooth orbiting ~33% white arc for Card 03 (Game Launch - Starting).
+private struct LaunchOrbitArcView: View {
+    @Environment(\.steametalSnapshotMode) private var isSnapshot
+    @State private var startDate = Date()
+
+    var body: some View {
+        if isSnapshot {
+            arcCircle(angleDegrees: -90.0)
+        } else {
+            TimelineView(.animation) { timeline in
+                let elapsed = max(0, timeline.date.timeIntervalSince(startDate))
+                let cycle = elapsed.truncatingRemainder(dividingBy: SteamNavyPopupSpec.launchOrbitDuration)
+                let t = cycle / SteamNavyPopupSpec.launchOrbitDuration
+                // Smooth ease-in-out curve matching cubic-bezier(0.45, 0.08, 0.55, 0.92)
+                let eased = t < 0.5
+                    ? 2.0 * t * t
+                    : 1.0 - pow(-2.0 * t + 2.0, 2.0) / 2.0
+                arcCircle(angleDegrees: -90.0 + eased * 360.0)
+            }
+        }
+    }
+
+    private func arcCircle(angleDegrees: Double) -> some View {
+        Circle()
+            .trim(from: 0, to: CGFloat(SteamNavyPopupSpec.launchOrbitArcFraction))
+            .stroke(
+                SteamNavyPopupSpec.primaryInk,
+                style: StrokeStyle(
+                    lineWidth: SteamNavyPopupSpec.ringStrokeWidth,
+                    lineCap: .round
+                )
+            )
+            .rotationEffect(.degrees(angleDegrees))
+            .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
+    }
+}
+
+/// Self-drawing white completion checkmark centered inside the Card 02 Artwork Ring.
+private struct ProgressCompletionCheckView: View {
+    @Environment(\.steametalSnapshotMode) private var isSnapshot
+    @State private var drawProgress: CGFloat = 0
+
+    var body: some View {
+        PopupCheckGlyph()
+            .trim(from: 0, to: isSnapshot ? 1.0 : drawProgress)
+            .stroke(
+                SteamNavyPopupSpec.primaryInk,
+                style: StrokeStyle(
+                    lineWidth: SteamNavyPopupSpec.progressCheckStrokeWidth,
+                    lineCap: .round,
+                    lineJoin: .round
+                )
+            )
+            .frame(
+                width: SteamNavyPopupSpec.progressCheckSize,
+                height: SteamNavyPopupSpec.progressCheckSize
+            )
+            .onAppear {
+                if isSnapshot {
+                    drawProgress = 1.0
+                } else {
+                    drawProgress = 0
+                    withAnimation(SteaMetalTheme.Motion.glide.delay(0.11)) {
+                        drawProgress = 1.0
+                    }
+                }
+            }
     }
 }
 
