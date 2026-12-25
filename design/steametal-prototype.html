@@ -499,55 +499,98 @@
       transform: translateY(0);
     }
 
-    /* Option 01 Quiet Background Setup Rail during Steam Sign-In (100% -> tick -> gone) */
+    /* Quiet Background Setup Rail (4 Flat 100% -> Tick -> Gone Animations) */
     .bg-rail {
       position: relative;
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
-      transition: opacity 380ms var(--spring-expand), transform 460ms var(--spring-glide);
+      clip-path: inset(0 0 0 0);
+      transition: opacity 360ms var(--spring-expand), transform 440ms var(--spring-glide), clip-path 520ms var(--spring-glide);
     }
     .bg-rail.is-visible {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
     }
-    .bg-rail.is-gone {
-      opacity: 0;
-      transform: translateY(6px) scale(0.96);
-      pointer-events: none;
+
+    .bg-rail-progress {
+      transition: opacity 280ms ease, transform 380ms var(--spring-glide);
     }
-    .bg-rail-progress, .bg-rail-tick {
-      transition: opacity 260ms ease, transform 360ms var(--spring-glide);
+    .bg-rail-track {
+      transform-origin: right center;
+      transition: transform 420ms var(--spring-glide), opacity 280ms ease;
     }
-    .bg-rail.is-ticking .bg-rail-progress {
-      opacity: 0;
-      transform: translateY(-4px);
-      pointer-events: none;
-    }
-    .bg-rail-tick {
+
+    .bg-done-slot {
       position: absolute;
       inset: 0;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: flex-end;
-      opacity: 0;
-      transform: scale(0.84);
       pointer-events: none;
     }
-    .bg-rail.is-ticking .bg-rail-tick {
-      opacity: 1;
-      transform: scale(1);
-    }
+    .bg-rail.anim-0 .bg-done-0,
+    .bg-rail.anim-1 .bg-done-1,
+    .bg-rail.anim-2 .bg-done-2 { display: flex; }
+
+    /* Shared tick stroke draw */
     .bg-tick-path {
       stroke-dasharray: 32;
       stroke-dashoffset: 32;
-      transition: stroke-dashoffset 420ms var(--spring-glide);
+      transition: stroke-dashoffset 400ms var(--spring-glide);
     }
-    .bg-rail.is-ticking .bg-tick-path {
-      stroke-dashoffset: 0;
-      transition-delay: 80ms;
+    .bg-ring-path {
+      stroke-dasharray: 68;
+      stroke-dashoffset: 68;
+      transition: stroke-dashoffset 460ms var(--spring-glide);
     }
+
+    /* 01 Ring Draw: bar retracts right -> hairline circle + tick draw -> scale vanish */
+    .bg-rail.anim-0.is-ticking .bg-rail-progress { opacity: 0; transform: translateX(12px); }
+    .bg-rail.anim-0 .bg-done-0 { opacity: 0; transform: scale(0.76); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
+    .bg-rail.anim-0.is-ticking .bg-done-0 { opacity: 1; transform: scale(1); }
+    .bg-rail.anim-0.is-ticking .bg-done-0 .bg-ring-path { stroke-dashoffset: 0; transition-delay: 40ms; }
+    .bg-rail.anim-0.is-ticking .bg-done-0 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 160ms; }
+    .bg-rail.anim-0.is-gone { opacity: 0; transform: scale(0.68); }
+
+    /* 02 Inline Swap: bar sweeps right to 0, 100% lifts, lone crisp tick glides in -> lift vanish */
+    .bg-rail.anim-1.is-ticking .bg-rail-meta { opacity: 0; transform: translateY(-6px); transition: opacity 240ms ease, transform 320ms var(--spring-glide); }
+    .bg-rail.anim-1.is-ticking .bg-rail-track { transform: scaleX(0); opacity: 0.2; }
+    .bg-rail.anim-1 .bg-done-1 { opacity: 0; transform: translateY(8px); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
+    .bg-rail.anim-1.is-ticking .bg-done-1 { opacity: 1; transform: translateY(0); }
+    .bg-rail.anim-1.is-ticking .bg-done-1 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 110ms; }
+    .bg-rail.anim-1.is-gone { opacity: 0; transform: translateY(-6px); }
+
+    /* 03 Capsule Collapse: bar morphs into soft flat tonal pill [tick Ready] -> contract vanish */
+    .bg-rail.anim-2.is-ticking .bg-rail-progress { opacity: 0; transform: scale(0.95); }
+    .bg-rail.anim-2 .bg-done-2 { opacity: 0; transform: scale(0.88); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
+    .bg-rail.anim-2.is-ticking .bg-done-2 { opacity: 1; transform: scale(1); }
+    .bg-rail.anim-2.is-ticking .bg-done-2 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 100ms; }
+    .bg-rail.anim-2.is-gone { opacity: 0; transform: scale(0.90); }
+    .bg-ready-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .theme-dark .bg-ready-pill { background: rgba(255, 255, 255, 0.08); color: #f4f5f7; }
+    .theme-light .bg-ready-pill { background: rgba(16, 18, 23, 0.065); color: #101217; }
+
+    /* 04 Mask Wipe: inline tick draws beside 100%, then clean left-to-right mask wipe */
+    .bg-inline-tick {
+      display: inline-flex;
+      width: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: width 280ms var(--spring-glide), opacity 220ms ease;
+    }
+    .bg-rail.anim-3.is-ticking .bg-inline-tick { width: 16px; opacity: 1; }
+    .bg-rail.anim-3.is-ticking .bg-inline-tick .bg-tick-path { stroke-dashoffset: 0; transition-delay: 80ms; }
+    .bg-rail.anim-3.is-gone { clip-path: inset(0 0 0 100%); opacity: 0; transform: translateY(0); }
 
     /* Bottom Flat Hairline Step Indicator (Zero dots, zero boxes) */
     .sp-seg {
@@ -1045,26 +1088,26 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat Divider Switcher for Locked Pure Center Sign-In (top-left) -->
+      <!-- Floating Flat 100%-to-Tick Animation Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectDivider(0)" id="divBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Hairline · or
+          <button onclick="selectDoneAnim(0)" id="animBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Ring Draw
           </button>
-          <button onclick="selectDivider(1)" id="divBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Tapered Fade
+          <button onclick="selectDoneAnim(1)" id="animBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Inline Swap
           </button>
-          <button onclick="selectDivider(2)" id="divBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Short Rule
+          <button onclick="selectDoneAnim(2)" id="animBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Capsule
           </button>
-          <button onclick="selectDivider(3)" id="divBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Pure Type
-          </button>
-          <button onclick="selectDivider(4)" id="divBtn4" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            05 Soft Pill
+          <button onclick="selectDoneAnim(3)" id="animBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            04 Mask Wipe
           </button>
         </div>
-        <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full flow from Welcome (R)">
+        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 82% -> 100% -> tick -> gone">
+          Test 100%
+        </button>
+        <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full 17s flow from Welcome (R)">
           From Welcome
         </button>
       </div>
@@ -1096,7 +1139,7 @@
               </div>
             </div>
 
-            <!-- Beat 1: PURE CENTER SIGN IN WITH STEAM + 5 DIVIDER ITERATIONS -->
+            <!-- Beat 1: LOCKED PURE CENTER SIGN IN WITH STEAM (Short Rule + Hairline 'or') -->
             <div id="c3Phase2" class="phase-pane is-on flex items-center justify-center">
               <div class="w-full max-w-[344px] mx-auto flex flex-col items-center">
                 <h2 class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none text-center mb-6">
@@ -1108,35 +1151,11 @@
                   <div class="qr-mount w-full h-full"></div>
                 </button>
 
-                <!-- 5 Flat Divider Iterations Between QR & Credentials -->
-                <div class="w-full h-11 flex items-center justify-center my-1.5">
-                  <!-- 01 Hairline + or -->
-                  <div id="divVar0" class="div-variant is-on gap-3.5">
-                    <div class="h-hairline flex-1"></div>
-                    <span class="text-[11px] font-medium muted opacity-75 tracking-[0.04em]">or</span>
-                    <div class="h-hairline flex-1"></div>
-                  </div>
-
-                  <!-- 02 Tapered Fade (Silk Center Gradient, Zero Text) -->
-                  <div id="divVar1" class="div-variant">
-                    <div class="div-taper"></div>
-                  </div>
-
-                  <!-- 03 Short Rule (Dieter Rams Centered Architectural Hairline) -->
-                  <div id="divVar2" class="div-variant">
-                    <div class="div-short"></div>
-                  </div>
-
-                  <!-- 04 Pure Type (Zero Line, Whisper Editorial Copy) -->
-                  <div id="divVar3" class="div-variant">
-                    <span class="text-xs font-medium muted opacity-70 tracking-[0.01em]">or sign in with password</span>
-                  </div>
-
-                  <!-- 05 Soft Pill (Hairline + Rounded Tonal Capsule) -->
-                  <div id="divVar4" class="div-variant relative">
-                    <div class="h-hairline absolute inset-x-0"></div>
-                    <span class="div-pill relative z-10">or</span>
-                  </div>
+                <!-- Locked Divider: Short Architectural Rules Flanking Hairline 'or' -->
+                <div class="w-full h-11 flex items-center justify-center gap-3.5 my-1">
+                  <div class="div-short !w-11"></div>
+                  <span class="text-[11px] font-medium muted opacity-75 tracking-[0.04em]">or</span>
+                  <div class="div-short !w-11"></div>
                 </div>
 
                 <!-- Stacked Credentials + Sign In -->
@@ -1227,21 +1246,48 @@
               <button onclick="startParallelSignIn()" id="c3Seg2" class="sp-seg is-current" aria-label="Sign in"></button>
             </div>
 
-            <!-- Quiet Background Setup Bar (100% -> crisp tick -> vanishes completely) -->
-            <div id="c3BgBarWrap" class="bg-rail is-visible w-full sm:w-64 h-[26px]">
-              <div class="bg-rail-progress space-y-1.5">
-                <div class="flex items-center justify-between text-xs font-medium muted">
+            <!-- Quiet Background Setup Bar (4 Flat 100% -> Tick -> Gone Animations) -->
+            <div id="c3BgBarWrap" class="bg-rail anim-0 is-visible w-full sm:w-64 h-[30px] flex items-center">
+              <div class="bg-rail-progress w-full space-y-1.5">
+                <div class="bg-rail-meta flex items-center justify-between text-xs font-medium muted">
                   <span id="c3BgText">Preparing Metal</span>
-                  <span id="c3BgPct" class="tabular-nums">0%</span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span id="c3BgPct" class="tabular-nums">0%</span>
+                    <span class="bg-inline-tick items-center justify-center">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </span>
                 </div>
-                <div class="hair-track w-full">
+                <div class="bg-rail-track hair-track w-full">
                   <div id="c3BgBar" class="hair-fill is-live-raf is-working"></div>
                 </div>
               </div>
-              <div class="bg-rail-tick">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+
+              <!-- 01 Ring Draw -->
+              <div class="bg-done-slot bg-done-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <circle class="bg-ring-path" cx="12" cy="12" r="10.2" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" transform="rotate(-90 12 12)"/>
+                  <path class="bg-tick-path" d="M7.5 12.3L10.6 15.4L16.8 9.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- 02 Inline Swap (Pure Lone Tick) -->
+              <div class="bg-done-slot bg-done-1">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
                   <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
+              </div>
+
+              <!-- 03 Capsule Collapse -->
+              <div class="bg-done-slot bg-done-2">
+                <span class="bg-ready-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                    <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Ready</span>
+                </span>
               </div>
             </div>
           </div>
@@ -1421,7 +1467,7 @@
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeDivider = 0; // 0: Hairline · or, 1: Tapered Fade, 2: Short Rule, 3: Pure Type, 4: Soft Pill
+    let activeDoneAnim = 0; // 0: Ring Draw, 1: Inline Swap, 2: Capsule, 3: Mask Wipe
     let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
@@ -2008,8 +2054,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectDivider((activeDivider + 1) % 5);
-        if (e.key === "ArrowLeft") selectDivider((activeDivider + 4) % 5);
+        if (e.key === "ArrowRight") selectDoneAnim((activeDoneAnim + 1) % 4);
+        if (e.key === "ArrowLeft") selectDoneAnim((activeDoneAnim + 3) % 4);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2078,17 +2124,22 @@
       btn.textContent = isPass ? "Hide" : "Show";
     }
 
-    function selectDivider(idx) {
-      activeDivider = idx;
-      [0, 1, 2, 3, 4].forEach(i => {
-        document.getElementById("divVar" + i).classList.toggle("is-on", i === idx);
-        const btn = document.getElementById("divBtn" + i);
+    function selectDoneAnim(idx) {
+      activeDoneAnim = idx;
+      const bgWrap = document.getElementById("c3BgBarWrap");
+      bgWrap.classList.remove("anim-0", "anim-1", "anim-2", "anim-3");
+      bgWrap.classList.add("anim-" + idx);
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById("animBtn" + i);
         btn.classList.toggle("is-on", i === idx);
         btn.classList.toggle("muted", i !== idx);
       });
-      if (c3CurrentPhase !== 2) {
-        startParallelSignIn();
-      }
+      previewDoneAnim();
+    }
+
+    // Quick 1.3s preview (82% -> 100% -> tick -> gone) so you can compare all 4 animations instantly
+    function previewDoneAnim() {
+      startParallelSignIn(14200);
     }
 
     // Real M4 17.1s cold-setup asymptotic curve (wineboot 16.77s + regedit 0.23s + DXMT 0.08s)
@@ -2127,14 +2178,14 @@
       timers.push(setTimeout(() => triggerIconAssembly("c3Icon"), 160));
     }
 
-    function startParallelSignIn() {
+    function startParallelSignIn(initialElapsedMs = 0) {
       clearTimers();
       bgProgress = 0;
       bgDone = false;
       steamSignedIn = false;
       setSpatialPhase(2);
 
-      const startTime = performance.now();
+      const startTime = performance.now() - initialElapsedMs;
       const bgWrap = document.getElementById("c3BgBarWrap");
       const bgBar = document.getElementById("c3BgBar");
       const bgPct = document.getElementById("c3BgPct");
@@ -2148,8 +2199,9 @@
       const cs2 = document.getElementById("c3CatchStep2");
 
       [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
-      bgWrap.classList.remove("is-ticking", "is-gone");
-      bgWrap.classList.add("is-visible");
+      bgWrap.classList.remove("is-ticking", "is-gone", "anim-0", "anim-1", "anim-2", "anim-3");
+      bgWrap.classList.add("anim-" + activeDoneAnim, "is-visible");
+      void bgWrap.offsetWidth;
       bgBar.style.width = "0%";
       bgBar.classList.add("is-working");
       bgPct.textContent = "0%";
@@ -2173,12 +2225,12 @@
 
         if (st.done) {
           bgBar.classList.remove("is-working");
-          // Turn cleanly into a tick, hold briefly, then vanish completely
           bgWrap.classList.add("is-ticking");
+          const holdMs = activeDoneAnim === 3 ? 620 : 880;
           timers.push(setTimeout(() => {
             bgWrap.classList.add("is-gone");
             bgWrap.classList.remove("is-visible");
-          }, 950));
+          }, holdMs));
         } else if (st.stage === 1) {
           bgText.textContent = "Mapping controllers";
         } else if (st.stage === 2) {
