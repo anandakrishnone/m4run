@@ -688,4 +688,143 @@ final class SteaMetalTests: XCTestCase {
         model.cancelLibrarySync()
         XCTAssertFalse(model.isLibrarySyncing)
     }
+
+    // MARK: - 12. Locked Bottom-Right Popup System (Steam Navy #162A45 + 360-Degree Ring Timer)
+
+    func testSteamNavyPopupSpecConstantsAndRingProgress() {
+        XCTAssertEqual(SteamNavyPopupSpec.surfaceHex, 0x162A45)
+        XCTAssertEqual(SteamNavyPopupSpec.warningAccentHex, 0xF26D78)
+        XCTAssertEqual(SteamNavyPopupSpec.cardWidth, 334.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.cardCornerRadius, 22.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.edgeInset, 24.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.stackSpacing, 10.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.maxLivePopups, 3)
+        XCTAssertEqual(SteamNavyPopupSpec.defaultDuration, 4.2, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.ringVesselSize, 38.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.ringDiameter, 33.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.ringStrokeWidth, 1.75, accuracy: 1e-6)
+
+        let base = Date(timeIntervalSince1970: 1_000)
+        let liveItem = PopupToastItem(
+            kind: .sync,
+            title: "Library synced",
+            subtitle: "12 Steam games up to date",
+            duration: 4.0,
+            resumedAt: base
+        )
+        XCTAssertEqual(liveItem.currentRemainingFraction(at: base), 1.0, accuracy: 1e-6)
+        XCTAssertEqual(liveItem.currentRemainingFraction(at: base.addingTimeInterval(1.0)), 0.75, accuracy: 1e-6)
+        XCTAssertEqual(liveItem.currentRemainingFraction(at: base.addingTimeInterval(5.0)), 0.0, accuracy: 1e-6)
+
+        let explicitProgress = PopupToastItem(
+            kind: .controller,
+            title: "Xbox Wireless connected",
+            subtitle: "Player 1 · 84% · XInput",
+            progress: 0.62
+        )
+        XCTAssertEqual(explicitProgress.currentRemainingFraction(at: base.addingTimeInterval(100)), 0.62, accuracy: 1e-6)
+    }
+
+    @MainActor
+    func testPopupToastCenterEnqueueMaxThreeEvictionPauseAndAction() {
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let t0 = Date(timeIntervalSince1970: 5_000)
+
+        var actionFired = false
+        let first = center.enqueue(
+            kind: .controller,
+            title: "Xbox Wireless connected",
+            subtitle: "Player 1 · 84% · XInput",
+            actionLabel: "Setup",
+            duration: 4.2,
+            now: t0
+        ) {
+            actionFired = true
+        }
+        let second = center.enqueue(
+            kind: .sync,
+            title: "Library synced",
+            subtitle: "12 Steam games up to date",
+            duration: 4.2,
+            now: t0
+        )
+        let third = center.enqueue(
+            kind: .launch,
+            title: "Launching It Takes Two",
+            subtitle: "DXMT + MSync · 60 FPS · 1080p",
+            actionLabel: "Stop",
+            duration: 4.2,
+            now: t0
+        )
+        XCTAssertEqual(center.items.map(\.id), [first.id, second.id, third.id])
+
+        // 4th enqueue evicts oldest cleanly so stack stays capped at 3
+        let fourth = center.enqueue(
+            kind: .warning,
+            title: "Controller battery low",
+            subtitle: "Xbox Wireless · 10%",
+            isWarning: true,
+            duration: 4.2,
+            now: t0
+        )
+        XCTAssertEqual(center.items.count, 3)
+        XCTAssertEqual(center.items.map(\.id), [second.id, third.id, fourth.id])
+        XCTAssertTrue(center.items.last?.isWarning == true)
+
+        // Hover-to-pause freezes remaining duration and resumes cleanly
+        center.setPaused(true, for: second.id, now: t0.addingTimeInterval(1.2))
+        let pausedItem = center.items.first { $0.id == second.id }
+        XCTAssertEqual(pausedItem?.isPaused, true)
+        XCTAssertEqual(pausedItem?.remainingDuration ?? 0, 3.0, accuracy: 1e-6)
+
+        let resumeAt = t0.addingTimeInterval(3.0)
+        center.setPaused(false, for: second.id, now: resumeAt)
+        let resumedItem = center.items.first { $0.id == second.id }
+        XCTAssertEqual(resumedItem?.isPaused, false)
+        XCTAssertEqual(resumedItem?.resumedAt, resumeAt)
+
+        // Dismiss removes target item
+        center.dismiss(id: third.id)
+        XCTAssertEqual(center.items.map(\.id), [second.id, fourth.id])
+
+        // Action callback fires and dismisses toast
+        let setupToast = center.enqueue(
+            kind: .controller,
+            title: "Xbox Wireless connected",
+            subtitle: "Player 1 · 84% · XInput",
+            actionLabel: "Setup",
+            now: t0
+        ) {
+            actionFired = true
+        }
+        center.triggerAction(for: setupToast.id)
+        XCTAssertTrue(actionFired)
+        XCTAssertFalse(center.items.contains { $0.id == setupToast.id })
+
+        center.clearAll()
+        XCTAssertTrue(center.items.isEmpty)
+    }
+
+    @MainActor
+    func testAppFlowModelPopupEmissionsForStoreSyncAndLaunch() async {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: games, toastCenter: center, initialBeat: .home)
+
+        model.browseSteamStore()
+        XCTAssertEqual(center.items.last?.kind, .store)
+        XCTAssertEqual(center.items.last?.title, "Opening Steam Store")
+
+        model.launchGame(games[0])
+        XCTAssertEqual(center.items.last?.kind, .launch)
+        XCTAssertEqual(center.items.last?.title, "Launching It Takes Two")
+        XCTAssertEqual(center.items.last?.actionLabel, "Stop")
+
+        model.triggerLibrarySync(durationMs: 30)
+        try? await Task.sleep(for: .milliseconds(70))
+        XCTAssertFalse(model.isLibrarySyncing)
+        XCTAssertEqual(center.items.last?.kind, .sync)
+        XCTAssertEqual(center.items.last?.title, "Library synced")
+        XCTAssertEqual(center.items.last?.subtitle, "12 Steam games up to date")
+    }
 }
