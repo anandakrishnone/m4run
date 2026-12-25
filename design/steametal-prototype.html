@@ -2821,7 +2821,7 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 5: POPUP CARD STUDIO (Card 04 of 06: Library Synced)       -->
+    <!-- SCENE 5: POPUP CARD STUDIO (Card 05 of 06: Battery Low)          -->
     <!-- ================================================================ -->
     <div id="scenePopups" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
@@ -2831,41 +2831,49 @@
           <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Popup Studio · Card 04 of 06: Library Synced</span>
+            <span class="text-xs muted">Popup Studio · Card 05 of 06: Battery Low</span>
           </div>
         </div>
 
         <!-- Centerpiece Full-Clarity Inspection Stage -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
-          <!-- Left 6 cols: Magnified Hero Card + Live Sync Event Controls -->
+          <!-- Left 6 cols: Magnified Hero Card + Low Battery Controls -->
           <div class="lg:col-span-6 flex flex-col items-center gap-6">
             <div class="w-full min-h-[168px] flex items-center justify-center px-2">
               <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
             </div>
 
-            <!-- Interactive Live Sync Event Switcher + Replay Check -->
+            <!-- Interactive Live Low-Battery Slider + Preset Levels -->
             <div class="flex flex-wrap items-center justify-center gap-2">
-              <div id="psSyncEventPicker" class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium"></div>
-              <button onclick="replaySyncCardAnim()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
-                Replay Check
-              </button>
+              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+                <button id="psLowLvl-0" onclick="setLowBattPct(15)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">15% Low</button>
+                <button id="psLowLvl-1" onclick="setLowBattPct(8)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">8%</button>
+                <button id="psLowLvl-2" onclick="setLowBattPct(4)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">4% Critical</button>
+              </div>
+              <div class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium">
+                <input id="psLowSlider" type="range" min="1" max="19" step="1" value="15" oninput="setLowBattPct(parseInt(this.value,10))" class="w-20 accent-[#f26d78] cursor-pointer" />
+                <span id="psLowReadout" class="font-semibold tabular-nums text-[#ff9ba3] w-8 text-right">15%</span>
+              </div>
               <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Fire live bottom-right slide-in (Space)">
                 Test Slide-In
               </button>
             </div>
+
+            <!-- Wireless Controller Switcher -->
+            <div id="psLowCtrlPicker" class="glass p-1 rounded-full flex flex-wrap items-center justify-center gap-0.5 text-[11px] font-medium"></div>
           </div>
 
           <!-- Right 6 cols: Variant Title, Craft Notes, Exact 1:1 Size & Preview in Home -->
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
-              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45)</p>
-              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Ring Check</h1>
+              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45) + Coral (#F26D78)</p>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Coral Controller</h1>
               <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
             <div class="space-y-2.5 pt-1">
-              <p class="text-xs muted">True 1:1 macOS Size (Live Draining Ring Timer)</p>
+              <p class="text-xs muted">True 1:1 macOS Size (Live Coral Ring Timer)</p>
               <div id="popStudioActualMount"></div>
             </div>
 
@@ -2981,14 +2989,15 @@
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
-    let activePopupCard = 3; // Cards 01 (Beside Title), 02 (Artwork Ring + CTA), 03 (Coral Stop) LOCKED; iterating Card 04 Synced
+    let activePopupCard = 4; // Cards 01..04 LOCKED; iterating Card 05 Battery Low
     let activeCtrlPopVar = 0; // Locked Card 01 controller demo index
     let activeCtrlSepVar = 4; // LOCKED Card 01 separator: 05 Beside Title
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
     let activeProgTask = 0; // Locked Card 02 demo task
-    let activeSyncVar = 0; // Card 04 Synced Studio variation 0..5
-    let activeSyncEvent = 0; // 0: Library, 1: New Game, 2: Cloud Saves
+    let activeLowVar = 0; // Card 05 Battery Low Studio variation 0..5
+    let activeLowCtrl = 0; // Wireless controller index 0..4
+    let lowBattPct = 15; // 1..19% low/critical battery preview
     let popAllPinned = false;
     let popSeq = 0;
     let emptySyncTimer = null;
@@ -3680,14 +3689,14 @@
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
       } else if (activeStage === 5) {
-        if (e.key === "ArrowRight") selectSyncVar((activeSyncVar + 1) % 6);
-        if (e.key === "ArrowLeft") selectSyncVar((activeSyncVar + 5) % 6);
-        if (e.key === "1") selectSyncVar(0);
-        if (e.key === "2") selectSyncVar(1);
-        if (e.key === "3") selectSyncVar(2);
-        if (e.key === "4") selectSyncVar(3);
-        if (e.key === "5") selectSyncVar(4);
-        if (e.key === "6") selectSyncVar(5);
+        if (e.key === "ArrowRight") selectLowVar((activeLowVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectLowVar((activeLowVar + 5) % 6);
+        if (e.key === "1") selectLowVar(0);
+        if (e.key === "2") selectLowVar(1);
+        if (e.key === "3") selectLowVar(2);
+        if (e.key === "4") selectLowVar(3);
+        if (e.key === "5") selectLowVar(4);
+        if (e.key === "6") selectLowVar(5);
         if (e.key === " " || e.key === "t" || e.key === "T") {
           e.preventDefault();
           testPopStudioSlideIn();
@@ -4637,85 +4646,9 @@
     }
 
     // =========================================================================
-    // POPUP STUDIO CARD 04 OF 06: LIBRARY SYNCED (6 Variations on Steam Navy)
+    // LOCKED POPUP CARD 04: STEAM CREST (Official Mono Steam, No Tick, Quiet X)
     // =========================================================================
-    const SYNC_EVENTS = [
-      {
-        id: "library",
-        label: "Library",
-        title: "Library synced",
-        sub: "12 Steam games up to date",
-        shortSub: "Up to date",
-        pill: "12",
-        action: "Open"
-      },
-      {
-        id: "newgame",
-        label: "New Game",
-        title: "New game found",
-        sub: "Elden Ring added to library",
-        shortSub: "Elden Ring added",
-        pill: "+1",
-        action: "View"
-      },
-      {
-        id: "cloud",
-        label: "Cloud Saves",
-        title: "Cloud saves synced",
-        sub: "It Takes Two up to date",
-        shortSub: "It Takes Two",
-        pill: "Saved",
-        action: "Play"
-      }
-    ];
-
-    const SYNC_POP_VARS = [
-      {
-        id: "ring-check",
-        index: "01",
-        name: "Ring Check",
-        short: "Ring Check",
-        desc: "Self-drawing white checkmark centered inside the draining 360-degree Ring Timer, paired with clean two-line copy and a quiet dismiss cross."
-      },
-      {
-        id: "count-pill",
-        index: "02",
-        name: "Count Pill",
-        short: "Count Pill",
-        desc: "Replaces the dismiss cross with a calm flat translucent count pill (12, +1, Saved) so you register the result at a single glance."
-      },
-      {
-        id: "pure-whisper",
-        index: "03",
-        name: "Pure Whisper",
-        short: "Pure Whisper",
-        desc: "Zero right-side chrome at all. Just the draining Ring Timer, self-drawing checkmark, and two calm lines that dismiss naturally."
-      },
-      {
-        id: "steam-crest",
-        index: "04",
-        name: "Steam Crest",
-        short: "Steam Crest",
-        desc: "Official monochrome Steam mark inside the Ring Timer with a micro checkmark beside the title, echoing our locked Beside Title rhythm."
-      },
-      {
-        id: "solid-action",
-        index: "05",
-        name: "Solid Action",
-        short: "Solid Action",
-        desc: "Self-drawing checkmark ring paired with our locked solid white CTA pill (Open, View, Play) so synced updates are immediately actionable."
-      },
-      {
-        id: "solid-seal",
-        index: "06",
-        name: "Solid Seal",
-        short: "Solid Seal",
-        desc: "High-contrast solid white 22px confirmation seal with a Steam Navy knockout checkmark centered inside the draining Ring Timer."
-      }
-    ];
-
-    function renderMonoSteamSVG(size = 21) {
-      // Exact official Valve Steam logo geometry (0..64 coordinate space)
+    function renderMonoSteamSVG(size = 20) {
       const disc = "M1.305 41.202C5.259 54.386 17.488 64 31.959 64c17.673 0 32-14.327 32-32s-14.327-32-32-32C15.001 0 1.124 13.193.028 29.874c2.074 3.477 2.879 5.628 1.275 11.328z";
       const arm = "M30.31 23.985l.003.158-7.83 11.375c-1.268-.058-2.54.165-3.748.662a8.14 8.14 0 0 0-1.498.8L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016c.6 2.728 2.48 5.12 5.242 6.27a8.88 8.88 0 0 0 11.603-4.782 8.89 8.89 0 0 0 .684-3.656L42.18 36.16l.275.005c6.705 0 12.155-5.466 12.155-12.18s-5.44-12.16-12.155-12.174c-6.702 0-12.155 5.46-12.155 12.174zm-1.88 23.05c-1.454 3.5-5.466 5.147-8.953 3.694a6.84 6.84 0 0 1-3.524-3.362l3.957 1.64a5.04 5.04 0 0 0 6.591-2.719 5.05 5.05 0 0 0-2.715-6.601l-4.1-1.695c1.578-.6 3.372-.62 5.05.077 1.7.703 3 2.027 3.696 3.72s.692 3.56-.01 5.246M42.466 32.1a8.12 8.12 0 0 1-8.098-8.113 8.12 8.12 0 0 1 8.098-8.111 8.12 8.12 0 0 1 8.1 8.111 8.12 8.12 0 0 1-8.1 8.113m-6.068-8.126a6.09 6.09 0 0 1 6.08-6.095c3.355 0 6.084 2.73 6.084 6.095a6.09 6.09 0 0 1-6.084 6.093 6.09 6.09 0 0 1-6.081-6.093z";
       return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -4724,95 +4657,179 @@
       </svg>`;
     }
 
-    function renderSolidSealSVG() {
-      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#ffffff"/>
-        <path class="pop-check-draw" d="M7.3 12.4L10.5 15.6L16.9 8.8" stroke="var(--pop-cut,#162a45)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`;
-    }
-
-    function renderMicroTitleCheckSVG() {
-      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" class="inline-block shrink-0 opacity-80" aria-hidden="true"><path class="pop-check-draw" d="M5.2 12.6L9.9 17.2L19 7.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    }
-
-    function buildSyncCardInnerHTML(varIdx, eventIdx, durationMs = 4200) {
-      const ev = SYNC_EVENTS[eventIdx] || SYNC_EVENTS[0];
-      const closeBtn = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
-
-      const ringWrap = (core) => `
+    function buildLockedSyncCardInnerHTML(title, sub, durationMs = 4200) {
+      return `
         <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
             <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="animation-duration:${durationMs}ms"/>
           </svg>
-          <span class="pop-ring-glyph flex items-center justify-center">${core}</span>
+          <span class="pop-ring-glyph flex items-center justify-center">${renderMonoSteamSVG(20)}</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
+          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${sub}</p>
+        </div>
+        <button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
+    }
+
+    // =========================================================================
+    // POPUP STUDIO CARD 05 OF 06: BATTERY LOW (6 Variations on Steam Navy)
+    // =========================================================================
+    const LOW_BATT_VARS = [
+      {
+        id: "coral-ctrl",
+        index: "01",
+        name: "Coral Controller",
+        short: "Coral Controller",
+        desc: "Your exact MIT hardware controller silhouette inside a coral-crimson Ring Timer, paired with the proportional low-battery icon, percentage, and quiet dismiss cross."
+      },
+      {
+        id: "batt-core",
+        index: "02",
+        name: "Battery Core",
+        short: "Battery Core",
+        desc: "Centers an enlarged proportional coral low-battery icon directly inside the Ring Timer so the alert registers instantly as a power warning."
+      },
+      {
+        id: "level-arc",
+        index: "03",
+        name: "Level Arc",
+        short: "Level Arc",
+        desc: "The coral ring arc reflects your exact remaining charge (15%, 8%, 4%) with the crisp tabular percentage centered inside and clean status copy."
+      },
+      {
+        id: "coral-pill",
+        index: "04",
+        name: "Coral Pill",
+        short: "Coral Pill",
+        desc: "Hardware controller inside the coral Ring Timer paired with a quiet coral-tinted percentage pill matching our locked Coral Stop color token."
+      },
+      {
+        id: "title-meter",
+        index: "05",
+        name: "Title Meter",
+        short: "Title Meter",
+        desc: "Places the coral battery meter beside the controller name on line one (mirroring Beside Title) and uses line two for calm action guidance."
+      },
+      {
+        id: "pure-whisper",
+        index: "06",
+        name: "Pure Whisper",
+        short: "Pure Whisper",
+        desc: "Zero right-side chrome: hardware controller inside the coral Ring Timer with proportional low battery and remaining percent, fading out cleanly."
+      }
+    ];
+
+    function renderLargeLowBatterySVG(pct) {
+      const clamped = Math.max(1, Math.min(19, pct));
+      const fillW = +(Math.max(1.9, (clamped / 100) * 16.5)).toFixed(2);
+      return `<svg width="21" height="11" viewBox="0 0 26 13" fill="none" class="inline-block shrink-0" aria-hidden="true">
+        <rect x="0.85" y="1.15" width="21.1" height="10.7" rx="3.1" stroke="#ff9ba3" stroke-width="1.45" stroke-opacity="0.88"/>
+        <path d="M23.3 4.35v4.3a1.35 1.35 0 0 0 1.35-1.35V5.7a1.35 1.35 0 0 0-1.35-1.35Z" fill="#ff9ba3" fill-opacity="0.82"/>
+        <rect x="3.15" y="3.2" width="${fillW}" height="6.6" rx="1.45" fill="#f26d78"/>
+      </svg>`;
+    }
+
+    function buildLowBattCardInnerHTML(varIdx, ctrlIdx, pct, durationMs = 4800) {
+      const ctrl = HW_CONTROLLERS[ctrlIdx] || HW_CONTROLLERS[0];
+      const clamped = Math.max(1, Math.min(19, Math.round(pct)));
+      const isCrit = clamped <= 5;
+      const statusLabel = isCrit ? "Connect USB-C soon" : "Battery low";
+      const remLabel = isCrit ? `${clamped}% left` : `${clamped}% remaining`;
+      const iconSvg = renderHwControllerSVG(ctrl, 23);
+      const battSvg = renderPolishedBatterySVG(clamped, false);
+      const closeBtn = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
+
+      const coralRingWrap = (core) => `
+        <span class="pop-ring-wrap">
+          <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+            <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="stroke:#f26d78;animation-duration:${durationMs}ms"/>
+          </svg>
+          <span class="flex items-center justify-center">${core}</span>
         </span>`;
 
       if (varIdx === 0) {
-        // 01 Ring Check
+        // 01 Coral Controller
         return `
-          ${ringWrap(renderProgCheckSVG())}
+          ${coralRingWrap(iconSvg)}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[5px]">
+              ${battSvg}
+              <span class="text-[#ff9ba3]">${remLabel}</span>
+            </p>
           </div>
           ${closeBtn}`;
       }
       if (varIdx === 1) {
-        // 02 Count Pill
+        // 02 Battery Core
         return `
-          ${ringWrap(renderProgCheckSVG())}
+          ${coralRingWrap(renderLargeLowBatterySVG(clamped))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.shortSub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5 text-[#ff9ba3]">${remLabel}</p>
           </div>
-          <span class="shrink-0 h-[26px] px-2.5 rounded-full bg-white/[0.12] text-white text-[11.5px] font-semibold tabular-nums inline-flex items-center justify-center">${ev.pill}</span>`;
+          ${closeBtn}`;
       }
       if (varIdx === 2) {
-        // 03 Pure Whisper
+        // 03 Level Arc (coral ring matches actual % level)
+        const dashOff = (103.67 * (1 - Math.max(6, clamped) / 100)).toFixed(2);
         return `
-          ${ringWrap(renderProgCheckSVG())}
-          <div class="min-w-0 flex-1 pr-2">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
-          </div>`;
+          <span class="pop-ring-wrap">
+            <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+              <circle class="pop-ring-fg is-progress" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="stroke:#f26d78;stroke-dashoffset:${dashOff}"/>
+            </svg>
+            <span class="text-[10.5px] font-semibold tabular-nums text-[#ff9ba3] tracking-[-0.02em]">${clamped}%</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${statusLabel}</p>
+          </div>
+          ${closeBtn}`;
       }
       if (varIdx === 3) {
-        // 04 Steam Crest (official monochrome Steam mark in ring + check Beside Title)
+        // 04 Coral Pill
         return `
-          ${ringWrap(renderMonoSteamSVG(20))}
-          <div class="min-w-0 flex-1 pr-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-              ${renderMicroTitleCheckSVG()}
-            </div>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
-          </div>`;
+          ${coralRingWrap(iconSvg)}
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${statusLabel}</p>
+          </div>
+          <span class="shrink-0 h-[28px] px-3 rounded-full bg-[#f26d78]/[0.18] text-[#ff9ba3] text-[11.5px] font-semibold tabular-nums inline-flex items-center justify-center">${clamped}%</span>`;
       }
       if (varIdx === 4) {
-        // 05 Solid Action
+        // 05 Title Meter (mirroring Beside Title)
         return `
-          ${ringWrap(renderProgCheckSVG())}
+          ${coralRingWrap(iconSvg)}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.shortSub}</p>
+            <div class="flex items-center gap-2 min-w-0">
+              <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+              <span class="inline-flex items-center gap-1 shrink-0 text-[11.5px] font-semibold tabular-nums text-[#ff9ba3]">${battSvg}<span>${clamped}%</span></span>
+            </div>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${isCrit ? "Plug in USB-C now" : "Connect USB-C to charge"}</p>
           </div>
-          <button class="pop-act pop-act-solid">${ev.action}</button>`;
+          ${closeBtn}`;
       }
-      // 06 Solid Seal
+      // 06 Pure Whisper
       return `
-        ${ringWrap(renderSolidSealSVG())}
+        ${coralRingWrap(iconSvg)}
         <div class="min-w-0 flex-1 pr-2">
-          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
+          <p class="js-pop-sub pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[5px]">
+            ${battSvg}
+            <span class="text-[#ff9ba3]">${remLabel}</span>
+          </p>
         </div>`;
     }
 
     function buildPopStudioStrip() {
       const strip = document.getElementById("popStudioStrip");
       if (strip) {
-        strip.innerHTML = SYNC_POP_VARS.map((v, idx) => `
-          <button id="popVarCard-${idx}" onclick="selectSyncVar(${idx})" class="concept-card ${idx === activeSyncVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+        strip.innerHTML = LOW_BATT_VARS.map((v, idx) => `
+          <button id="popVarCard-${idx}" onclick="selectLowVar(${idx})" class="concept-card ${idx === activeLowVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
             <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center px-2 overflow-hidden" style="--pop-cut:#162a45"></div>
             <div class="min-w-0 w-full">
               <p class="text-[11px] muted leading-none mb-1">${v.index}</p>
@@ -4821,66 +4838,80 @@
           </button>
         `).join("");
       }
-      const evPicker = document.getElementById("psSyncEventPicker");
-      if (evPicker) {
-        evPicker.innerHTML = SYNC_EVENTS.map((ev, idx) => `
-          <button id="psSyncEvBtn-${idx}" onclick="selectSyncEvent(${idx})" class="pill-toggle ${idx === activeSyncEvent ? "is-on" : "muted"} px-3 py-1.5 rounded-full cursor-pointer">${ev.label}</button>
+      const ctrlPicker = document.getElementById("psLowCtrlPicker");
+      if (ctrlPicker) {
+        // First 5 controllers are wireless (Xbox, DualSense, DS4, Switch Pro, Joy-Con)
+        ctrlPicker.innerHTML = HW_CONTROLLERS.slice(0, 5).map((c, idx) => `
+          <button id="psLowCtrlBtn-${idx}" onclick="selectLowCtrl(${idx})" class="pill-toggle ${idx === activeLowCtrl ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${c.short}</button>
         `).join("");
       }
     }
 
-    function renderSyncMiniPreview(idx) {
-      const ev = SYNC_EVENTS[activeSyncEvent] || SYNC_EVENTS[0];
-      const miniRing = (core) => `
+    function renderLowMiniPreview(idx) {
+      const ctrl = HW_CONTROLLERS[activeLowCtrl] || HW_CONTROLLERS[0];
+      const clamped = Math.max(1, Math.min(19, Math.round(lowBattPct)));
+      const miniCoralRing = (core, dash = "76 104") => `
         <span class="pop-ring-wrap" style="transform:scale(0.84)">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.9"/>
-            <circle cx="19" cy="19" r="16.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="76 104"/>
+            <circle cx="19" cy="19" r="16.5" stroke="#f26d78" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="${dash}"/>
           </svg>
           <span class="flex items-center justify-center">${core}</span>
         </span>`;
 
-      if (idx === 0) return `<div class="flex items-center gap-2">${miniRing(renderProgCheckSVG())}<span class="text-[12px] text-white/60">×</span></div>`;
-      if (idx === 1) return `<div class="flex items-center gap-2">${miniRing(renderProgCheckSVG())}<span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold tabular-nums">${ev.pill}</span></div>`;
-      if (idx === 2) return `<div class="flex items-center gap-2">${miniRing(renderProgCheckSVG())}<div class="text-left leading-tight"><div class="w-11 h-1.5 rounded-full bg-white/80"></div><div class="w-8 h-1.5 rounded-full bg-white/35 mt-1.5"></div></div></div>`;
-      if (idx === 3) return `<div class="flex items-center gap-1.5">${miniRing(renderMonoSteamSVG(19))}<div class="text-left leading-tight"><div class="flex items-center gap-1"><div class="w-9 h-1.5 rounded-full bg-white/85"></div>${renderMicroTitleCheckSVG()}</div><div class="w-7 h-1.5 rounded-full bg-white/35 mt-1.5"></div></div></div>`;
-      if (idx === 4) return `<div class="flex items-center gap-2">${miniRing(renderProgCheckSVG())}<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[10px] font-semibold">${ev.action}</span></div>`;
-      return `<div class="flex items-center gap-2">${miniRing(renderSolidSealSVG())}<div class="text-left leading-tight"><div class="w-11 h-1.5 rounded-full bg-white/80"></div><div class="w-8 h-1.5 rounded-full bg-white/35 mt-1.5"></div></div></div>`;
+      if (idx === 0) return `<div class="flex items-center gap-1.5">${miniCoralRing(renderHwControllerSVG(ctrl, 21))}<span class="text-[11px] font-semibold tabular-nums text-[#ff9ba3]">${clamped}%</span><span class="text-[11px] text-white/55 ml-0.5">×</span></div>`;
+      if (idx === 1) return `<div class="flex items-center gap-2">${miniCoralRing(renderLargeLowBatterySVG(clamped))}<span class="text-[11px] font-semibold tabular-nums text-[#ff9ba3]">${clamped}%</span></div>`;
+      if (idx === 2) return `<div class="flex items-center gap-2">${miniCoralRing(`<span class="text-[10.5px] font-semibold tabular-nums text-[#ff9ba3]">${clamped}%</span>`, `${Math.max(10, Math.round(clamped * 1.04))} 104`)}<span class="text-[11px] text-white/60">×</span></div>`;
+      if (idx === 3) return `<div class="flex items-center gap-2">${miniCoralRing(renderHwControllerSVG(ctrl, 21))}<span class="px-2 py-0.5 rounded-full bg-[#f26d78]/20 text-[#ff9ba3] text-[10px] font-semibold tabular-nums">${clamped}%</span></div>`;
+      if (idx === 4) return `<div class="flex items-center gap-1.5">${miniCoralRing(renderHwControllerSVG(ctrl, 21))}<div class="text-left leading-tight"><div class="flex items-center gap-1">${renderPolishedBatterySVG(clamped, false)}<span class="text-[10px] font-semibold text-[#ff9ba3]">${clamped}%</span></div><div class="w-10 h-1.5 rounded-full bg-white/35 mt-1.5"></div></div></div>`;
+      return `<div class="flex items-center gap-1.5">${miniCoralRing(renderHwControllerSVG(ctrl, 21))}${renderPolishedBatterySVG(clamped, false)}<span class="text-[10.5px] font-semibold tabular-nums text-[#ff9ba3]">${clamped}%</span></div>`;
     }
 
     function syncPopStudioRender(animate = false) {
-      const v = SYNC_POP_VARS[activeSyncVar] || SYNC_POP_VARS[0];
+      const v = LOW_BATT_VARS[activeLowVar] || LOW_BATT_VARS[0];
       const heroMount = document.getElementById("popStudioHeroMount");
       const actualMount = document.getElementById("popStudioActualMount");
 
       const apply = () => {
         if (heroMount) {
-          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildSyncCardInnerHTML(activeSyncVar, activeSyncEvent, 4200)}</div>`;
+          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildLowBattCardInnerHTML(activeLowVar, activeLowCtrl, lowBattPct, 4800)}</div>`;
         }
         if (actualMount) {
-          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildSyncCardInnerHTML(activeSyncVar, activeSyncEvent, 4200)}</div>`;
+          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildLowBattCardInnerHTML(activeLowVar, activeLowCtrl, lowBattPct, 4800)}</div>`;
         }
 
         const idxEl = document.getElementById("popStudioIndex");
-        if (idxEl) idxEl.textContent = `Variant ${v.index} of 06 · Steam Navy (#162A45)`;
+        if (idxEl) idxEl.textContent = `Variant ${v.index} of 06 · Steam Navy (#162A45) + Coral (#F26D78)`;
         const titleEl = document.getElementById("popStudioTitle");
         if (titleEl) titleEl.textContent = v.name;
         const descEl = document.getElementById("popStudioDesc");
         if (descEl) descEl.textContent = v.desc;
 
-        SYNC_EVENTS.forEach((_, idx) => {
-          const btn = document.getElementById("psSyncEvBtn-" + idx);
+        [15, 8, 4].forEach((lvl, i) => {
+          const btn = document.getElementById("psLowLvl-" + i);
           if (btn) {
-            btn.classList.toggle("is-on", idx === activeSyncEvent);
-            btn.classList.toggle("muted", idx !== activeSyncEvent);
+            btn.classList.toggle("is-on", lowBattPct === lvl);
+            btn.classList.toggle("muted", lowBattPct !== lvl);
+          }
+        });
+        const sld = document.getElementById("psLowSlider");
+        if (sld) sld.value = String(lowBattPct);
+        const rdo = document.getElementById("psLowReadout");
+        if (rdo) rdo.textContent = lowBattPct + "%";
+
+        HW_CONTROLLERS.slice(0, 5).forEach((_, idx) => {
+          const btn = document.getElementById("psLowCtrlBtn-" + idx);
+          if (btn) {
+            btn.classList.toggle("is-on", idx === activeLowCtrl);
+            btn.classList.toggle("muted", idx !== activeLowCtrl);
           }
         });
 
-        SYNC_POP_VARS.forEach((_, idx) => {
+        LOW_BATT_VARS.forEach((_, idx) => {
           const card = document.getElementById("popVarCard-" + idx);
-          if (card) card.classList.toggle("is-active", idx === activeSyncVar);
+          if (card) card.classList.toggle("is-active", idx === activeLowVar);
           const mini = document.getElementById("popVarMini-" + idx);
-          if (mini) mini.innerHTML = renderSyncMiniPreview(idx);
+          if (mini) mini.innerHTML = renderLowMiniPreview(idx);
         });
       };
 
@@ -4895,28 +4926,27 @@
       }, 120);
     }
 
-    function selectSyncVar(idx) {
-      activeSyncVar = idx;
+    function selectLowVar(idx) {
+      activeLowVar = idx;
       syncPopStudioRender(true);
     }
 
-    function selectSyncEvent(idx) {
-      activeSyncEvent = idx;
+    function selectLowCtrl(idx) {
+      activeLowCtrl = idx;
       syncPopStudioRender(false);
     }
 
-    function replaySyncCardAnim() {
+    function setLowBattPct(val) {
+      lowBattPct = Math.max(1, Math.min(19, val));
       syncPopStudioRender(false);
     }
 
     function testPopStudioSlideIn() {
       showSlidePopup({
-        kind: "sync",
-        customInnerHTML: buildSyncCardInnerHTML(activeSyncVar, activeSyncEvent, 4200),
-        onAction: () => {
-          if (activeStage === 3) enterHome();
-        },
-        duration: 4200
+        kind: "battery",
+        warn: true,
+        customInnerHTML: buildLowBattCardInnerHTML(activeLowVar, activeLowCtrl, lowBattPct, 4800),
+        duration: 4800
       });
     }
 
@@ -5144,8 +5174,7 @@
       if (idx === 3) {
         return {
           kind: "sync",
-          title: "Library synced",
-          sub: countLabel,
+          customInnerHTML: buildLockedSyncCardInnerHTML("Library synced", countLabel, 4200),
           pinned
         };
       }
