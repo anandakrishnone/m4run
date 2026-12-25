@@ -155,10 +155,6 @@
       background: #101217;
       color: #ffffff;
     }
-    #sceneHome.is-cinema-mode .pill-toggle.is-on {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
 
     .hero-icon-swap {
       transition: opacity 220ms ease, transform 380ms var(--spring-glide);
@@ -919,7 +915,7 @@
       pointer-events: none !important;
     }
 
-    /* Home Stage: PS-Style Carousel + Scrollable Searchable Library Switch */
+    /* Home Stage: Crisp Flat Center PS Carousel + Scrollable Searchable Switch (Zero Blurry BG) */
     .home-dir {
       position: absolute;
       inset: 0;
@@ -956,114 +952,102 @@
       transition: opacity 360ms var(--spring-expand), transform 460ms var(--spring-glide), visibility 0s linear 0s;
     }
 
-    .home-bg-layer {
-      position: absolute;
-      inset: 0;
-      transition: opacity 420ms ease;
-    }
-    .home-bg-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: opacity 440ms var(--spring-expand), transform 760ms var(--spring-glide), filter 420ms ease;
-    }
-    .home-bg-img.is-swapping {
-      opacity: 0;
-      transform: scale(1.045);
-    }
-    .is-browse-open .home-bg-img {
-      transform: scale(1.06);
-      filter: blur(22px) brightness(0.45);
-    }
-
-    .hero-frame-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: opacity 340ms ease, transform 640ms var(--spring-glide);
-    }
-    .hero-frame-img.is-swapping {
-      opacity: 0;
-      transform: scale(1.03);
-    }
-
-    /* Hidden scrollbar for PS horizontal carousel & clean vertical grid scroll */
+    /* Hidden scrollbar for horizontal strip & vertical scrollable library grid */
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    /* PS5-Style Scaling Square Carousel Tile (Top Carousel & Adaptive Deck) */
-    .ps-sq-tile {
+    /* Center-Locked Carousel Viewport with Soft Horizontal Edge Fade */
+    .cc-stage {
       position: relative;
-      flex-shrink: 0;
-      width: 82px;
-      height: 82px;
-      border-radius: 20px;
+      width: 100%;
       overflow: hidden;
-      border: 2px solid transparent;
-      opacity: 0.72;
-      transition: width 440ms var(--spring-glide), height 440ms var(--spring-glide), border-radius 440ms var(--spring-glide), border-color 260ms ease, opacity 260ms ease, transform 240ms var(--spring-tactile);
-      cursor: pointer;
-    }
-    .ps-sq-tile:hover { opacity: 0.96; }
-    .ps-sq-tile:active { transform: scale(0.95); }
-    .ps-sq-tile.is-active {
-      width: 116px;
-      height: 116px;
-      border-radius: 26px;
-      opacity: 1;
-      border-color: rgba(255, 255, 255, 0.94);
-    }
-    .ps-adaptive .ps-sq-tile {
-      width: 74px;
-      height: 74px;
-      border-radius: 18px;
-    }
-    .ps-adaptive .ps-sq-tile.is-active {
-      width: 102px;
-      height: 102px;
-      border-radius: 24px;
-    }
-    .theme-light .ps-adaptive .ps-sq-tile.is-active {
-      border-color: #101217;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
     }
 
-    /* PS5-Style Scaling Landscape Carousel Tile (Bottom Rail) */
-    .ps-wide-tile {
-      position: relative;
-      flex-shrink: 0;
-      width: 146px;
-      height: 82px;
-      border-radius: 20px;
+    /* Individual Center-Locked Flat 2D Carousel Card */
+    .cc-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 28px;
       overflow: hidden;
-      border: 2px solid transparent;
-      opacity: 0.72;
-      transition: width 440ms var(--spring-glide), height 440ms var(--spring-glide), border-radius 440ms var(--spring-glide), border-color 260ms ease, opacity 260ms ease, transform 240ms var(--spring-tactile);
       cursor: pointer;
+      border: 2px solid transparent;
+      will-change: transform, opacity;
+      transition: transform 540ms var(--spring-glide), opacity 420ms ease, border-color 280ms ease;
     }
-    .ps-wide-tile:hover { opacity: 0.96; }
-    .ps-wide-tile:active { transform: scale(0.96); }
-    .ps-wide-tile.is-active {
-      width: 194px;
-      height: 104px;
-      border-radius: 24px;
-      opacity: 1;
-      border-color: rgba(255, 255, 255, 0.94);
+    .theme-dark .cc-card.is-active { border-color: rgba(244, 245, 247, 0.22); }
+    .theme-light .cc-card.is-active { border-color: rgba(16, 18, 23, 0.16); }
+
+    .cc-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    /* PS5 End-of-Carousel "All Games" Tile */
-    .ps-lib-tile {
+    /* In-Card Overlay (Style 3: Hero + Rail) */
+    .cc-inline-overlay {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 320ms ease, transform 420ms var(--spring-glide);
+    }
+    .cc-card.is-active .cc-inline-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Compact Centered PS Scaling Icon Strip (Style 3) */
+    .ps-mini-tile {
+      position: relative;
       flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      opacity: 0.56;
+      transition: width 420ms var(--spring-glide), height 420ms var(--spring-glide), border-radius 420ms var(--spring-glide), border-color 240ms ease, opacity 240ms ease, transform 220ms var(--spring-tactile);
+      cursor: pointer;
+    }
+    .ps-mini-tile:hover { opacity: 0.92; }
+    .ps-mini-tile:active { transform: scale(0.94); }
+    .ps-mini-tile.is-active {
+      width: 68px;
+      height: 68px;
+      border-radius: 19px;
+      opacity: 1;
+    }
+    .theme-dark .ps-mini-tile.is-active { border-color: #f4f5f7; }
+    .theme-light .ps-mini-tile.is-active { border-color: #101217; }
+
+    /* Minimal Hairline Progress Index (Zero Dots) */
+    .cc-seg {
+      height: 2.5px;
+      width: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: width 420ms var(--spring-glide), background-color 260ms ease, opacity 260ms ease;
+    }
+    .theme-dark .cc-seg { background: rgba(255, 255, 255, 0.16); }
+    .theme-light .cc-seg { background: rgba(16, 18, 23, 0.16); }
+    .theme-dark .cc-seg.is-active { width: 34px; background: #f4f5f7; }
+    .theme-light .cc-seg.is-active { width: 34px; background: #101217; }
+
+    /* Flat Chevron Step Circle (< and >) */
+    .cc-step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
       cursor: pointer;
-      transition: background-color 220ms ease, transform 240ms var(--spring-tactile), opacity 220ms ease;
+      transition: background-color 220ms ease, opacity 220ms ease, transform 220ms var(--spring-tactile);
     }
-    .ps-lib-tile:active { transform: scale(0.95); }
+    .cc-step-btn:active { transform: scale(0.92); }
+    .cc-step-btn.is-dim { opacity: 0.28; pointer-events: none; }
 
     /* Shared Sliding Capsule Thumbs */
     .nav-thumb {
@@ -1073,28 +1057,22 @@
       border-radius: 9999px;
       transition: transform 420ms var(--spring-glide), width 420ms var(--spring-glide);
     }
-    .is-cinema-mode .nav-thumb-home { background: rgba(255, 255, 255, 0.20); }
-    .theme-dark .is-adaptive-mode .nav-thumb-home { background: rgba(255, 255, 255, 0.13); }
-    .theme-light .is-adaptive-mode .nav-thumb-home { background: rgba(16, 18, 23, 0.09); }
+    .theme-dark .nav-thumb-home { background: rgba(255, 255, 255, 0.13); }
+    .theme-light .nav-thumb-home { background: rgba(16, 18, 23, 0.09); }
 
-    /* Adaptive Top Bar & Switch Pill Surface */
+    /* Pure Flat Pill Surface (Dark & Light Native) */
     .home-pill-surface {
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid;
       transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
     }
-    .is-cinema-mode .home-pill-surface {
-      background: rgba(255, 255, 255, 0.11);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-    }
-    .theme-dark .is-adaptive-mode .home-pill-surface {
+    .theme-dark .home-pill-surface {
       background: rgba(255, 255, 255, 0.055);
       border-color: rgba(255, 255, 255, 0.09);
       color: #f4f5f7;
     }
-    .theme-light .is-adaptive-mode .home-pill-surface {
+    .theme-light .home-pill-surface {
       background: rgba(16, 18, 23, 0.045);
       border-color: rgba(16, 18, 23, 0.09);
       color: #101217;
@@ -1106,38 +1084,27 @@
       border: 1px solid;
       transition: background-color 220ms ease, border-color 220ms ease;
     }
-    .is-cinema-mode .lib-search-wrap {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-    }
-    .is-cinema-mode .lib-search-wrap:focus-within {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-    .is-cinema-mode .lib-search-input::placeholder { color: rgba(255, 255, 255, 0.48); }
-
-    .theme-dark .is-adaptive-mode .lib-search-wrap {
+    .theme-dark .lib-search-wrap {
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.09);
       color: #f4f5f7;
     }
-    .theme-dark .is-adaptive-mode .lib-search-wrap:focus-within {
+    .theme-dark .lib-search-wrap:focus-within {
       background: rgba(255, 255, 255, 0.09);
       border-color: rgba(255, 255, 255, 0.26);
     }
-    .theme-dark .is-adaptive-mode .lib-search-input::placeholder { color: rgba(244, 245, 247, 0.38); }
+    .theme-dark .lib-search-input::placeholder { color: rgba(244, 245, 247, 0.38); }
 
-    .theme-light .is-adaptive-mode .lib-search-wrap {
+    .theme-light .lib-search-wrap {
       background: rgba(16, 18, 23, 0.05);
       border-color: rgba(16, 18, 23, 0.09);
       color: #101217;
     }
-    .theme-light .is-adaptive-mode .lib-search-wrap:focus-within {
+    .theme-light .lib-search-wrap:focus-within {
       background: #ffffff;
       border-color: rgba(16, 18, 23, 0.26);
     }
-    .theme-light .is-adaptive-mode .lib-search-input::placeholder { color: rgba(16, 18, 23, 0.42); }
+    .theme-light .lib-search-input::placeholder { color: rgba(16, 18, 23, 0.42); }
 
     /* Scrollable Library Cards */
     .lib-card {
@@ -1145,14 +1112,13 @@
       border-radius: 22px;
       overflow: hidden;
       cursor: pointer;
-      border: 1.5px solid transparent;
+      border: 2px solid transparent;
       transition: transform 320ms var(--spring-glide), border-color 240ms ease, opacity 240ms ease;
     }
     .lib-card:hover { transform: translateY(-3px); }
     .lib-card:active { transform: scale(0.975); }
-    .is-cinema-mode .lib-card.is-selected { border-color: rgba(255, 255, 255, 0.88); }
-    .theme-dark .is-adaptive-mode .lib-card.is-selected { border-color: rgba(244, 245, 247, 0.88); }
-    .theme-light .is-adaptive-mode .lib-card.is-selected { border-color: #101217; }
+    .theme-dark .lib-card.is-selected { border-color: rgba(244, 245, 247, 0.88); }
+    .theme-light .lib-card.is-selected { border-color: #101217; }
 
     .lib-card-cta {
       opacity: 0;
@@ -1182,18 +1148,6 @@
     .d1 { transition-delay: 40ms; }
     .d2 { transition-delay: 100ms; }
     .d3 { transition-delay: 160ms; }
-
-    /* Ensure Top-Left Home Switcher Stays High-Contrast Over Full-Bleed Cinema in Light Theme */
-    .theme-light #sceneHome.is-cinema-mode .home-sw-glass {
-      background: rgba(16, 18, 23, 0.56);
-      border-color: rgba(255, 255, 255, 0.16);
-      color: #f4f5f7;
-    }
-    .theme-light #sceneHome.is-cinema-mode .home-sw-glass .muted { color: rgba(244, 245, 247, 0.62); }
-    .theme-light #sceneHome.is-cinema-mode .home-sw-glass .pill-toggle.is-on {
-      background: rgba(255, 255, 255, 0.20);
-      color: #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -1658,31 +1612,24 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 3: HOME - PS CAROUSEL + SCROLLABLE SEARCHABLE SWITCH       -->
+    <!-- SCENE 3: HOME - CENTER CAROUSEL + SCROLLABLE SEARCHABLE SWITCH   -->
     <!-- ================================================================ -->
-    <div id="sceneHome" class="scene is-live is-cinema-mode">
+    <div id="sceneHome" class="scene is-live">
 
-      <!-- Shared Full-Bleed Reactive Game Backdrop (Active on Top Carousel & Bottom Rail) -->
-      <div id="psBackdropLayer" class="home-bg-layer">
-        <img id="homeHeroImg" src="" alt="Game Artwork" class="home-bg-img" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/92 via-black/38 to-black/48"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/62 via-black/15 to-transparent"></div>
-      </div>
-
-      <!-- Prototype PS-Style Layout Switcher (top-left) -->
+      <!-- Prototype Center-Carousel Style Switcher (top-left) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
-        <div class="glass home-sw-glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Top Carousel</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Bottom Rail</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Adaptive Deck</button>
+        <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Center Stage</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Poster Focus</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Hero + Rail</button>
         </div>
       </div>
 
-      <!-- Unified App Shell (Top Nav + Carousel <-> Scrollable Searchable Library Switch) -->
-      <div id="homeAppFrame" class="relative z-10 w-full h-full flex flex-col px-7 sm:px-11 pt-16 pb-8 text-white">
+      <!-- Crisp Pure Flat Obsidian / Ceramic App Shell (Zero Blurry Backdrop) -->
+      <div class="relative z-10 w-full h-full flex flex-col px-7 sm:px-11 pt-16 pb-7">
 
         <!-- Persistent App Top Bar -->
-        <header class="bloom d1 shrink-0 flex flex-wrap items-center justify-between gap-4 z-30">
+        <header class="bloom d1 shrink-0 flex flex-wrap items-center justify-between gap-4 z-30 max-w-6xl w-full mx-auto">
           <!-- Left Brand -->
           <button onclick="triggerIconAssembly('homeBrandIcon')" class="tactile flex items-center gap-3 cursor-pointer">
             <div id="homeBrandIcon" class="w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
@@ -1697,60 +1644,59 @@
             <button onclick="selectNav(2)" class="nav-item-home relative z-10 px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">System</button>
           </div>
 
-          <!-- Right: Dedicated PS Carousel <-> Scrollable & Searchable Library Switch -->
-          <div class="flex items-center gap-2">
-            <div class="relative flex items-center p-1 rounded-full home-pill-surface" title="Switch between PS Carousel and Scrollable Searchable Library (/)">
-              <div id="viewSwitchThumb" class="nav-thumb nav-thumb-home"></div>
-              <button onclick="setHomeBrowse(false)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                  <rect x="2.5" y="6.5" width="7" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                  <rect x="12" y="8.5" width="5" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" opacity="0.65"/>
-                  <rect x="19" y="9.5" width="3" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.45"/>
-                </svg>
-                <span>Carousel</span>
-              </button>
-              <button onclick="setHomeBrowse(true, true)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity opacity-60">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                  <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                  <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-                  <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
-                  <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                </svg>
-                <span>All Games</span>
-              </button>
-            </div>
+          <!-- Right: Dedicated Center Carousel <-> Scrollable & Searchable Library Switch -->
+          <div class="relative flex items-center p-1 rounded-full home-pill-surface" title="Switch between Center Carousel and Scrollable Searchable Library (/)">
+            <div id="viewSwitchThumb" class="nav-thumb nav-thumb-home"></div>
+            <button onclick="setHomeBrowse(false)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <rect x="7.5" y="5.5" width="9" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="2.2" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+                <rect x="18.3" y="8" width="3.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+              </svg>
+              <span>Carousel</span>
+            </button>
+            <button onclick="setHomeBrowse(true, true)" class="view-sw-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 transition-opacity opacity-60">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <span>All Games</span>
+            </button>
           </div>
         </header>
 
         <!-- Main Relative Viewport Stage -->
-        <div class="relative flex-1 min-h-0 mt-5">
+        <div class="relative flex-1 min-h-0 mt-4">
 
           <!-- ========================================================== -->
-          <!-- VIEW A: PS-STYLE CAROUSEL (3 Layout Styles Inside)         -->
+          <!-- VIEW A: CENTER-LOCKED PS CAROUSEL (3 Flat 2D Styles)       -->
           <!-- ========================================================== -->
           <div id="psCarouselView" class="ps-view is-on">
 
-            <!-- STYLE 1: PS5 TOP CAROUSEL (Classic Upper Scaling Tiles + Lower Hero) -->
-            <div id="homeDir0" class="home-dir is-active flex flex-col justify-between pt-2 pb-1">
-              <!-- Upper PS5 Horizontal Scaling Media Bar -->
-              <div class="bloom d2">
-                <div id="psTopRail" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar py-2 pr-8"></div>
-              </div>
+            <!-- STYLE 1: CENTER STAGE (Wide 16:9 Dead-Center Card + Flanking Previews) -->
+            <div id="homeDir0" class="home-dir is-active flex flex-col justify-between items-center">
+              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
+                <div id="ccStage0" class="cc-stage h-[300px] sm:h-[330px]"></div>
 
-              <!-- Lower Editorial Hero Stage -->
-              <div id="homeCopy0" class="bloom d3 flex flex-wrap items-end justify-between gap-6 transition-all duration-300">
-                <div class="space-y-3 max-w-2xl">
-                  <p id="ps0Played" class="text-xs font-medium text-white/62">Played today · 14.2 hrs</p>
-                  <h2 id="ps0Title" class="text-[48px] sm:text-[64px] font-semibold tracking-[-0.042em] leading-[0.98]">It Takes Two</h2>
-                  <p id="ps0Meta" class="text-[15px] text-white/76 font-medium">60 FPS · DXMT + MSync · 1080p</p>
+                <!-- Centered Title + Spec + Actions -->
+                <div id="ccCopy0" class="mt-4 flex flex-col items-center text-center space-y-2.5 transition-all duration-300">
+                  <h2 id="cc0Title" class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
+                  <p id="cc0Meta" class="text-[14px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
 
-                  <div class="flex items-center gap-3 pt-2">
-                    <button id="ps0PlayBtn" class="tactile px-9 py-3.5 rounded-full bg-white text-[#0b0d11] text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="ps0PlayLabel">Play</span>
+                  <div class="flex items-center justify-center gap-2.5 pt-2.5">
+                    <button id="cc0Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
                     </button>
-                    <button class="tactile px-5 py-3.5 rounded-full bg-white/14 hover:bg-white/22 backdrop-blur-2xl text-white text-sm font-medium cursor-pointer inline-flex items-center gap-2">
+                    <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                      <span id="cc0PlayLabel">Play</span>
+                    </button>
+                    <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
                         <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
@@ -1758,73 +1704,46 @@
                       </svg>
                       Tune
                     </button>
+                    <button id="cc0Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
                   </div>
-                </div>
-
-                <div class="hidden md:block text-right text-xs font-medium text-white/58 space-y-1 pb-1">
-                  <div>Apple M4 · Xbox Wireless</div>
-                  <div id="ps0Counter" class="tabular-nums text-white/42">1 of 12 · Press / to search</div>
                 </div>
               </div>
-            </div>
 
-            <!-- STYLE 2: PS BOTTOM RAIL (Uninterrupted Upper Sky + Bottom Scaling Carousel) -->
-            <div id="homeDir1" class="home-dir flex flex-col justify-end pb-1">
-              <div class="space-y-6">
-                <div id="homeCopy1" class="flex flex-wrap items-end justify-between gap-6 transition-all duration-300">
-                  <div class="space-y-2 max-w-2xl">
-                    <p id="ps1Played" class="text-xs font-medium text-white/62">Played today · 14.2 hrs</p>
-                    <h2 id="ps1Title" class="text-[46px] sm:text-[60px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
-                    <p id="ps1Meta" class="text-[15px] text-white/76 font-medium">60 FPS · DXMT + MSync · 1080p</p>
-                  </div>
-
-                  <div class="flex items-center gap-3">
-                    <button class="tactile px-5 py-3.5 rounded-full bg-white/14 hover:bg-white/22 backdrop-blur-2xl text-white text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                      </svg>
-                      Tune
-                    </button>
-                    <button class="tactile px-9 py-3.5 rounded-full bg-white text-[#0b0d11] text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="ps1PlayLabel">Play</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Bottom PS Scaling Wide Carousel -->
-                <div id="psBottomRail" class="flex items-end gap-3.5 overflow-x-auto no-scrollbar py-2 pr-8"></div>
+              <!-- Quiet Bottom Hairline Index + Hardware Whisper -->
+              <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-3">
+                <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
+                <div id="ccSegBar0" class="flex items-center gap-1.5"></div>
+                <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
+                  <span id="cc0Count">1 / 12</span> · Search /
+                </button>
               </div>
             </div>
 
-            <!-- STYLE 3: ADAPTIVE DECK (PS Top Carousel + Frameless Hero on Pure Dark/Light Canvas) -->
-            <div id="homeDir2" class="home-dir ps-adaptive flex flex-col justify-between max-w-6xl mx-auto pt-2 pb-1">
-              <!-- Top PS Scaling Square Carousel -->
-              <div id="psAdaptRail" class="flex items-start gap-3.5 overflow-x-auto no-scrollbar py-2 pr-8"></div>
+            <!-- STYLE 2: POSTER FOCUS (5-Visible Tall Centered Poster Carousel) -->
+            <div id="homeDir1" class="home-dir flex flex-col justify-between items-center">
+              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
+                <div id="ccStage1" class="cc-stage h-[348px] sm:h-[382px]"></div>
 
-              <!-- Frameless Editorial Hero Stage -->
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto py-4">
-                <div class="lg:col-span-7">
-                  <div class="w-full aspect-[16/9] rounded-[28px] overflow-hidden">
-                    <img id="ps2HeroImg" src="" alt="Game Artwork" class="hero-frame-img" />
-                  </div>
-                </div>
+                <!-- Centered Title + Compact Actions -->
+                <div id="ccCopy1" class="mt-4 flex flex-col items-center text-center space-y-2 transition-all duration-300">
+                  <h2 id="cc1Title" class="text-[30px] sm:text-[36px] font-semibold tracking-[-0.038em] leading-none">It Takes Two</h2>
+                  <p id="cc1Meta" class="text-[13px] font-medium muted">60 FPS · DXMT + MSync · 1080p</p>
 
-                <div id="homeCopy2" class="lg:col-span-5 space-y-5 transition-all duration-300">
-                  <div class="space-y-2.5">
-                    <p id="ps2Played" class="text-xs font-medium muted">Played today · 14.2 hrs</p>
-                    <h2 id="ps2Title" class="text-[38px] sm:text-[50px] font-semibold tracking-[-0.042em] leading-[1.02]">It Takes Two</h2>
-                    <p id="ps2Meta" class="text-[15px] font-medium muted">60 FPS · DXMT + MSync · 1080p</p>
-                  </div>
-
-                  <div class="flex items-center gap-3 pt-1">
-                    <button class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="ps2PlayLabel">Play</span>
+                  <div class="flex items-center justify-center gap-2.5 pt-2">
+                    <button id="cc1Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
                     </button>
-                    <button class="tactile cta-soft px-5 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
+                    <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                      <span id="cc1PlayLabel">Play</span>
+                    </button>
+                    <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
                         <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
@@ -1832,10 +1751,40 @@
                       </svg>
                       Tune
                     </button>
+                    <button id="cc1Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
                   </div>
-
-                  <p class="text-xs font-medium muted pt-2">Apple M4 · Xbox Wireless · Press / to search</p>
                 </div>
+              </div>
+
+              <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-2">
+                <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
+                <div id="ccSegBar1" class="flex items-center gap-1.5"></div>
+                <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
+                  <span id="cc1Count">1 / 12</span> · Search /
+                </button>
+              </div>
+            </div>
+
+            <!-- STYLE 3: HERO + RAIL (Centered Crisp Card with In-Card Play + Centered PS Mini Rail) -->
+            <div id="homeDir2" class="home-dir flex flex-col justify-between items-center">
+              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0 gap-6">
+                <div id="ccStage2" class="cc-stage h-[310px] sm:h-[346px]"></div>
+
+                <!-- Centered PS-Style Scaling Icon Rail + All Games Tile -->
+                <div class="w-full max-w-5xl flex items-center justify-center">
+                  <div id="psMiniRail" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-2 px-4"></div>
+                </div>
+              </div>
+
+              <div class="shrink-0 w-full max-w-6xl flex items-center justify-between text-xs font-medium muted pt-1">
+                <span>Apple M4 · Xbox Wireless</span>
+                <button onclick="setHomeBrowse(true, true)" class="hover:opacity-100 cursor-pointer tabular-nums">
+                  <span id="cc2Count">1 / 12</span> · Press / to search
+                </button>
               </div>
             </div>
 
@@ -1865,10 +1814,10 @@
               <div class="flex flex-wrap items-center gap-2.5">
                 <div class="home-pill-surface p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
                   <button id="fltBtn-all" onclick="setLibFilter('all')" class="pill-toggle is-on px-3.5 py-1.5 rounded-full cursor-pointer">All</button>
-                  <button id="fltBtn-installed" onclick="setLibFilter('installed')" class="pill-toggle opacity-65 px-3.5 py-1.5 rounded-full cursor-pointer">Installed</button>
-                  <button id="fltBtn-cloud" onclick="setLibFilter('cloud')" class="pill-toggle opacity-65 px-3.5 py-1.5 rounded-full cursor-pointer">Cloud</button>
+                  <button id="fltBtn-installed" onclick="setLibFilter('installed')" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Installed</button>
+                  <button id="fltBtn-cloud" onclick="setLibFilter('cloud')" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Cloud</button>
                 </div>
-                <span id="libCountMeta" class="text-xs font-medium opacity-60 tabular-nums pl-1">12 games</span>
+                <span id="libCountMeta" class="text-xs font-medium muted tabular-nums pl-1">12 games</span>
               </div>
             </div>
 
@@ -1876,8 +1825,8 @@
             <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-6 pr-1">
               <div id="libScrollGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
               <div id="libEmptyState" class="hidden py-20 text-center space-y-3">
-                <p id="libEmptyText" class="text-base font-medium opacity-75">No games match your search.</p>
-                <button onclick="clearLibSearch()" class="tactile home-pill-surface px-4 py-2 rounded-full text-xs font-medium cursor-pointer">
+                <p id="libEmptyText" class="text-base font-medium muted">No games match your search.</p>
+                <button onclick="clearLibSearch()" class="tactile cta-soft px-4 py-2 rounded-full text-xs font-medium cursor-pointer">
                   Clear search
                 </button>
               </div>
@@ -3137,68 +3086,190 @@
     }
 
     // =========================================================================
-    // HOME: PS-STYLE CAROUSEL + SCROLLABLE & SEARCHABLE LIBRARY SWITCH
+    // HOME: CENTER-LOCKED PS CAROUSEL + SCROLLABLE & SEARCHABLE LIBRARY SWITCH
+    //   - Zero blurry full-screen background swapping (crisp Obsidian / Ceramic)
+    //   - Mathematically dead-center active card with 60fps spring flank motion
     // =========================================================================
-    function attachHorizontalWheel(el) {
+    let ccWheelLock = 0;
+
+    function attachCenterSwipe(el) {
       if (!el) return;
       el.addEventListener("wheel", (e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          e.preventDefault();
-          el.scrollLeft += e.deltaY;
-        }
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) < 12) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now - ccWheelLock < 210) return;
+        ccWheelLock = now;
+        stepGame(delta > 0 ? 1 : -1);
       }, { passive: false });
     }
 
+    function stepGame(dir) {
+      const next = (activeGame + dir + GAMES.length) % GAMES.length;
+      if (next !== activeGame) selectGame(next);
+    }
+
     function buildHomeCollections() {
-      const allGamesBtnSq = (sizeClass, radiusClass, surfaceClass) => `
-        <button onclick="setHomeBrowse(true, true)" class="ps-lib-tile ${sizeClass} ${radiusClass} ${surfaceClass}" title="Browse and search all ${GAMES.length} Steam games (/)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="opacity-85">
-            <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-            <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-            <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.7"/>
-            <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.7"/>
-            <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-          </svg>
-          <span class="text-[11px] font-medium opacity-80">${GAMES.length}</span>
-        </button>`;
+      // Style 1: Center Stage (Wide 16:9 dead-center crisp card + flanking peeks)
+      const st0 = document.getElementById("ccStage0");
+      if (st0) {
+        st0.innerHTML = GAMES.map((g, idx) => `
+          <div id="cc0Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(520px, 78vw); height:min(292px, 44vw);">
+            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
+          </div>
+        `).join("");
+        attachCenterSwipe(st0);
+      }
 
-      // 1. PS5 Top Scaling Square Carousel
-      const topRail = document.getElementById("psTopRail");
-      if (topRail) {
-        topRail.innerHTML = GAMES.map((g, idx) => `
-          <button id="psTop-${idx}" onclick="selectGame(${idx})" class="ps-sq-tile ${idx === activeGame ? "is-active" : ""}" title="${g.title}">
+      // Style 2: Poster Focus (5-visible tall rounded cards centered)
+      const st1 = document.getElementById("ccStage1");
+      if (st1) {
+        st1.innerHTML = GAMES.map((g, idx) => `
+          <div id="cc1Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(266px, 56vw); height:min(342px, 68vw);">
+            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <p class="text-[11px] font-medium text-white/70 tabular-nums">${g.installed ? g.fps : "Cloud"}</p>
+              <p class="text-sm font-semibold tracking-tight truncate">${g.title}</p>
+            </div>
+          </div>
+        `).join("");
+        attachCenterSwipe(st1);
+      }
+
+      // Style 3: Hero + Rail (Centered wide card with in-card Play + PS scaling mini rail below)
+      const st2 = document.getElementById("ccStage2");
+      if (st2) {
+        st2.innerHTML = GAMES.map((g, idx) => `
+          <div id="cc2Card-${idx}" onclick="selectGame(${idx})" class="cc-card text-white" style="width:min(548px, 80vw); height:min(308px, 45vw);">
+            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/88 via-black/22 to-transparent"></div>
+            <div class="cc-inline-overlay absolute inset-x-0 bottom-0 p-6 flex flex-wrap items-end justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-white/65">${g.played}</p>
+                <h3 class="text-[26px] sm:text-[32px] font-semibold tracking-[-0.035em] leading-tight truncate">${g.title}</h3>
+                <p class="text-xs font-medium text-white/75 mt-0.5">${g.meta}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="event.stopPropagation()" class="tactile w-10 h-10 rounded-full bg-white/16 hover:bg-white/24 backdrop-blur-xl text-white inline-flex items-center justify-center cursor-pointer" aria-label="Tune">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                </button>
+                <button onclick="event.stopPropagation()" class="tactile px-6 py-2.5 rounded-full bg-white text-[#0b0d11] text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                  <span>${g.installed ? "Play" : "Install"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        attachCenterSwipe(st2);
+      }
+
+      // Centered PS Scaling Mini-Icon Rail (Style 3) + End "All Games" Tile
+      const miniRail = document.getElementById("psMiniRail");
+      if (miniRail) {
+        miniRail.innerHTML = GAMES.map((g, idx) => `
+          <button id="psMini-${idx}" onclick="selectGame(${idx})" class="ps-mini-tile ${idx === activeGame ? "is-active" : ""}" title="${g.title}">
             <img src="${g.art}" alt="${g.title}" class="w-full h-full object-cover" />
           </button>
-        `).join("") + allGamesBtnSq("w-[82px] h-[82px]", "rounded-[20px]", "bg-white/12 hover:bg-white/20 backdrop-blur-2xl text-white");
-        attachHorizontalWheel(topRail);
+        `).join("") + `
+          <button onclick="setHomeBrowse(true, true)" class="tactile shrink-0 w-[52px] h-[52px] rounded-[15px] cta-soft flex flex-col items-center justify-center gap-0.5 cursor-pointer" title="Browse and search all ${GAMES.length} games (/)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="opacity-80">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[10px] font-medium opacity-75">${GAMES.length}</span>
+          </button>`;
+        miniRail.addEventListener("wheel", (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            miniRail.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
       }
 
-      // 2. PS Bottom Scaling Wide Carousel
-      const botRail = document.getElementById("psBottomRail");
-      if (botRail) {
-        botRail.innerHTML = GAMES.map((g, idx) => `
-          <button id="psBot-${idx}" onclick="selectGame(${idx})" class="ps-wide-tile ${idx === activeGame ? "is-active" : ""} text-left">
-            <img src="${g.art}" alt="${g.title}" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/84 via-black/15 to-transparent"></div>
-            <span class="relative z-10 absolute bottom-2.5 left-3.5 right-3 text-xs font-semibold text-white truncate">${g.title}</span>
-          </button>
-        `).join("") + allGamesBtnSq("w-[116px] h-[82px]", "rounded-[20px]", "bg-white/12 hover:bg-white/20 backdrop-blur-2xl text-white");
-        attachHorizontalWheel(botRail);
-      }
-
-      // 3. PS Adaptive Deck Top Carousel (Dark & Light Native)
-      const adRail = document.getElementById("psAdaptRail");
-      if (adRail) {
-        adRail.innerHTML = GAMES.map((g, idx) => `
-          <button id="psAdp-${idx}" onclick="selectGame(${idx})" class="ps-sq-tile ${idx === activeGame ? "is-active" : ""}" title="${g.title}">
-            <img src="${g.art}" alt="${g.title}" class="w-full h-full object-cover" />
-          </button>
-        `).join("") + allGamesBtnSq("w-[74px] h-[74px]", "rounded-[18px]", "cta-soft");
-        attachHorizontalWheel(adRail);
-      }
+      // Flat Hairline Progress Segments (Style 1 & Style 2)
+      ["ccSegBar0", "ccSegBar1"].forEach(barId => {
+        const el = document.getElementById(barId);
+        if (!el) return;
+        el.innerHTML = GAMES.map((g, idx) => `
+          <button onclick="selectGame(${idx})" class="${barId}-seg cc-seg ${idx === activeGame ? "is-active" : ""}" aria-label="${g.title}" title="${g.title}"></button>
+        `).join("");
+      });
 
       syncHomeGameData(false);
       renderScrollableLibrary();
+    }
+
+    function layoutCenterCarousels() {
+      const vw = window.innerWidth;
+      const k = Math.max(0.62, Math.min(1, vw / 1220));
+      const n = GAMES.length;
+      const half = n / 2;
+
+      GAMES.forEach((_, i) => {
+        let d = i - activeGame;
+        if (d > half) d -= n;
+        if (d < -half) d += n;
+        const abs = Math.abs(d);
+        const sign = d < 0 ? -1 : 1;
+        const hideWrap = abs >= 4;
+
+        // Style 1: Wide 16:9 Center Stage
+        const c0 = document.getElementById("cc0Card-" + i);
+        if (c0) {
+          let tx = 0, sc = 1, op = 1, z = 30;
+          if (abs === 1) { tx = sign * 448 * k; sc = 0.76; op = 0.42; z = 20; }
+          else if (abs === 2) { tx = sign * 775 * k; sc = 0.58; op = 0.14; z = 10; }
+          else if (abs >= 3) { tx = sign * 980 * k; sc = 0.48; op = 0; z = 1; }
+          c0.style.transition = hideWrap ? "none" : "";
+          c0.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
+          c0.style.opacity = op;
+          c0.style.zIndex = z;
+          c0.style.pointerEvents = abs <= 2 ? "auto" : "none";
+          c0.classList.toggle("is-active", abs === 0);
+        }
+
+        // Style 2: Tall 5-Visible Poster Focus
+        const c1 = document.getElementById("cc1Card-" + i);
+        if (c1) {
+          let tx = 0, sc = 1, op = 1, z = 30;
+          if (abs === 1) { tx = sign * 268 * k; sc = 0.83; op = 0.56; z = 20; }
+          else if (abs === 2) { tx = sign * 492 * k; sc = 0.68; op = 0.24; z = 10; }
+          else if (abs >= 3) { tx = sign * 690 * k; sc = 0.54; op = 0; z = 1; }
+          c1.style.transition = hideWrap ? "none" : "";
+          c1.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
+          c1.style.opacity = op;
+          c1.style.zIndex = z;
+          c1.style.pointerEvents = abs <= 2 ? "auto" : "none";
+          c1.classList.toggle("is-active", abs === 0);
+        }
+
+        // Style 3: Wide Hero + Mini Rail
+        const c2 = document.getElementById("cc2Card-" + i);
+        if (c2) {
+          let tx = 0, sc = 1, op = 1, z = 30;
+          if (abs === 1) { tx = sign * 474 * k; sc = 0.76; op = 0.34; z = 20; }
+          else if (abs === 2) { tx = sign * 810 * k; sc = 0.58; op = 0.10; z = 10; }
+          else if (abs >= 3) { tx = sign * 1020 * k; sc = 0.48; op = 0; z = 1; }
+          c2.style.transition = hideWrap ? "none" : "";
+          c2.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
+          c2.style.opacity = op;
+          c2.style.zIndex = z;
+          c2.style.pointerEvents = abs <= 2 ? "auto" : "none";
+          c2.classList.toggle("is-active", abs === 0);
+        }
+
+        document.getElementById("psMini-" + i)?.classList.toggle("is-active", abs === 0);
+      });
+
+      document.querySelectorAll(".ccSegBar0-seg").forEach((s, i) => s.classList.toggle("is-active", i === activeGame));
+      document.querySelectorAll(".ccSegBar1-seg").forEach((s, i) => s.classList.toggle("is-active", i === activeGame));
     }
 
     function renderScrollableLibrary() {
@@ -3232,7 +3303,7 @@
       grid.innerHTML = matched.map(g => `
         <div onclick="pickFromLibrary(${g.idx})" class="lib-card ${g.idx === activeGame ? "is-selected" : ""} aspect-[16/10] flex flex-col justify-end p-4 text-white">
           <img src="${g.art}" alt="${g.title}" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/92 via-black/32 to-black/10"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/28 to-black/10"></div>
           <div class="relative z-10 flex items-end justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] font-medium text-white/65 tabular-nums truncate">${g.installed ? `${g.fps} · ${g.res}` : `Cloud · ${g.size}`}</p>
@@ -3272,15 +3343,13 @@
         if (!el) return;
         const on = k === next;
         el.classList.toggle("is-on", on);
-        el.classList.toggle("opacity-65", !on);
+        el.classList.toggle("muted", !on);
       });
       renderScrollableLibrary();
     }
 
     function setHomeBrowse(open, focusSearch = false) {
       homeBrowseOpen = open;
-      const sh = document.getElementById("sceneHome");
-      if (sh) sh.classList.toggle("is-browse-open", open);
       document.getElementById("psCarouselView")?.classList.toggle("is-on", !open);
       document.getElementById("psBrowseView")?.classList.toggle("is-on", open);
       updateViewSwitchThumb();
@@ -3300,68 +3369,46 @@
     }
 
     function scrollActiveTileIntoView() {
-      const ids = [`psTop-${activeGame}`, `psBot-${activeGame}`, `psAdp-${activeGame}`];
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      });
+      const el = document.getElementById(`psMini-${activeGame}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     }
 
     function syncHomeGameData(animate = false) {
       const g = GAMES[activeGame];
       const ctaWord = g.installed ? "Play" : "Install";
-      const apply = () => {
-        document.getElementById("homeHeroImg").src = g.art;
-        document.getElementById("ps2HeroImg").src = g.art;
+      const countText = `${activeGame + 1} / ${GAMES.length}`;
 
-        ["ps0", "ps1", "ps2"].forEach(p => {
-          document.getElementById(p + "Played").textContent = g.played;
-          document.getElementById(p + "Title").textContent = g.title;
-          document.getElementById(p + "Meta").textContent = g.meta;
-          document.getElementById(p + "PlayLabel").textContent = ctaWord;
-        });
-        const cnt = document.getElementById("ps0Counter");
-        if (cnt) cnt.textContent = `${activeGame + 1} of ${GAMES.length} · Press / to search`;
+      layoutCenterCarousels();
+
+      const applyCopy = () => {
+        document.getElementById("cc0Title").textContent = g.title;
+        document.getElementById("cc0Meta").textContent = `${g.meta} · ${g.played.split(" · ")[0]}`;
+        document.getElementById("cc0PlayLabel").textContent = ctaWord;
+        document.getElementById("cc0Count").textContent = countText;
+
+        document.getElementById("cc1Title").textContent = g.title;
+        document.getElementById("cc1Meta").textContent = g.meta;
+        document.getElementById("cc1PlayLabel").textContent = ctaWord;
+        document.getElementById("cc1Count").textContent = countText;
+
+        document.getElementById("cc2Count").textContent = countText;
       };
 
-      GAMES.forEach((_, i) => {
-        const on = i === activeGame;
-        document.getElementById("psTop-" + i)?.classList.toggle("is-active", on);
-        document.getElementById("psBot-" + i)?.classList.toggle("is-active", on);
-        document.getElementById("psAdp-" + i)?.classList.toggle("is-active", on);
-      });
-
       if (!animate) {
-        apply();
+        applyCopy();
         return;
       }
 
-      const imgs = ["homeHeroImg", "ps2HeroImg"].map(id => document.getElementById(id));
-      const copies = ["homeCopy0", "homeCopy1", "homeCopy2"].map(id => document.getElementById(id));
-      imgs.forEach(im => im?.classList.add("is-swapping"));
-      copies.forEach(cp => { if (cp) { cp.style.opacity = "0"; cp.style.transform = "translateY(10px)"; } });
-
+      const copies = ["ccCopy0", "ccCopy1"].map(id => document.getElementById(id));
+      copies.forEach(cp => { if (cp) { cp.style.opacity = "0"; cp.style.transform = "translateY(8px)"; } });
       setTimeout(() => {
-        apply();
-        imgs.forEach(im => im?.classList.remove("is-swapping"));
+        applyCopy();
         copies.forEach(cp => { if (cp) { cp.style.opacity = "1"; cp.style.transform = "translateY(0)"; } });
-      }, 160);
+      }, 130);
     }
 
     function selectHomeDir(idx) {
       activeHomeDir = idx;
-      const isAdaptive = idx === 2;
-      const sh = document.getElementById("sceneHome");
-      const bg = document.getElementById("psBackdropLayer");
-      const frame = document.getElementById("homeAppFrame");
-
-      if (sh) {
-        sh.classList.toggle("is-cinema-mode", !isAdaptive);
-        sh.classList.toggle("is-adaptive-mode", isAdaptive);
-      }
-      if (bg) bg.style.opacity = isAdaptive ? "0" : "1";
-      if (frame) frame.classList.toggle("text-white", !isAdaptive);
-
       [0, 1, 2].forEach(i => {
         const on = i === idx;
         document.getElementById("homeDir" + i)?.classList.toggle("is-active", on);
@@ -3371,6 +3418,7 @@
           btn.classList.toggle("muted", !on);
         }
       });
+      layoutCenterCarousels();
       requestAnimationFrame(() => {
         updateNavThumb();
         updateViewSwitchThumb();
@@ -3438,7 +3486,7 @@
       syncAllQRs(false);
     }
 
-    // Boot Prototype (Opens directly on PS-Style Carousel + Scrollable Searchable Library Switch!)
+    // Boot Prototype (Opens directly on Center-Locked PS Carousel + Scrollable Searchable Library Switch!)
     buildConceptStrip();
     buildQrPresetStrip();
     buildHomeCollections();
@@ -3455,6 +3503,7 @@
       updateStageThumb();
       updateNavThumb();
       updateViewSwitchThumb();
+      layoutCenterCarousels();
     });
   </script>
 </body>
