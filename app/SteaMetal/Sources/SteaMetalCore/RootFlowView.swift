@@ -132,9 +132,9 @@ public final class AppFlowModel {
 
     public func notifyControllerConnected(
         controller: HardwareControllerKind,
-        batteryPercent: Int,
+        batteryPercent: Int? = nil,
         connection: ControllerConnectionType,
-        separator: ControllerMetaSeparator = .cleanBreath
+        separator: ControllerMetaSeparator = .besideTitle
     ) {
         toastCenter.enqueueController(
             controller: controller,
