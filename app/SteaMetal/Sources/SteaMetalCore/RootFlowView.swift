@@ -147,17 +147,123 @@ public final class AppFlowModel {
         }
     }
 
-    public func launchGame(_ game: GameLibraryItem) {
-        let title = game.installed ? "Launching \(game.title)" : "Installing \(game.title)"
-        let subtitle = game.installed
-            ? "\(game.engineLabel) · \(game.fpsLabel) · \(game.resolutionLabel)"
-            : "Steam Cloud · \(game.sizeLabel) · \(game.engineLabel)"
-        toastCenter.enqueue(
-            kind: .launch,
-            title: title,
-            subtitle: subtitle,
-            actionLabel: "Stop"
+    @discardableResult
+    public func notifyControllerBatteryLow(
+        controller: HardwareControllerKind,
+        batteryPercent: Int
+    ) -> PopupToastItem {
+        toastCenter.presentBatteryLowToast(
+            controller: controller,
+            batteryPercent: batteryPercent
         )
+    }
+
+    @discardableResult
+    public func notifyProgress(
+        id: UUID = UUID(),
+        task: ProgressToastTask,
+        subject: String,
+        progress: Double,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil,
+        onAction: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let metadata = ProgressToastMetadata(
+            task: task,
+            subject: subject,
+            progress: progress,
+            gameCover: gameCover,
+            localArtworkURL: localArtworkURL
+        )
+        return toastCenter.upsertProgressToast(
+            id: id,
+            metadata: metadata,
+            onAction: onAction
+        )
+    }
+
+    @discardableResult
+    public func notifyProgress(
+        id: UUID = UUID(),
+        task: ProgressToastTask,
+        game: GameLibraryItem,
+        progress: Double,
+        onAction: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let resolvedAction: (@MainActor () -> Void)?
+        if let onAction {
+            resolvedAction = onAction
+        } else if task == .update {
+            resolvedAction = nil
+        } else {
+            resolvedAction = { [weak self] in
+                self?.launchGame(game)
+            }
+        }
+        return notifyProgress(
+            id: id,
+            task: task,
+            subject: game.title,
+            progress: progress,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL,
+            onAction: resolvedAction
+        )
+    }
+
+    @discardableResult
+    public func notifyGameLaunching(
+        id: UUID = UUID(),
+        game: GameLibraryItem,
+        phase: LaunchPhase = .starting,
+        onStop: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let metadata = LaunchToastMetadata(game: game, phase: phase)
+        return toastCenter.upsertLaunchToast(
+            id: id,
+            metadata: metadata,
+            onStop: onStop
+        )
+    }
+
+    @discardableResult
+    public func notifyGameLaunching(
+        id: UUID = UUID(),
+        gameTitle: String,
+        gameID: Int,
+        phase: LaunchPhase = .starting,
+        gameCover: GameCoverSpec? = nil,
+        onStop: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let metadata = LaunchToastMetadata(
+            gameTitle: gameTitle,
+            gameID: gameID,
+            phase: phase,
+            gameCover: gameCover
+        )
+        return toastCenter.upsertLaunchToast(
+            id: id,
+            metadata: metadata,
+            onStop: onStop
+        )
+    }
+
+    public func launchGame(_ game: GameLibraryItem) {
+        if game.installed {
+            notifyGameLaunching(game: game, phase: .starting)
+        } else {
+            notifyProgress(task: .install, game: game, progress: 0.0)
+        }
+    }
+
+    @discardableResult
+    public func notifyLibrarySynced(event: SyncToastEvent) -> PopupToastItem {
+        toastCenter.enqueueSync(event: event)
+    }
+
+    @discardableResult
+    public func notifyLibrarySynced(gameCount: Int? = nil) -> PopupToastItem {
+        notifyLibrarySynced(event: .library(gameCount: gameCount ?? games.count))
     }
 
     public func triggerLibrarySync(durationMs: Int = 880) {
@@ -167,20 +273,7 @@ public final class AppFlowModel {
             try? await Task.sleep(for: .milliseconds(durationMs))
             guard let self, !Task.isCancelled else { return }
             self.isLibrarySyncing = false
-            let count = self.games.count
-            let subtitle: String
-            if count == 0 {
-                subtitle = "0 Steam games"
-            } else if count == 1 {
-                subtitle = "1 Steam game up to date"
-            } else {
-                subtitle = "\(count) Steam games up to date"
-            }
-            self.toastCenter.enqueue(
-                kind: .sync,
-                title: "Library synced",
-                subtitle: subtitle
-            )
+            self.notifyLibrarySynced(event: .library(gameCount: self.games.count))
         }
     }
 
