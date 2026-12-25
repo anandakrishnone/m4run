@@ -661,14 +661,13 @@
       transform: translateY(0);
     }
 
-    /* Quiet Background Setup Rail (4 Flat 100% -> Tick -> Gone Animations) */
+    /* Quiet Background Setup Rail (Locked: Ring Draw -> Thugalgal Micro-Particle Dissolve) */
     .bg-rail {
       position: relative;
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
-      clip-path: inset(0 0 0 0);
-      transition: opacity 360ms var(--spring-expand), transform 440ms var(--spring-glide), clip-path 520ms var(--spring-glide);
+      transition: opacity 360ms var(--spring-expand), transform 440ms var(--spring-glide);
     }
     .bg-rail.is-visible {
       opacity: 1;
@@ -679,80 +678,58 @@
     .bg-rail-progress {
       transition: opacity 280ms ease, transform 380ms var(--spring-glide);
     }
-    .bg-rail-track {
-      transform-origin: right center;
-      transition: transform 420ms var(--spring-glide), opacity 280ms ease;
-    }
-
-    .bg-done-slot {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
+    .bg-rail.is-ticking .bg-rail-progress,
+    .bg-rail.is-dissolving .bg-rail-progress {
+      opacity: 0;
+      transform: translateX(12px);
       pointer-events: none;
     }
-    .bg-rail.anim-0 .bg-done-0,
-    .bg-rail.anim-1 .bg-done-1,
-    .bg-rail.anim-2 .bg-done-2 { display: flex; }
 
-    /* Shared tick stroke draw */
-    .bg-tick-path {
-      stroke-dasharray: 32;
-      stroke-dashoffset: 32;
-      transition: stroke-dashoffset 400ms var(--spring-glide);
+    .bg-done-ring {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      transform: translateY(-50%) scale(0.76);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease, transform 380ms var(--spring-glide);
     }
+    .bg-rail.is-ticking .bg-done-ring {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+    .bg-rail.is-dissolving .bg-done-ring {
+      opacity: 0;
+      transform: translateY(-50%) scale(1.03);
+      transition: opacity 150ms ease, transform 180ms ease;
+    }
+
     .bg-ring-path {
       stroke-dasharray: 68;
       stroke-dashoffset: 68;
       transition: stroke-dashoffset 460ms var(--spring-glide);
     }
-
-    /* 01 Ring Draw: bar retracts right -> hairline circle + tick draw -> scale vanish */
-    .bg-rail.anim-0.is-ticking .bg-rail-progress { opacity: 0; transform: translateX(12px); }
-    .bg-rail.anim-0 .bg-done-0 { opacity: 0; transform: scale(0.76); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
-    .bg-rail.anim-0.is-ticking .bg-done-0 { opacity: 1; transform: scale(1); }
-    .bg-rail.anim-0.is-ticking .bg-done-0 .bg-ring-path { stroke-dashoffset: 0; transition-delay: 40ms; }
-    .bg-rail.anim-0.is-ticking .bg-done-0 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 160ms; }
-    .bg-rail.anim-0.is-gone { opacity: 0; transform: scale(0.68); }
-
-    /* 02 Inline Swap: bar sweeps right to 0, 100% lifts, lone crisp tick glides in -> lift vanish */
-    .bg-rail.anim-1.is-ticking .bg-rail-meta { opacity: 0; transform: translateY(-6px); transition: opacity 240ms ease, transform 320ms var(--spring-glide); }
-    .bg-rail.anim-1.is-ticking .bg-rail-track { transform: scaleX(0); opacity: 0.2; }
-    .bg-rail.anim-1 .bg-done-1 { opacity: 0; transform: translateY(8px); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
-    .bg-rail.anim-1.is-ticking .bg-done-1 { opacity: 1; transform: translateY(0); }
-    .bg-rail.anim-1.is-ticking .bg-done-1 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 110ms; }
-    .bg-rail.anim-1.is-gone { opacity: 0; transform: translateY(-6px); }
-
-    /* 03 Capsule Collapse: bar morphs into soft flat tonal pill [tick Ready] -> contract vanish */
-    .bg-rail.anim-2.is-ticking .bg-rail-progress { opacity: 0; transform: scale(0.95); }
-    .bg-rail.anim-2 .bg-done-2 { opacity: 0; transform: scale(0.88); transition: opacity 260ms ease, transform 380ms var(--spring-glide); }
-    .bg-rail.anim-2.is-ticking .bg-done-2 { opacity: 1; transform: scale(1); }
-    .bg-rail.anim-2.is-ticking .bg-done-2 .bg-tick-path { stroke-dashoffset: 0; transition-delay: 100ms; }
-    .bg-rail.anim-2.is-gone { opacity: 0; transform: scale(0.90); }
-    .bg-ready-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
+    .bg-tick-path {
+      stroke-dasharray: 32;
+      stroke-dashoffset: 32;
+      transition: stroke-dashoffset 380ms var(--spring-glide);
     }
-    .theme-dark .bg-ready-pill { background: rgba(255, 255, 255, 0.08); color: #f4f5f7; }
-    .theme-light .bg-ready-pill { background: rgba(16, 18, 23, 0.065); color: #101217; }
+    .bg-rail.is-ticking .bg-ring-path,
+    .bg-rail.is-dissolving .bg-ring-path { stroke-dashoffset: 0; transition-delay: 40ms; }
+    .bg-rail.is-ticking .bg-tick-path,
+    .bg-rail.is-dissolving .bg-tick-path { stroke-dashoffset: 0; transition-delay: 165ms; }
 
-    /* 04 Mask Wipe: inline tick draws beside 100%, then clean left-to-right mask wipe */
-    .bg-inline-tick {
-      display: inline-flex;
-      width: 0;
-      overflow: hidden;
-      opacity: 0;
-      transition: width 280ms var(--spring-glide), opacity 220ms ease;
+    /* Retina Thugalgal Micro-Particle Canvas Anchored Over Ring+Tick */
+    .thugal-canvas {
+      position: absolute;
+      right: -28px;
+      bottom: -14px;
+      width: 112px;
+      height: 88px;
+      pointer-events: none;
     }
-    .bg-rail.anim-3.is-ticking .bg-inline-tick { width: 16px; opacity: 1; }
-    .bg-rail.anim-3.is-ticking .bg-inline-tick .bg-tick-path { stroke-dashoffset: 0; transition-delay: 80ms; }
-    .bg-rail.anim-3.is-gone { clip-path: inset(0 0 0 100%); opacity: 0; transform: translateY(0); }
 
     /* Bottom Flat Hairline Step Indicator (Zero dots, zero boxes) */
     .sp-seg {
@@ -1256,26 +1233,12 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat 100%-to-Tick Animation Switcher (Final First-Launch Polish) -->
+      <!-- Clean Preview Controls (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
-        <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectDoneAnim(0)" id="animBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Ring Draw
-          </button>
-          <button onclick="selectDoneAnim(1)" id="animBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Inline Swap
-          </button>
-          <button onclick="selectDoneAnim(2)" id="animBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Capsule
-          </button>
-          <button onclick="selectDoneAnim(3)" id="animBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Mask Wipe
-          </button>
-        </div>
-        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 89% -> 100% -> tick -> gone">
+        <button onclick="previewDoneAnim()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 89% -> 100% -> Ring Draw -> Thugalgal dissolve">
           Test 100%
         </button>
-        <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full 17s flow from Welcome (R)">
+        <button onclick="replayFromWelcome()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full locked flow from Welcome (R)">
           From Welcome
         </button>
       </div>
@@ -1414,49 +1377,28 @@
               <button onclick="startParallelSignIn()" id="c3Seg2" class="sp-seg is-current" aria-label="Sign in"></button>
             </div>
 
-            <!-- Quiet Background Setup Bar (4 Flat 100% -> Tick -> Gone Animations) -->
-            <div id="c3BgBarWrap" class="bg-rail anim-0 is-visible w-full sm:w-64 h-[30px] flex items-center">
+            <!-- Quiet Background Setup Bar (Locked: 100% -> Ring Draw -> Thugalgal Micro-Particle Dissolve) -->
+            <div id="c3BgBarWrap" class="bg-rail is-visible w-full sm:w-64 h-[30px] flex items-center">
               <div class="bg-rail-progress w-full space-y-1.5">
-                <div class="bg-rail-meta flex items-center justify-between text-xs font-medium muted">
+                <div class="flex items-center justify-between text-xs font-medium muted">
                   <span id="c3BgText">Preparing Metal</span>
-                  <span class="inline-flex items-center gap-1.5">
-                    <span id="c3BgPct" class="tabular-nums">0%</span>
-                    <span class="bg-inline-tick items-center justify-center">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </span>
-                  </span>
+                  <span id="c3BgPct" class="tabular-nums">0%</span>
                 </div>
-                <div class="bg-rail-track hair-track w-full">
+                <div class="hair-track w-full">
                   <div id="c3BgBar" class="hair-fill is-live-raf is-working"></div>
                 </div>
               </div>
 
-              <!-- 01 Ring Draw -->
-              <div class="bg-done-slot bg-done-0">
+              <!-- Locked Ring Draw Checkmark -->
+              <div class="bg-done-ring">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <circle class="bg-ring-path" cx="12" cy="12" r="10.2" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" transform="rotate(-90 12 12)"/>
+                  <circle class="bg-ring-path" cx="12" cy="12" r="10.2" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.5" transform="rotate(-90 12 12)"/>
                   <path class="bg-tick-path" d="M7.5 12.3L10.6 15.4L16.8 9.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
 
-              <!-- 02 Inline Swap (Pure Lone Tick) -->
-              <div class="bg-done-slot bg-done-1">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-                  <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- 03 Capsule Collapse -->
-              <div class="bg-done-slot bg-done-2">
-                <span class="bg-ready-pill">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                    <path class="bg-tick-path" d="M5 12.5L9.8 17.3L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span>Ready</span>
-                </span>
-              </div>
+              <!-- Thugalgal Micro-Particle Dissolve Canvas (Retina 2x) -->
+              <canvas id="thugalCanvas" class="thugal-canvas" width="224" height="176"></canvas>
             </div>
           </div>
 
@@ -1635,8 +1577,7 @@
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeDoneAnim = 0; // 0: Ring Draw, 1: Inline Swap, 2: Capsule, 3: Mask Wipe
-    let activeInputStyle = 0; // 0: Grouped, 1: Inline >, 2: Hairlines, 3: Pills, 4: Outlines
+    let thugalRafId = null;
     let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
@@ -2223,9 +2164,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectDoneAnim((activeDoneAnim + 1) % 4);
-        if (e.key === "ArrowLeft") selectDoneAnim((activeDoneAnim + 3) % 4);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
+        if (e.key === "t" || e.key === "T") previewDoneAnim();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
           else if (c3CurrentPhase === 2) handleSteamApproved();
@@ -2253,6 +2193,15 @@
       if (bgRafId !== null) {
         cancelAnimationFrame(bgRafId);
         bgRafId = null;
+      }
+      if (thugalRafId !== null) {
+        cancelAnimationFrame(thugalRafId);
+        thugalRafId = null;
+      }
+      const tc = document.getElementById("thugalCanvas");
+      if (tc) {
+        const ctx = tc.getContext("2d");
+        ctx.clearRect(0, 0, tc.width, tc.height);
       }
     }
 
@@ -2350,24 +2299,128 @@
       animateEyeTo(willShow ? 1 : 0);
     }
 
-    function selectDoneAnim(idx) {
-      activeDoneAnim = idx;
-      const bgWrap = document.getElementById("c3BgBarWrap");
-      bgWrap.classList.remove("anim-0", "anim-1", "anim-2", "anim-3");
-      bgWrap.classList.add("anim-" + idx);
-      [0, 1, 2, 3].forEach(i => {
-        const btn = document.getElementById("animBtn" + i);
-        btn.classList.toggle("is-on", i === idx);
-        btn.classList.toggle("muted", i !== idx);
-      });
-      previewDoneAnim();
-    }
-
     // Paint initial locked Tuck Lid eye right on load
     paintEyes(0);
 
+    // Thugalgal (Micro-Particle Stardust Dissolve) right off the Ring + Checkmark Geometry
+    function runThugalgalDissolve() {
+      const canvas = document.getElementById("thugalCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = 2;
+      const W = 112;
+      const H = 88;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Ring center mapped cleanly inside canvas (bg-done-ring is 24x24 at right:0, center-y of 30px wrap; canvas is right:-28, bottom:-14)
+      const cx = W - 28 - 12; // 72
+      const cy = H - 14 - 15; // 59
+      const particles = [];
+
+      // 1. Sample 48 fine dust particles exactly around the r=10.2 ring circumference
+      for (let i = 0; i < 48; i++) {
+        const ang = (i / 48) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+        const rad = 10.2 + (Math.random() - 0.5) * 1.1;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        // Right/top grains lift off slightly earlier for a natural breeze erosion feel
+        const waveDelay = Math.max(0, ((cx + 12 - px) * 4.5) + Math.random() * 110);
+        particles.push({
+          x: px, y: py,
+          vx: 0.35 + Math.random() * 1.15,
+          vy: -(0.22 + Math.random() * 0.95),
+          r: 0.72 + Math.random() * 0.75,
+          alpha: 0.42 + Math.random() * 0.34,
+          delay: waveDelay,
+          life: 620 + Math.random() * 440,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.008 + Math.random() * 0.01
+        });
+      }
+
+      // 2. Sample 32 crisp brighter grains exactly along the two checkmark segments
+      // Segment A: (7.5, 12.3) -> (10.6, 15.4)  |  Segment B: (10.6, 15.4) -> (16.8, 9.2)
+      const segs = [
+        [7.5, 12.3, 10.6, 15.4, 12],
+        [10.6, 15.4, 16.8, 9.2, 20]
+      ];
+      for (const [x1, y1, x2, y2, count] of segs) {
+        for (let i = 0; i < count; i++) {
+          const u = i / Math.max(1, count - 1);
+          const px = (cx - 12) + x1 + (x2 - x1) * u + (Math.random() - 0.5) * 0.8;
+          const py = (cy - 12) + y1 + (y2 - y1) * u + (Math.random() - 0.5) * 0.8;
+          const waveDelay = Math.max(0, ((cx + 12 - px) * 5.0) + Math.random() * 90);
+          particles.push({
+            x: px, y: py,
+            vx: 0.42 + Math.random() * 1.30,
+            vy: -(0.30 + Math.random() * 1.10),
+            r: 0.85 + Math.random() * 0.85,
+            alpha: 0.82 + Math.random() * 0.18,
+            delay: waveDelay,
+            life: 660 + Math.random() * 460,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 0.009 + Math.random() * 0.01
+          });
+        }
+      }
+
+      const rgb = isDark ? "244, 245, 247" : "16, 18, 23";
+      const startTime = performance.now();
+      let prevTime = startTime;
+
+      function frame(now) {
+        const dt = Math.min(32, now - prevTime) / 16.67;
+        prevTime = now;
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, W, H);
+
+        let alive = 0;
+        for (const p of particles) {
+          if (elapsed < p.delay) {
+            // Still anchored briefly before detaching into the breeze
+            ctx.fillStyle = `rgba(${rgb}, ${p.alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            alive++;
+            continue;
+          }
+          const age = elapsed - p.delay;
+          if (age >= p.life) continue;
+          const prog = age / p.life;
+          // Gentle organic breeze drift + curl
+          p.x += (p.vx + Math.sin(age * p.wobbleSpeed + p.wobble) * 0.18) * dt;
+          p.y += (p.vy + Math.cos(age * p.wobbleSpeed + p.wobble) * 0.14) * dt;
+          p.vx *= Math.pow(0.985, dt);
+          p.vy *= Math.pow(0.988, dt);
+
+          const fade = Math.pow(1 - prog, 1.55);
+          const rad = p.r * (1 - prog * 0.65);
+          if (rad > 0.12 && fade > 0.01) {
+            ctx.fillStyle = `rgba(${rgb}, ${(p.alpha * fade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+            alive++;
+          }
+        }
+
+        if (alive > 0) {
+          thugalRafId = requestAnimationFrame(frame);
+        } else {
+          thugalRafId = null;
+          ctx.clearRect(0, 0, W, H);
+          document.getElementById("c3BgBarWrap").classList.remove("is-visible", "is-ticking", "is-dissolving");
+        }
+      }
+
+      thugalRafId = requestAnimationFrame(frame);
+    }
+
     function previewDoneAnim() {
-      startParallelSignIn(15500);
+      startParallelSignIn(15700);
     }
 
     // Real M4 17.1s cold-setup asymptotic curve (wineboot 16.77s + regedit 0.23s + DXMT 0.08s)
@@ -2427,8 +2480,8 @@
       const cs2 = document.getElementById("c3CatchStep2");
 
       [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
-      bgWrap.classList.remove("is-ticking", "is-gone", "anim-0", "anim-1", "anim-2", "anim-3");
-      bgWrap.classList.add("anim-" + activeDoneAnim, "is-visible");
+      bgWrap.classList.remove("is-ticking", "is-dissolving");
+      bgWrap.classList.add("is-visible");
       void bgWrap.offsetWidth;
       bgBar.style.width = "0%";
       bgBar.classList.add("is-working");
@@ -2453,12 +2506,13 @@
 
         if (st.done) {
           bgBar.classList.remove("is-working");
+          // Phase 1: Ring + Checkmark draw cleanly
           bgWrap.classList.add("is-ticking");
-          const holdMs = activeDoneAnim === 3 ? 620 : 880;
+          // Phase 2: Hold briefly on completed tick, then dissolve into fine Thugalgal particles!
           timers.push(setTimeout(() => {
-            bgWrap.classList.add("is-gone");
-            bgWrap.classList.remove("is-visible");
-          }, holdMs));
+            bgWrap.classList.add("is-dissolving");
+            runThugalgalDissolve();
+          }, 760));
         } else if (st.stage === 1) {
           bgText.textContent = "Mapping controllers";
         } else if (st.stage === 2) {
@@ -2509,7 +2563,7 @@
     }
 
     function resetActiveOnb() {
-      startParallelSignIn();
+      previewDoneAnim();
     }
 
     function setLiveScene(id) {
