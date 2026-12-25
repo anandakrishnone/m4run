@@ -323,20 +323,40 @@
       background: linear-gradient(90deg, transparent, rgba(245, 246, 248, 0.55), transparent);
     }
 
-    /* Pure Flat Ceramic QR Surface (Zero Harsh Glow, Zero Drop Shadow, Zero Laser) */
+    /* Pure Flat QR Frame Wrapper (Surface styling controlled dynamically by QR Lab) */
     .qr-tile {
       position: relative;
-      background: #eef0f4;
-      border-radius: 22px;
-      overflow: hidden;
-      transition: transform 280ms var(--spring-tactile), background-color 240ms ease;
-    }
-    .theme-light .qr-tile {
-      background: #ffffff;
-      border: 1px solid rgba(16, 18, 23, 0.10);
+      border-radius: 24px;
+      overflow: visible;
+      transition: transform 280ms var(--spring-tactile);
     }
     .qr-tile:hover { transform: scale(1.018); }
     .qr-tile:active { transform: scale(0.975); }
+
+    /* QR Lab Studio Preset Cards (Pure Flat, Zero Shadows) */
+    .qr-preset-card {
+      position: relative;
+      border-radius: 22px;
+      transition: transform 260ms var(--spring-tactile), background-color 220ms ease, border-color 220ms ease;
+      cursor: pointer;
+    }
+    .qr-preset-card:active { transform: scale(0.97); }
+    .theme-dark .qr-preset-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .theme-dark .qr-preset-card.is-active {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .theme-light .qr-preset-card {
+      background: rgba(16, 18, 23, 0.03);
+      border: 1px solid rgba(16, 18, 23, 0.06);
+    }
+    .theme-light .qr-preset-card.is-active {
+      background: #ffffff;
+      border-color: rgba(16, 18, 23, 0.24);
+    }
 
     /* Composition 01: Full-Bleed Edge-to-Edge Split Matte Backdrop */
     .split-backdrop {
@@ -678,8 +698,11 @@
     <div class="fixed top-4 right-5 z-50 flex items-center gap-2">
       <div class="relative flex items-center p-1 rounded-full glass">
         <div id="stageThumb" class="stage-thumb"></div>
-        <button onclick="enterLogoStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
+        <button onclick="enterLogoStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           Logo
+        </button>
+        <button onclick="enterQRStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
+          QR
         </button>
         <button onclick="enterOnboarding()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           First Launch
@@ -865,9 +888,116 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 1: FIRST-TIME LAUNCH (LOCKED WELCOME + PARALLEL SIGN-IN)   -->
+    <!-- SCENE 1: QR DESIGN STUDIO (6 FLAT STEAM QR VARIATIONS + CONTROLS)-->
     <!-- ================================================================ -->
-    <div id="sceneOnboarding" class="scene is-live">
+    <div id="sceneQR" class="scene is-live overflow-y-auto">
+      <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-8 gap-7">
+
+        <!-- Minimal Top Header -->
+        <div class="flex items-center gap-3">
+          <div id="qrTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
+          <div class="flex items-baseline gap-2.5">
+            <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
+            <span class="text-xs muted">Steam QR Design Studio</span>
+          </div>
+        </div>
+
+        <!-- Center Stage: Left Hero QR + Live Controls | Right In-Context Sign-In Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto">
+
+          <!-- Left 7 cols: Enlarged Hero QR + Name + Mix & Match Ingredient Pills -->
+          <div class="lg:col-span-7 flex flex-col sm:flex-row items-center sm:items-start gap-8 sm:gap-10">
+            <div class="shrink-0 flex flex-col items-center gap-4">
+              <div id="qrHeroMount" class="w-[236px] h-[236px] hero-icon-swap"></div>
+              <span id="qrIndexTag" class="text-xs font-medium muted tracking-[0.12em] uppercase">01 of 06</span>
+            </div>
+
+            <div class="flex-1 space-y-5 text-center sm:text-left">
+              <div class="space-y-1.5">
+                <h1 id="qrTitleLabel" class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.038em] leading-tight">Liquid Ceramic</h1>
+                <p id="qrDescLabel" class="text-sm muted leading-relaxed max-w-sm">
+                  Continuous merged rounded modules with squircle finder eyes and an authentic centered Steam emblem on calm matte ceramic.
+                </p>
+              </div>
+
+              <!-- Live Flat Mix & Match Controls -->
+              <div class="space-y-2.5 pt-1">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span class="text-xs muted w-14 text-left">Surface</span>
+                  <div class="inline-flex items-center p-0.5 rounded-full glass">
+                    <button onclick="setQrOpt('surface','ceramic')" id="qSurf_ceramic" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Ceramic</button>
+                    <button onclick="setQrOpt('surface','obsidian')" id="qSurf_obsidian" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Obsidian</button>
+                    <button onclick="setQrOpt('surface','pure')" id="qSurf_pure" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Pure</button>
+                    <button onclick="setQrOpt('surface','frame')" id="qSurf_frame" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Framed</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span class="text-xs muted w-14 text-left">Modules</span>
+                  <div class="inline-flex items-center p-0.5 rounded-full glass">
+                    <button onclick="setQrOpt('modules','connected')" id="qMod_connected" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Connected</button>
+                    <button onclick="setQrOpt('modules','dots')" id="qMod_dots" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Dots</button>
+                    <button onclick="setQrOpt('modules','crisp')" id="qMod_crisp" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Crisp</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span class="text-xs muted w-14 text-left">Eyes</span>
+                  <div class="inline-flex items-center p-0.5 rounded-full glass">
+                    <button onclick="setQrOpt('eyes','squircle')" id="qEye_squircle" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Squircle</button>
+                    <button onclick="setQrOpt('eyes','round')" id="qEye_round" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Round</button>
+                    <button onclick="setQrOpt('eyes','sharp')" id="qEye_sharp" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Sharp</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span class="text-xs muted w-14 text-left">Steam</span>
+                  <div class="inline-flex items-center p-0.5 rounded-full glass">
+                    <button onclick="setQrOpt('badge','mono')" id="qBdg_mono" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Solid</button>
+                    <button onclick="setQrOpt('badge','navy')" id="qBdg_navy" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Navy</button>
+                    <button onclick="setQrOpt('badge','ring')" id="qBdg_ring" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Ring</button>
+                    <button onclick="setQrOpt('badge','ghost')" id="qBdg_ghost" class="opt-pill px-3 py-1 rounded-full text-xs font-medium cursor-pointer">Open</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="enterOnboarding()" class="tactile btn-chev cta-solid pl-6 pr-5 py-3 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <span>Test in Sign In</span>
+                  <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 cols: Live In-Context Sign-In Preview (See how QR feels with inputs) -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="w-full max-w-[300px] flex flex-col items-center space-y-4">
+              <p class="text-[20px] font-semibold tracking-[-0.03em] leading-none">Sign in with Steam</p>
+              <div id="qrContextMount" class="w-[152px] h-[152px]"></div>
+              <div class="w-full space-y-2 pt-0.5 pointer-events-none opacity-85">
+                <div class="sp-tonal-input !py-2.5 !px-4 !text-xs muted">Account name</div>
+                <div class="sp-tonal-input !py-2.5 !px-4 !text-xs muted">Password</div>
+              </div>
+              <div class="cta-solid w-full py-2.5 rounded-full text-xs font-semibold text-center pointer-events-none">
+                Sign in
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom 6-Up Studio Preset Gallery Strip -->
+        <div id="qrPresetStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- SCENE 2: FIRST-TIME LAUNCH (LOCKED WELCOME + PARALLEL SIGN-IN)   -->
+    <!-- ================================================================ -->
+    <div id="sceneOnboarding" class="scene">
 
       <!-- Floating Flat Sign-In Variation Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
@@ -929,7 +1059,7 @@
                     Sign in with Steam
                   </h2>
 
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[174px] h-[174px] p-3.5 cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
+                  <button onclick="handleSteamApproved()" class="qr-tile w-[174px] h-[174px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
                     <div class="qr-mount w-full h-full"></div>
                   </button>
 
@@ -958,14 +1088,8 @@
                     Sign in <span class="muted">with Steam.</span>
                   </h2>
 
-                  <button onclick="handleSteamApproved()" class="vf-frame cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
-                    <span class="vf-corner vf-tl"></span>
-                    <span class="vf-corner vf-tr"></span>
-                    <span class="vf-corner vf-bl"></span>
-                    <span class="vf-corner vf-br"></span>
-                    <div class="qr-tile w-[152px] h-[152px] p-3 !rounded-[18px]">
-                      <div class="qr-mount w-full h-full"></div>
-                    </div>
+                  <button onclick="handleSteamApproved()" class="qr-tile w-[158px] h-[158px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
+                    <div class="qr-mount w-full h-full"></div>
                   </button>
 
                   <div class="w-full space-y-4">
@@ -995,7 +1119,7 @@
                     Sign in with Steam
                   </h2>
 
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[166px] h-[166px] p-3 cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
+                  <button onclick="handleSteamApproved()" class="qr-tile w-[166px] h-[166px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
                     <div class="qr-mount w-full h-full"></div>
                   </button>
 
@@ -1026,7 +1150,7 @@
                     Sign in with Steam
                   </h2>
 
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[184px] h-[184px] p-3.5 cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
+                  <button onclick="handleSteamApproved()" class="qr-tile w-[184px] h-[184px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
                     <div class="qr-mount w-full h-full"></div>
                   </button>
 
@@ -1309,11 +1433,11 @@
       }
     ];
 
-    let activeStage = 1; // Open directly on Unified Sign-In (Locked Welcome + Parallel Setup)
+    let activeStage = 1; // 0: Logo, 1: QR Studio (Active!), 2: First Launch, 3: Home
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeSignInLayout = 0; // 0: Split Hairline, 1: Tonal Duo, 2: Pure Open
+    let activeSignInLayout = 0; // 0: Pure Center, 1: Spatial Left, 2: Concentric Pillar, 3: Swiss Inline
     let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
@@ -1441,68 +1565,365 @@
     document.getElementById("dockImg0").src = GAMES[0].art;
     document.getElementById("dockImg1").src = GAMES[1].art;
 
-    // Precision 21x21 Rounded-Dot QR with Authentic Finder Eyes & Center Steam Mark
-    function buildPrecisionQR() {
-      const N = 21;
-      // Deterministic realistic data pattern (21x21, avoids finder + center badge area)
-      const rows = [
-        "000000001011000000000",
-        "000000000101100000000",
-        "000000001100100000000",
-        "000000000010100000000",
-        "000000001011000000000",
-        "000000000110100000000",
-        "000000001010100000000",
-        "000000000100100000000",
-        "101101101000011010110",
-        "010110010000001101001",
-        "110010100000000110101",
-        "001101010000001001110",
-        "101011001000010110011",
-        "000000001101001011001",
-        "000000000110110100110",
-        "000000001001011011010",
-        "000000001110100101101",
-        "000000000011011010010",
-        "000000001101001101101",
-        "000000000100110010110",
-        "000000001011011101001"
-      ];
-      let dots = "";
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          // Keep 8x8 finder corners clear & 5x5 center badge clear
-          const inTL = r < 8 && c < 8;
-          const inTR = r < 8 && c >= N - 8;
-          const inBL = r >= N - 8 && c < 8;
-          const inCenter = r >= 8 && r <= 12 && c >= 8 && c <= 12;
-          if (inTL || inTR || inBL || inCenter) continue;
-          if (rows[r][c] === "1") {
-            const cx = (c * 10 + 5);
-            const cy = (r * 10 + 5);
-            dots += `<circle cx="${cx}" cy="${cy}" r="3.9"/>`;
+    // =========================================================================
+    // PARAMETRIC PRECISION STEAM QR DESIGN SYSTEM (6 STUDIO PRESETS + MIXING)
+    // =========================================================================
+    const QR_PRESETS = [
+      {
+        index: "01",
+        name: "Liquid Ceramic",
+        short: "Liquid",
+        surface: "ceramic",
+        modules: "connected",
+        eyes: "squircle",
+        badge: "mono",
+        desc: "Organic fused rounded pills with smooth squircle finder eyes and an authentic solid Steam emblem on calm matte ceramic."
+      },
+      {
+        index: "02",
+        name: "Obsidian Native",
+        short: "Obsidian",
+        surface: "obsidian",
+        modules: "connected",
+        eyes: "squircle",
+        badge: "mono",
+        desc: "Zero white square in dark mode. Crisp white fused QR modules sit directly on a flat obsidian surface with a whisper 1px rim."
+      },
+      {
+        index: "03",
+        name: "Swiss Circles",
+        short: "Swiss Dots",
+        surface: "ceramic",
+        modules: "dots",
+        eyes: "round",
+        badge: "ring",
+        desc: "Pure mathematical dot grid paired with concentric circular finder eyes and a hairline-ring Steam center mark."
+      },
+      {
+        index: "04",
+        name: "Viewfinder Navy",
+        short: "Viewfinder",
+        surface: "frame",
+        modules: "connected",
+        eyes: "squircle",
+        badge: "navy",
+        desc: "Optical 4-corner viewfinder brackets framing fused ceramic modules with a subtle flat Steam Navy medallion at center."
+      },
+      {
+        index: "05",
+        name: "Architectural",
+        short: "Crisp",
+        surface: "pure",
+        modules: "crisp",
+        eyes: "sharp",
+        badge: "ghost",
+        desc: "High-precision micro-rounded tiles, architectural finder eyes, and an open borderless Steam piston floating directly in negative space."
+      },
+      {
+        index: "06",
+        name: "Dark Dot Matrix",
+        short: "Dark Dots",
+        surface: "obsidian",
+        modules: "dots",
+        eyes: "round",
+        badge: "ring",
+        desc: "Braun-inspired dark-native circular dot matrix with concentric circular eyes and an open circular Steam ring."
+      }
+    ];
+
+    let activeQrIdx = 0;
+    let qrCfg = { ...QR_PRESETS[0] };
+
+    // Realistic 25x25 Version-2 QR matrix (7x7 finder corners, timing track, 7x7 center emblem reserve)
+    const QR_MATRIX = [
+      "0000000010110100100000000",
+      "0000000001001101000000000",
+      "0000000011010011100000000",
+      "0000000000111010000000000",
+      "0000000010101101100000000",
+      "0000000001100100100000000",
+      "0000000010101010100000000",
+      "0000000001010011000000000",
+      "1011011011001010110101101",
+      "0100101100000000101100110",
+      "1101100100000000011010011",
+      "0011011000000000110011010",
+      "1010110100000000010100101",
+      "0110011000000000101110110",
+      "1001101100000000011001011",
+      "0110100100000000110110100",
+      "1101011010110101001011011",
+      "0000000011001011101100101",
+      "0000000001101100010110110",
+      "0000000010010110111001001",
+      "0000000011101001010110110",
+      "0000000000110110101101011",
+      "0000000011010011010011100",
+      "0000000001001100101100101",
+      "0000000010110111011011010"
+    ];
+
+    function renderSteamQR(cfg, uid) {
+      const N = 25;
+      const cell = 10; // 250x250 inner grid, padded to 290x290 (20px quiet zone)
+      const pad = 20;
+      const total = N * cell + pad * 2; // 290
+
+      const isObsidian = cfg.surface === "obsidian";
+      const isPure = cfg.surface === "pure";
+      const isFrame = cfg.surface === "frame";
+
+      const bgFill = isObsidian ? "#141720" : (isPure ? "#ffffff" : "#eef0f4");
+      const fgFill = isObsidian ? "#f4f5f7" : "#101217";
+      const outerStroke = isObsidian ? "rgba(255,255,255,0.12)" : "rgba(16,18,23,0.10)";
+      const rxOuter = isFrame ? 26 : 30;
+
+      // Helper to test active data cell
+      const isDataCell = (r, c) => {
+        if (r < 0 || c < 0 || r >= N || c >= N) return false;
+        const inTL = r < 8 && c < 8;
+        const inTR = r < 8 && c >= N - 8;
+        const inBL = r >= N - 8 && c < 8;
+        const inCenter = r >= 9 && r <= 15 && c >= 9 && c <= 15;
+        if (inTL || inTR || inBL || inCenter) return false;
+        return QR_MATRIX[r][c] === "1";
+      };
+
+      // Build modules
+      let modSvg = "";
+      if (cfg.modules === "dots") {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!isDataCell(r, c)) continue;
+            const cx = pad + c * cell + 5;
+            const cy = pad + r * cell + 5;
+            modSvg += `<circle cx="${cx}" cy="${cy}" r="3.85"/>`;
+          }
+        }
+      } else if (cfg.modules === "crisp") {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!isDataCell(r, c)) continue;
+            const x = pad + c * cell + 0.9;
+            const y = pad + r * cell + 0.9;
+            modSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="8.2" height="8.2" rx="2.1"/>`;
+          }
+        }
+      } else {
+        // Connected fused organic pills: rounded node + crisp bridges to adjacent active neighbors
+        const inset = 0.85;
+        const w = cell - inset * 2; // 8.3
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!isDataCell(r, c)) continue;
+            const x = pad + c * cell + inset;
+            const y = pad + r * cell + inset;
+            modSvg += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" rx="4.15"/>`;
+            if (isDataCell(r, c + 1)) {
+              modSvg += `<rect x="${(x + w * 0.5).toFixed(2)}" y="${y.toFixed(2)}" width="${cell}" height="${w.toFixed(2)}"/>`;
+            }
+            if (isDataCell(r + 1, c)) {
+              modSvg += `<rect x="${x.toFixed(2)}" y="${(y + w * 0.5).toFixed(2)}" width="${w.toFixed(2)}" height="${cell}"/>`;
+            }
           }
         }
       }
-      const finder = (x, y) => `
-        <rect x="${x + 5}" y="${y + 5}" width="60" height="60" rx="16" fill="none" stroke="currentColor" stroke-width="10"/>
-        <rect x="${x + 21}" y="${y + 21}" width="28" height="28" rx="8"/>`;
 
-      return `<svg viewBox="0 0 210 210" class="w-full h-full text-[#101217]" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-        ${finder(0, 0)}
-        ${finder(140, 0)}
-        ${finder(0, 140)}
-        ${dots}
-        <!-- Clean Centered Steam Crank Emblem -->
-        <circle cx="105" cy="105" r="22" fill="#101217"/>
-        <circle cx="112.5" cy="96.5" r="6.2" fill="none" stroke="#eef0f4" stroke-width="2.6"/>
-        <circle cx="112.5" cy="96.5" r="2.6" fill="#eef0f4"/>
-        <circle cx="98.5" cy="112.5" r="4.8" fill="none" stroke="#eef0f4" stroke-width="2.4"/>
-        <line x1="102" y1="109" x2="108" y2="101.5" stroke="#eef0f4" stroke-width="4.2" stroke-linecap="round"/>
+      // Build 3 corner finder eyes (7x7 cells = 70x70)
+      const eyePositions = [[0, 0], [18, 0], [0, 18]];
+      let eyesSvg = "";
+      for (const [ec, er] of eyePositions) {
+        const ox = pad + ec * cell;
+        const oy = pad + er * cell;
+        if (cfg.eyes === "round") {
+          eyesSvg += `
+            <circle cx="${ox + 35}" cy="${oy + 35}" r="30" fill="none" stroke="${fgFill}" stroke-width="10"/>
+            <circle cx="${ox + 35}" cy="${oy + 35}" r="15" fill="${fgFill}"/>`;
+        } else {
+          const rOut = cfg.eyes === "sharp" ? 7 : 18;
+          const rIn = cfg.eyes === "sharp" ? 3.5 : 9;
+          eyesSvg += `
+            <rect x="${ox + 5}" y="${oy + 5}" width="60" height="60" rx="${rOut}" fill="none" stroke="${fgFill}" stroke-width="10"/>
+            <rect x="${ox + 20}" y="${oy + 20}" width="30" height="30" rx="${rIn}" fill="${fgFill}"/>`;
+        }
+      }
+
+      // Authentic Classic Steam Center Emblem (centered at 145, 145 inside 70x70 quiet zone)
+      const cx = total / 2; // 145
+      const cy = total / 2; // 145
+      const R = 28.5;
+
+      let discFill = fgFill;
+      let markColor = bgFill;
+      let discSvg = "";
+
+      if (cfg.badge === "navy") {
+        discFill = `url(#stNavy_${uid})`;
+        markColor = "#ffffff";
+        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${discFill}"/>`;
+      } else if (cfg.badge === "ring") {
+        markColor = fgFill;
+        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${bgFill}" stroke="${fgFill}" stroke-width="3.2"/>`;
+      } else if (cfg.badge === "ghost") {
+        markColor = fgFill;
+        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R + 1}" fill="${bgFill}"/>`;
+      } else {
+        // mono solid disc
+        discFill = fgFill;
+        markColor = bgFill;
+        discSvg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${discFill}"/>`;
+      }
+
+      // Authentic Steam Piston Geometry clipped cleanly to disc r=R (for ghost, keep entry rod cleanly rounded inside quiet zone)
+      const clipR = cfg.badge === "ring" ? R - 1.5 : R;
+      const holeColor = (cfg.badge === "ring" || cfg.badge === "ghost") ? bgFill : (cfg.badge === "navy" ? "#153359" : discFill);
+      const entryRod = cfg.badge === "ghost"
+        ? `<line x1="124.5" y1="148.5" x2="137.5" y2="154" stroke="${markColor}" stroke-width="7.8" stroke-linecap="round"/>`
+        : `<line x1="112" y1="143" x2="137.5" y2="154" stroke="${markColor}" stroke-width="8.4" stroke-linecap="round"/>`;
+
+      const steamMark = `
+        <g clip-path="url(#stClip_${uid})">
+          <!-- Lower-left entry rod into lower-left joint -->
+          ${entryRod}
+          <!-- Tapered piston connecting upper-right & lower-left joints -->
+          <polygon points="145.0,131.5 161.2,144.8 143.5,159.5 131.5,148.5" fill="${markColor}"/>
+          <!-- Lower-left joint -->
+          <circle cx="137.5" cy="154.0" r="8.2" fill="${markColor}"/>
+          <circle cx="137.5" cy="154.0" r="4.8" fill="${holeColor}"/>
+          <circle cx="137.5" cy="154.0" r="2.2" fill="${markColor}"/>
+          <!-- Upper-right large hollow wheel + core -->
+          <circle cx="153.5" cy="137.5" r="10.8" fill="${markColor}"/>
+          <circle cx="153.5" cy="137.5" r="6.7" fill="${holeColor}"/>
+          <circle cx="153.5" cy="137.5" r="4.1" fill="${markColor}"/>
+        </g>`;
+
+      // Optional 4-Corner Viewfinder Frame Overlay (surface === 'frame')
+      let frameSvg = "";
+      let mainBg = `<rect x="1" y="1" width="${total - 2}" height="${total - 2}" rx="${rxOuter}" fill="${bgFill}" stroke="${outerStroke}" stroke-width="1.5"/>`;
+      if (isFrame) {
+        const bCol = isDark ? "rgba(244,245,247,0.42)" : "rgba(16,18,23,0.34)";
+        mainBg = `<rect x="14" y="14" width="${total - 28}" height="${total - 28}" rx="22" fill="${bgFill}"/>`;
+        frameSvg = `
+          <g fill="none" stroke="${bCol}" stroke-width="3.2" stroke-linecap="round">
+            <path d="M 4 32 L 4 14 Q 4 4 14 4 L 32 4"/>
+            <path d="M ${total - 32} 4 L ${total - 14} 4 Q ${total - 4} 4 ${total - 4} 14 L ${total - 4} 32"/>
+            <path d="M 4 ${total - 32} L 4 ${total - 14} Q 4 ${total - 4} 14 ${total - 4} L 32 ${total - 4}"/>
+            <path d="M ${total - 32} ${total - 4} L ${total - 14} ${total - 4} Q ${total - 4} ${total - 4} ${total - 4} ${total - 14} L ${total - 4} ${total - 32}"/>
+          </g>`;
+      }
+
+      const contentTransform = isFrame ? `transform="translate(${total/2} ${total/2}) scale(0.90) translate(${-total/2} ${-total/2})"` : "";
+
+      return `<svg viewBox="0 0 ${total} ${total}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="stNavy_${uid}" gradientUnits="userSpaceOnUse" x1="${cx - R}" y1="${cy - R}" x2="${cx + R}" y2="${cy + R}">
+            <stop offset="0%" stop-color="#10233f"/>
+            <stop offset="100%" stop-color="#1d5187"/>
+          </linearGradient>
+          <clipPath id="stClip_${uid}">
+            <circle cx="${cx}" cy="${cy}" r="${clipR}"/>
+          </clipPath>
+        </defs>
+        ${mainBg}
+        <g ${contentTransform}>
+          <g fill="${fgFill}">${modSvg}</g>
+          ${eyesSvg}
+          ${discSvg}
+          ${steamMark}
+        </g>
+        ${frameSvg}
       </svg>`;
     }
-    const QR_SVG = buildPrecisionQR();
-    document.querySelectorAll(".qr-mount").forEach(el => { el.innerHTML = QR_SVG; });
+
+    function buildQrPresetStrip() {
+      const strip = document.getElementById("qrPresetStrip");
+      strip.innerHTML = QR_PRESETS.map((p, idx) => `
+        <button id="qrCard-${idx}" onclick="selectQrPreset(${idx})" class="qr-preset-card ${idx === activeQrIdx ? 'is-active' : ''} flex flex-col items-center gap-2.5 p-3.5 text-center">
+          <div id="qrThumb-${idx}" class="w-[88px] h-[88px]">
+            ${renderSteamQR(p, "qrp_" + idx)}
+          </div>
+          <div class="w-full min-w-0">
+            <p class="text-[11px] muted leading-none mb-1">${p.index}</p>
+            <p class="text-xs font-semibold tracking-tight truncate">${p.short}</p>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function syncQrControlsUI() {
+      const groups = {
+        surface: ["ceramic", "obsidian", "pure", "frame"],
+        modules: ["connected", "dots", "crisp"],
+        eyes: ["squircle", "round", "sharp"],
+        badge: ["mono", "navy", "ring", "ghost"]
+      };
+      const prefixes = { surface: "qSurf_", modules: "qMod_", eyes: "qEye_", badge: "qBdg_" };
+      Object.entries(groups).forEach(([key, vals]) => {
+        vals.forEach(v => {
+          const el = document.getElementById(prefixes[key] + v);
+          if (!el) return;
+          const on = qrCfg[key] === v;
+          el.classList.toggle("is-on", on);
+          el.classList.toggle("muted", !on);
+        });
+      });
+    }
+
+    function syncAllQRs(animate = false) {
+      const apply = () => {
+        document.getElementById("qrHeroMount").innerHTML = renderSteamQR(qrCfg, "qhero");
+        document.getElementById("qrContextMount").innerHTML = renderSteamQR(qrCfg, "qctx");
+        document.querySelectorAll(".qr-mount").forEach((el, idx) => {
+          el.innerHTML = renderSteamQR(qrCfg, "qsi_" + idx);
+        });
+        syncQrControlsUI();
+        QR_PRESETS.forEach((p, idx) => {
+          const card = document.getElementById("qrCard-" + idx);
+          if (card) card.classList.toggle("is-active", idx === activeQrIdx);
+          const th = document.getElementById("qrThumb-" + idx);
+          if (th) th.innerHTML = renderSteamQR(p, "qrp_" + idx);
+        });
+      };
+
+      if (!animate) {
+        apply();
+        return;
+      }
+      const hero = document.getElementById("qrHeroMount");
+      hero.classList.add("is-swapping");
+      setTimeout(() => {
+        apply();
+        hero.classList.remove("is-swapping");
+      }, 130);
+    }
+
+    function selectQrPreset(idx) {
+      activeQrIdx = idx;
+      qrCfg = { ...QR_PRESETS[idx] };
+      document.getElementById("qrIndexTag").textContent = `${qrCfg.index} of 06`;
+      document.getElementById("qrTitleLabel").textContent = qrCfg.name;
+      document.getElementById("qrDescLabel").textContent = qrCfg.desc;
+      syncAllQRs(true);
+    }
+
+    function setQrOpt(key, val) {
+      if (qrCfg[key] === val) return;
+      qrCfg[key] = val;
+      // Check if matches any preset
+      const match = QR_PRESETS.findIndex(p =>
+        p.surface === qrCfg.surface && p.modules === qrCfg.modules && p.eyes === qrCfg.eyes && p.badge === qrCfg.badge
+      );
+      activeQrIdx = match;
+      if (match >= 0) {
+        document.getElementById("qrIndexTag").textContent = `${QR_PRESETS[match].index} of 06`;
+        document.getElementById("qrTitleLabel").textContent = QR_PRESETS[match].name;
+        document.getElementById("qrDescLabel").textContent = QR_PRESETS[match].desc;
+      } else {
+        document.getElementById("qrIndexTag").textContent = "Custom Mix";
+        document.getElementById("qrTitleLabel").textContent = "Custom Steam QR";
+      }
+      syncAllQRs(false);
+    }
 
     function buildConceptStrip() {
       const strip = document.getElementById("conceptStrip");
@@ -1527,6 +1948,7 @@
       const apply = () => {
         mount.innerHTML = renderIconSVG(l, "hero", true);
         document.getElementById("studioTopGlyph").innerHTML = renderGlyphSVG("topg");
+        document.getElementById("qrTopGlyph").innerHTML = renderGlyphSVG("qrtg");
         document.getElementById("wordmarkGlyph").innerHTML = renderGlyphSVG("wmg");
         document.getElementById("scale36").innerHTML = renderGlyphSVG("s36");
         document.getElementById("scale24").innerHTML = renderGlyphSVG("s24");
@@ -1598,7 +2020,7 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
-        if (e.key === "Enter" && activeStage === 1 && c3CurrentPhase === 2) {
+        if (e.key === "Enter" && activeStage === 2 && c3CurrentPhase === 2) {
           handleSteamApproved();
         }
         return;
@@ -1607,6 +2029,10 @@
         if (e.key === "ArrowRight") selectLogo((activeLogoIdx + 1) % LOGOS.length);
         if (e.key === "ArrowLeft") selectLogo((activeLogoIdx - 1 + LOGOS.length) % LOGOS.length);
       } else if (activeStage === 1) {
+        const cur = activeQrIdx < 0 ? 0 : activeQrIdx;
+        if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
+        if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
+      } else if (activeStage === 2) {
         if (e.key === "ArrowRight") selectSignInLayout((activeSignInLayout + 1) % 4);
         if (e.key === "ArrowLeft") selectSignInLayout((activeSignInLayout + 3) % 4);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
@@ -1831,31 +2257,38 @@
       startParallelSignIn();
     }
 
+    function setLiveScene(id) {
+      ["sceneLogo", "sceneQR", "sceneOnboarding", "sceneHome"].forEach(s => {
+        document.getElementById(s).classList.toggle("is-live", s === id);
+      });
+    }
+
     function enterLogoStudio() {
       clearTimers();
       activeStage = 0;
-      document.getElementById("sceneOnboarding").classList.remove("is-live");
-      document.getElementById("sceneHome").classList.remove("is-live");
-      document.getElementById("sceneLogo").classList.add("is-live");
+      setLiveScene("sceneLogo");
+      updateStageThumb();
+    }
+
+    function enterQRStudio() {
+      clearTimers();
+      activeStage = 1;
+      setLiveScene("sceneQR");
       updateStageThumb();
     }
 
     function enterOnboarding() {
       clearTimers();
-      activeStage = 1;
-      document.getElementById("sceneLogo").classList.remove("is-live");
-      document.getElementById("sceneHome").classList.remove("is-live");
-      document.getElementById("sceneOnboarding").classList.add("is-live");
+      activeStage = 2;
+      setLiveScene("sceneOnboarding");
       resetActiveOnb();
       updateStageThumb();
     }
 
     function enterHome() {
       clearTimers();
-      activeStage = 2;
-      document.getElementById("sceneLogo").classList.remove("is-live");
-      document.getElementById("sceneOnboarding").classList.remove("is-live");
-      document.getElementById("sceneHome").classList.add("is-live");
+      activeStage = 3;
+      setLiveScene("sceneHome");
       updateStageThumb();
 
       const nodes = document.querySelectorAll("#sceneHome .bloom");
@@ -1911,12 +2344,14 @@
       root.classList.toggle("theme-dark", isDark);
       root.classList.toggle("theme-light", !isDark);
       document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
+      syncAllQRs(false);
     }
 
-    // Boot Prototype (Opens directly on Step 02: First-Time Launch!)
+    // Boot Prototype (Opens directly on QR Design Studio!)
     buildConceptStrip();
+    buildQrPresetStrip();
     syncAllLogos(false);
-    resetActiveOnb();
+    syncAllQRs(false);
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
