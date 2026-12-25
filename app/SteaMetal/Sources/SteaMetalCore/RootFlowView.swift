@@ -25,6 +25,7 @@ public final class AppFlowModel {
     public var activeGameIndex: Int = 0
     public var isHeroInfoExpanded: Bool = false
     public var isAllGamesOpen: Bool = false
+    public var isControllersPanelOpen: Bool = false
     public var libraryFilter: GameLibraryFilter = .all
     public var librarySearchQuery: String = ""
 
@@ -99,6 +100,18 @@ public final class AppFlowModel {
     public func closeAllGames() {
         withAnimation(SteaMetalTheme.Motion.glide) {
             isAllGamesOpen = false
+        }
+    }
+
+    public func toggleControllersPanel() {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isControllersPanelOpen.toggle()
+        }
+    }
+
+    public func closeControllersPanel() {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isControllersPanelOpen = false
         }
     }
 
@@ -279,6 +292,7 @@ public struct RootFlowView: View {
                     activeGameIndex: $model.activeGameIndex,
                     isInfoExpanded: $model.isHeroInfoExpanded,
                     isAllGamesOpen: $model.isAllGamesOpen,
+                    isControllersPanelOpen: $model.isControllersPanelOpen,
                     libraryFilter: $model.libraryFilter,
                     librarySearchQuery: $model.librarySearchQuery
                 )
