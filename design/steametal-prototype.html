@@ -1231,6 +1231,71 @@
       transition: transform 120ms ease;
     }
 
+    /* Seamless Infinite Controller Silhouette Marquees (Zero-Jump -50% Loop) */
+    .ctrl-mq-mask {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+    .ctrl-mq-mask-tight {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+    }
+    .ctrl-mq-mask-v {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    }
+    .ctrl-mq-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+      animation: ctrlMqLeft var(--mq-dur, 20s) linear infinite;
+    }
+    .ctrl-mq-track.is-rev {
+      animation: ctrlMqRight var(--mq-dur, 24s) linear infinite;
+    }
+    .ctrl-mq-track-v {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: max-content;
+      will-change: transform;
+      animation: ctrlMqUp var(--mq-dur, 18s) linear infinite;
+    }
+    .ctrl-mq-paused .ctrl-mq-track,
+    .ctrl-mq-paused .ctrl-mq-track-v {
+      animation-play-state: paused;
+    }
+    @keyframes ctrlMqLeft {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes ctrlMqRight {
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes ctrlMqUp {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, -50%, 0); }
+    }
+    .ctrl-spot-track {
+      display: flex;
+      align-items: center;
+      will-change: transform;
+      transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ctrl-spot-item {
+      width: 96px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 520ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Flat macOS-Style Rounded Toggle Switch (Zero Shadow) */
     .flat-switch {
       position: relative;
@@ -2687,26 +2752,26 @@
           <div id="ctrlTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Controllers Side Drawer · Interior Direction Studio</span>
+            <span class="text-xs muted">Controllers Drawer · Empty State (Nothing Connected)</span>
           </div>
         </div>
 
-        <!-- Centerpiece Live 360px Floating Side Drawer + Controls -->
+        <!-- Centerpiece Live 372px Floating Side Drawer + Speed Controls -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12 my-auto py-1">
 
           <!-- Left 6 cols: True 1:1 Interactive 372px macOS Side Drawer Preview -->
           <div class="lg:col-span-6 flex flex-col items-center gap-4">
-            <div id="drawerStudioStage" class="drawer-studio-frame p-6 flex flex-col justify-between overflow-y-auto no-scrollbar hero-icon-swap"></div>
+            <div id="drawerStudioStage" class="drawer-studio-frame p-6 flex flex-col justify-between overflow-hidden hero-icon-swap"></div>
 
-            <!-- Interactive Device Count + Live Input Simulator -->
+            <!-- Motion Speed Controls -->
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-                <button id="dsCount-1" onclick="setDrawerDevCount(1)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">1 Controller</button>
-                <button id="dsCount-2" onclick="setDrawerDevCount(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">2 Co-op</button>
-                <button id="dsCount-0" onclick="setDrawerDevCount(0)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">None</button>
+                <button id="dsSpeed-0" onclick="setEmptyDrawerSpeed(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Calm</button>
+                <button id="dsSpeed-1" onclick="setEmptyDrawerSpeed(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Slow</button>
+                <button id="dsSpeed-2" onclick="setEmptyDrawerSpeed(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Pause</button>
               </div>
-              <button id="dsSimBtn" onclick="toggleDrawerInputSim()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Simulate live controller input (Space)">
-                Simulate Input
+              <button onclick="previewDrawerInHome()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
+                Open on Home
               </button>
             </div>
           </div>
@@ -2714,29 +2779,26 @@
           <!-- Right 6 cols: Direction Title, Rationale & Live Home Preview -->
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
-              <p id="drawerIndexLabel" class="text-xs font-medium uppercase tracking-[0.16em] muted">Direction 01 of 06 · 372px Side Drawer</p>
-              <h1 id="drawerTitleLabel" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Hardware Stage</h1>
+              <p id="drawerIndexLabel" class="text-xs font-medium uppercase tracking-[0.16em] muted">Empty State 01 of 06 · 372px Side Drawer</p>
+              <h1 id="drawerTitleLabel" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Silk Marquee</h1>
               <p id="drawerDescLabel" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
             <div class="space-y-1.5 text-xs muted max-w-md leading-relaxed">
-              <p class="font-medium opacity-90">Consumer-first rules across all 6 interiors:</p>
-              <p>Authentic MIT hardware silhouettes, Beside Title Bluetooth and USB-C symbols, wireless battery only (USB-C shows Connected), zero XInput or HID jargon, zero P1 or P2 tags.</p>
+              <p class="font-medium opacity-90">All 6 authentic MIT controller silhouettes in live motion:</p>
+              <p>Xbox Wireless, DualSense, DualShock 4, Switch Pro, Switch Joy-Con, and Game Controller glide seamlessly with zero seam jump in both Dark and Light mode.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 pt-1">
               <button onclick="previewDrawerInHome()" class="tactile cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer">
                 Preview in Home
               </button>
-              <button onclick="toggleDrawerInputSim()" class="tactile cta-soft px-5 py-3 rounded-full text-xs font-medium cursor-pointer">
-                Test Live Input
-              </button>
             </div>
           </div>
 
         </div>
 
-        <!-- Bottom 6-Up Drawer Interior Gallery Strip -->
+        <!-- Bottom 6-Up Empty Drawer Gallery Strip -->
         <div id="drawerStudioStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
       </div>
     </div>
@@ -2871,13 +2933,16 @@
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
     let activeProgTask = 0; // Locked Card 02 demo task
-    let activeDrawerDir = 0; // Element 04b Controllers Side Drawer interior direction 0..5
-    let drawerDevCount = 1; // 1 | 2 | 0 live preview state
-    let drawerSelIdx = 0; // Selected controller index (0 or 1)
-    let drawerPrompts = "Auto"; // Auto | Xbox | PS | Switch
+    let activeDrawerDir = 0; // Element 04b-1 Empty Controllers Side Drawer direction 0..5
+    let emptyDrawerSpeed = 0; // 0: Calm, 1: Slow, 2: Pause
+    let spotIdx = 0; // Active center index for 03 Spotlight Lens
+    let spotTimer = null;
+    let drawerDevCount = 0; // Empty-state focus first!
+    let drawerSelIdx = 0;
+    let drawerPrompts = "Auto";
     let drawerVib = true;
     let drawerDeadzone = 8;
-    let drawerMoreOpen = false; // For 06 Minimal Focus expandable disclosure
+    let drawerMoreOpen = false;
     let drawerSimActive = false;
     let drawerSimTimer = null;
     let drawerSimStep = 0;
@@ -3571,9 +3636,9 @@
         if (e.key === "4") selectDrawerDir(3);
         if (e.key === "5") selectDrawerDir(4);
         if (e.key === "6") selectDrawerDir(5);
-        if (e.key === " " || e.key === "t" || e.key === "T") {
+        if (e.key === " ") {
           e.preventDefault();
-          toggleDrawerInputSim();
+          setEmptyDrawerSpeed(emptyDrawerSpeed === 2 ? 0 : 2);
         }
       } else if (activeStage === 5) {
         if (e.key >= "1" && e.key <= "8") fireLockedPopupCard(parseInt(e.key, 10) - 1);
@@ -4697,68 +4762,54 @@
     }
 
     // =========================================================================
-    // ELEMENT 04B: CONTROLLERS SIDE DRAWER INTERIOR STUDIO (6 Directions)
+    // ELEMENT 04B-1: EMPTY CONTROLLERS SIDE DRAWER (6 Infinite-Scroller Studios)
     // =========================================================================
-    const DRAWER_DEVICES = [
-      { id: "xbox", ctrlIdx: 0, name: "Xbox Wireless", short: "Xbox", conn: "Bluetooth", batt: 84 },
-      { id: "dualsense", ctrlIdx: 1, name: "DualSense", short: "DualSense", conn: "USB-C", batt: null }
-    ];
-
-    const DRAWER_DIRS = [
+    const EMPTY_DRAWER_DIRS = [
       {
-        id: "hw-stage",
+        id: "silk-marquee",
         index: "01",
-        name: "Hardware Stage",
-        short: "Hardware Stage",
-        desc: "Apple AirPods and macOS Settings hero: large sculpted MIT controller silhouette centered on a calm flat stage with Beside Title connection, wireless battery, Test Controls, and streamlined settings below."
+        name: "Silk Marquee",
+        short: "Silk Marquee",
+        desc: "Full-bleed infinite horizontal glide of all 6 authentic MIT hardware silhouettes feathered smoothly into the drawer edges, paired with quiet Apple typography and Bluetooth or USB-C symbols."
       },
       {
-        id: "steam-navy",
+        id: "navy-ribbon",
         index: "02",
-        name: "Steam Navy Hero",
-        short: "Steam Navy Hero",
-        desc: "Anchors the top of the drawer with our locked opaque Steam Navy (#162A45) hero card so tapping Setup on the Controller popup transitions seamlessly into the exact same surface."
+        name: "Steam Navy Ribbon",
+        short: "Navy Ribbon",
+        desc: "Opaque Steam Navy (#162A45) hero stage card carrying a pure white infinite controller stream, matching the exact physical material of our locked 8-card popup system."
       },
       {
-        id: "list-first",
+        id: "spotlight-lens",
         index: "03",
-        name: "List First",
-        short: "List First",
-        desc: "macOS Control Center clarity: opens immediately into tactile connected controller rows with circular MIT silhouettes, keeping multi-controller switching front and center."
+        name: "Spotlight Lens",
+        short: "Spotlight Lens",
+        desc: "Infinite controller carousel gliding through a quiet center Orbit Ring spotlight: the active silhouette brightens at full scale and whispers its name while neighbors fade gently behind."
       },
       {
-        id: "live-tester",
+        id: "dual-stream",
         index: "04",
-        name: "Live Tester",
-        short: "Live Tester",
-        desc: "Diagnostic hardware blueprint pairing the MIT controller vector with live L2/R2 trigger meters, dual thumbstick crosshairs, and active button readout right at the top."
+        name: "Dual Stream",
+        short: "Dual Stream",
+        desc: "Two meditative counter-flowing hardware ribbons drifting in opposite directions behind calm editorial copy, showing full console compatibility with zero list clutter."
       },
       {
-        id: "apple-grouped",
+        id: "aperture-glide",
         index: "05",
-        name: "Apple Grouped",
-        short: "Apple Grouped",
-        desc: "Pure macOS System Settings restraint: clean flat grouped cards separated by 1px inner hairlines, echoing our locked Apple Grouped inputs from Sign In."
+        name: "Aperture Glide",
+        short: "Aperture Glide",
+        desc: "A sleek vertical pill aperture feathered top and bottom where each controller floats smoothly upward like a Swiss watch dial, giving generous vertical calm."
       },
       {
-        id: "minimal-focus",
+        id: "hairline-track",
         index: "06",
-        name: "Minimal Focus",
-        short: "Minimal Focus",
-        desc: "Radical consumer simplicity: shows only the controller stage, Test Controls, and Vibration, tucking Button Prompts and Deadzone neatly behind a quiet More Options row."
+        name: "Hairline Track",
+        short: "Hairline Track",
+        desc: "Maximum Zen restraint: two whisper-thin 1px hairlines frame a compact single-line parade of 32px hardware silhouettes beneath quiet centered copy."
       }
     ];
 
-    const DRAWER_SIM_FRAMES = [
-      { btn: "A", lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0 },
-      { btn: "Left Stick", lx: 7, ly: -5, rx: 0, ry: 0, lt: 18, rt: 0 },
-      { btn: "RT", lx: 5, ly: -2, rx: -4, ry: 3, lt: 0, rt: 88 },
-      { btn: "LT + B", lx: -6, ly: 4, rx: 6, ry: -4, lt: 76, rt: 22 },
-      { btn: "Right Stick", lx: 0, ly: 0, rx: 7, ry: 5, lt: 0, rt: 45 },
-      { btn: "X", lx: -3, ly: -6, rx: 0, ry: 0, lt: 34, rt: 0 }
-    ];
-
-    function renderDrawerHwSVG(ctrlIdx, sizePx, onNavy = false, cutVar = "var(--drawer-stage-cut)") {
+    function renderDrawerHwSVG(ctrlIdx, sizePx, onNavy = false, cutVar = "var(--drawer-bg-cut)") {
       const ctrl = HW_CONTROLLERS[ctrlIdx] || HW_CONTROLLERS[0];
       const isTall = ctrl.id === "joycon";
       const w = isTall ? +(sizePx * 0.84).toFixed(2) : sizePx;
@@ -4769,7 +4820,7 @@
       return `<svg width="${w}" height="${h}" viewBox="${ctrl.viewBox}" fill="none" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
     }
 
-    function renderDrawerConnSVG(isWired, onNavy = false, scale = 0.88) {
+    function renderDrawerConnSVG(isWired, onNavy = false, scale = 0.92) {
       const col = onNavy ? "#ffffff" : "currentColor";
       if (isWired) {
         const w = +(19 * scale).toFixed(2);
@@ -4786,384 +4837,218 @@
       </svg>`;
     }
 
-    function renderDrawerBattSVG(pct, onNavy = false) {
-      const col = onNavy ? "#ffffff" : "currentColor";
-      const clamped = Math.max(4, Math.min(100, pct));
-      const fillW = +(Math.max(1.8, (clamped / 100) * 16.5)).toFixed(2);
-      return `<svg width="20" height="10.5" viewBox="0 0 26 13" fill="none" class="inline-block shrink-0" aria-hidden="true">
-        <rect x="0.85" y="1.15" width="21.1" height="10.7" rx="3.1" stroke="${col}" stroke-width="1.35" stroke-opacity="0.58"/>
-        <path d="M23.3 4.35v4.3a1.35 1.35 0 0 0 1.35-1.35V5.7a1.35 1.35 0 0 0-1.35-1.35Z" fill="${col}" fill-opacity="0.52"/>
-        <rect x="3.15" y="3.2" width="${fillW}" height="6.6" rx="1.45" fill="${col}" fill-opacity="0.90"/>
-      </svg>`;
+    function buildMarqueeSetHTML(order, sizePx, padRightPx, onNavy, cutVar, itemOpacityClass = "opacity-85") {
+      const oneSet = order.map(idx => `
+        <div class="shrink-0 flex items-center justify-center ${itemOpacityClass}" style="padding-right:${padRightPx}px;width:${Math.round(sizePx + padRightPx)}px">
+          ${renderDrawerHwSVG(idx, sizePx, onNavy, cutVar)}
+        </div>`).join("");
+      return oneSet + oneSet;
     }
 
-    function renderDrawerDeviceMeta(dev, onNavy = false) {
-      const isWired = dev.conn === "USB-C";
-      if (isWired) {
-        return `<span class="text-[12px] font-medium ${onNavy ? "text-white/75" : "muted"}">Connected</span>`;
-      }
-      return `<span class="inline-flex items-center gap-[5px] text-[12px] font-medium tabular-nums ${onNavy ? "text-white/80" : "muted"}">${renderDrawerBattSVG(dev.batt, onNavy)}<span>${dev.batt}%</span></span>`;
+    function buildVerticalMarqueeSetHTML(order, sizePx, padBottomPx, cutVar) {
+      const oneSet = order.map(idx => `
+        <div class="shrink-0 flex items-center justify-center opacity-85" style="padding-bottom:${padBottomPx}px;height:${Math.round(sizePx * 0.85 + padBottomPx)}px">
+          ${renderDrawerHwSVG(idx, sizePx, false, cutVar)}
+        </div>`).join("");
+      return oneSet + oneSet;
     }
 
-    function renderDrawerEmptyHTML(inHome) {
-      const closeAction = inHome ? "toggleControllerPanel(false)" : "setDrawerDevCount(1)";
-      return `
-        <div class="flex items-center justify-between">
-          <h3 class="text-[17px] font-semibold tracking-[-0.025em] leading-none">Controllers</h3>
-          <button onclick="${closeAction}" class="tactile cta-soft w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer" aria-label="Close">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div class="my-auto flex flex-col items-center text-center gap-4 px-3">
-          <div class="w-24 h-24 rounded-full border border-[var(--drawer-hairline)] flex items-center justify-center">
-            <div class="w-16 h-16 rounded-full bg-[var(--drawer-soft-bg)] flex items-center justify-center opacity-80">
-              ${renderDrawerHwSVG(0, 34, false, "var(--drawer-stage-cut)")}
-            </div>
-          </div>
-          <div class="space-y-1">
-            <p class="text-[15px] font-semibold tracking-[-0.02em]">No controller connected</p>
-            <p class="text-[12.5px] muted leading-relaxed">Pair over Bluetooth or plug in via USB-C to start playing.</p>
-          </div>
-          <button onclick="setDrawerDevCount(1)" class="tactile cta-soft px-4 py-2 rounded-full text-xs font-medium cursor-pointer mt-1">
-            Open Bluetooth Settings
-          </button>
-        </div>
-        <div class="h-1"></div>`;
-    }
-
-    function renderDrawerInteriorHTML(dirIdx, inHome = false) {
-      if (drawerDevCount === 0) return renderDrawerEmptyHTML(inHome);
-
-      const activeList = DRAWER_DEVICES.slice(0, drawerDevCount);
-      const safeIdx = Math.min(drawerSelIdx, activeList.length - 1);
-      const dev = activeList[safeIdx];
-      const isWired = dev.conn === "USB-C";
-      const sim = drawerSimActive ? DRAWER_SIM_FRAMES[drawerSimStep % DRAWER_SIM_FRAMES.length] : null;
-      const closeAction = inHome ? "toggleControllerPanel(false)" : "toggleDrawerInputSim()";
+    function renderEmptyDrawerHTML(dirIdx, inHome = false) {
+      const closeAction = inHome ? "toggleControllerPanel(false)" : "previewDrawerInHome()";
+      const durFactor = emptyDrawerSpeed === 1 ? 1.65 : 1;
+      const pausedCls = emptyDrawerSpeed === 2 ? "ctrl-mq-paused" : "";
+      const all6 = [0, 1, 2, 3, 4, 5];
+      const alt6 = [3, 5, 1, 4, 0, 2];
 
       const headerHtml = `
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between shrink-0">
           <h3 class="text-[17px] font-semibold tracking-[-0.025em] leading-none">Controllers</h3>
           <button onclick="${closeAction}" class="tactile cta-soft w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer" aria-label="Close">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
           </button>
         </div>`;
 
-      const devSwitcherPills = activeList.length > 1 ? `
-        <div class="flex items-center gap-1.5">
-          <div class="flex-1 p-1 rounded-full bg-[var(--drawer-soft-bg)] grid grid-cols-2 gap-0.5 text-[11.5px] font-medium">
-            ${activeList.map((d, i) => `
-              <button onclick="selectDrawerDev(${i})" class="pill-toggle ${i === safeIdx ? "is-on" : "muted"} py-1.5 px-2.5 rounded-full cursor-pointer truncate inline-flex items-center justify-center gap-1.5">
-                <span class="truncate">${d.name}</span>
-              </button>`).join("")}
-          </div>
-          <button onclick="swapDrawerOrder()" class="tactile w-8 h-8 rounded-full bg-[var(--drawer-soft-bg)] inline-flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100" title="Swap order" aria-label="Swap order">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 10L12 5L17 10M17 14L12 19L7 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      const connPairHtml = `
+        <div class="inline-flex items-center justify-center gap-3 text-[11.5px] font-medium muted">
+          <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, false, 0.88)}<span>Bluetooth</span></span>
+          <span class="w-[1px] h-3 bg-current opacity-20"></span>
+          <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, false, 0.88)}<span>USB-C</span></span>
+        </div>`;
+
+      const bottomBtBtn = `
+        <div class="shrink-0 space-y-2.5 text-center">
+          <button onclick="showSlidePopup({kind:'sync',customInnerHTML:buildCtrlCardInnerHTML(0,4400,4),duration:4400})" class="tactile cta-solid w-full py-2.5 rounded-full text-xs font-semibold cursor-pointer">
+            Open Bluetooth Settings
           </button>
-        </div>` : "";
-
-      const promptPills = `
-        <div class="p-0.5 rounded-full bg-[var(--drawer-soft-bg)] inline-flex items-center text-[11px] font-medium">
-          ${["Auto", "Xbox", "PS", "Switch"].map(p => `
-            <button onclick="setDrawerPrompts('${p}')" class="pill-toggle ${drawerPrompts === p ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${p}</button>
-          `).join("")}
         </div>`;
 
-      const vibSwitch = `
-        <button onclick="toggleDrawerVib()" class="flat-switch ${drawerVib ? "is-on" : ""}" role="switch" aria-checked="${drawerVib}">
-          <span class="flat-switch-knob"></span>
-        </button>`;
-
-      const deadzoneBlock = `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-[13px]">
-            <span class="font-medium">Stick Deadzone</span>
-            <span class="text-xs font-semibold muted tabular-nums">${drawerDeadzone}%</span>
-          </div>
-          <input type="range" min="0" max="25" step="1" value="${drawerDeadzone}" oninput="setDrawerDeadzone(parseInt(this.value,10))" class="w-full accent-current cursor-pointer" />
-        </div>`;
-
-      // 01 Hardware Stage (Apple AirPods / macOS Settings hero)
+      // 01 Silk Marquee (Full-bleed horizontal edge-feathered ribbon)
       if (dirIdx === 0) {
         return `
-          <div class="space-y-5">
-            ${headerHtml}
-            ${devSwitcherPills}
-            <div class="rounded-[22px] bg-[var(--drawer-soft-bg)] px-5 py-6 flex flex-col items-center gap-3.5 text-center">
-              <div class="${sim ? "scale-[1.03]" : ""} transition-transform duration-150">${renderDrawerHwSVG(dev.ctrlIdx, 92, false, "var(--drawer-stage-cut)")}</div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-center gap-1.5">
-                  <p class="text-[14.5px] font-semibold tracking-[-0.02em]">${dev.name}</p>
-                  ${renderDrawerConnSVG(isWired, false, 0.88)}
-                </div>
-                <div>${sim ? `<span class="text-xs font-semibold">Pressed ${sim.btn}</span>` : renderDrawerDeviceMeta(dev, false)}</div>
+          ${headerHtml}
+          <div class="my-auto flex flex-col items-center text-center gap-7 ${pausedCls}">
+            <div class="ctrl-mq-mask -mx-6 w-[calc(100%+3rem)] py-4">
+              <div class="ctrl-mq-track" style="--mq-dur:${+(20 * durFactor).toFixed(1)}s">
+                ${buildMarqueeSetHTML(all6, 48, 34, false, "var(--drawer-bg-cut)", "opacity-85")}
               </div>
-              <button onclick="toggleDrawerInputSim()" class="tactile cta-soft px-4 py-1.5 rounded-full text-[11.5px] font-medium cursor-pointer">
-                ${drawerSimActive ? "Stop Test" : "Test Controls"}
-              </button>
             </div>
-            <div class="space-y-4 pt-1">
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-[13px] font-medium">Vibration</span>
-                ${vibSwitch}
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[13px] font-medium">Prompts</span>
-                ${promptPills}
-              </div>
-              ${deadzoneBlock}
+            <div class="space-y-2 px-3">
+              <p class="text-[20px] font-semibold tracking-[-0.028em] leading-tight">No controller yet.</p>
+              <p class="text-[13px] muted leading-relaxed">Pair over Bluetooth or plug in a USB-C cable to start playing.</p>
             </div>
+            ${connPairHtml}
           </div>
-          <div class="h-0.5"></div>`;
+          ${bottomBtBtn}`;
       }
 
-      // 02 Steam Navy Hero (Signature continuity from locked Card 01 Setup popup!)
+      // 02 Steam Navy Ribbon (Signature opaque #162a45 hero stage card + pure white stream)
       if (dirIdx === 1) {
         return `
-          <div class="space-y-5">
-            ${headerHtml}
-            ${devSwitcherPills}
-            <div class="rounded-[22px] bg-[#162a45] text-white px-5 py-5 flex flex-col items-center gap-3.5 text-center" style="--pop-cut:#162a45">
-              <div class="${sim ? "scale-[1.03]" : ""} transition-transform duration-150">${renderDrawerHwSVG(dev.ctrlIdx, 92, true)}</div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-center gap-1.5">
-                  <p class="text-[14.5px] font-semibold tracking-[-0.02em] text-white">${dev.name}</p>
-                  ${renderDrawerConnSVG(isWired, true, 0.88)}
+          ${headerHtml}
+          <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
+            <div class="w-full rounded-[24px] bg-[#162a45] text-white py-8 overflow-hidden flex flex-col items-center gap-4" style="--pop-cut:#162a45">
+              <div class="ctrl-mq-mask w-full py-1">
+                <div class="ctrl-mq-track" style="--mq-dur:${+(19 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(all6, 46, 32, true, "#162a45", "opacity-95")}
                 </div>
-                <div>${sim ? `<span class="text-xs font-semibold text-white">Pressed ${sim.btn}</span>` : renderDrawerDeviceMeta(dev, true)}</div>
               </div>
-              <button onclick="toggleDrawerInputSim()" class="pop-act pop-act-solid">
-                ${drawerSimActive ? "Stop Test" : "Test Controls"}
-              </button>
+              <div class="inline-flex items-center gap-3 text-[11px] font-medium text-white/70">
+                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, true, 0.85)}<span>Bluetooth</span></span>
+                <span class="w-[1px] h-2.5 bg-white/20"></span>
+                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, true, 0.85)}<span>USB-C</span></span>
+              </div>
             </div>
-            <div class="space-y-4 pt-1">
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-[13px] font-medium">Vibration</span>
-                ${vibSwitch}
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[13px] font-medium">Prompts</span>
-                ${promptPills}
-              </div>
-              ${deadzoneBlock}
+            <div class="space-y-1.5 px-3">
+              <p class="text-[18px] font-semibold tracking-[-0.025em] leading-tight">Connect a controller</p>
+              <p class="text-[12.5px] muted leading-relaxed">Xbox, PlayStation, Nintendo, and USB-C gamepads work automatically.</p>
             </div>
           </div>
-          <div class="h-0.5"></div>`;
+          ${bottomBtBtn}`;
       }
 
-      // 03 List First (macOS Control Center compact rows first)
+      // 03 Spotlight Lens (Center hairline Orbit Ring focus + seamless endless forward glide)
       if (dirIdx === 2) {
-        const rows = activeList.map((d, i) => {
-          const sel = i === safeIdx;
-          const w = d.conn === "USB-C";
+        const cur = HW_CONTROLLERS[spotIdx % 6];
+        const ringIds = [4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3];
+        const centerSlot = 2 + (spotIdx % 6);
+        const offsetPx = 186 - (centerSlot * 96 + 48);
+        const trackItems = ringIds.map((cIdx, pos) => {
+          const isCenter = pos === centerSlot;
           return `
-            <div onclick="selectDrawerDev(${i})" class="rounded-[18px] px-3.5 py-3 flex items-center gap-3 cursor-pointer transition-colors ${sel ? "bg-[var(--drawer-pill-bg)]" : "bg-[var(--drawer-soft-bg)] opacity-75 hover:opacity-100"}">
-              <span class="w-10 h-10 rounded-full bg-[var(--drawer-bg-cut)] flex items-center justify-center shrink-0">
-                ${renderDrawerHwSVG(d.ctrlIdx, 24, false, "var(--drawer-bg-cut)")}
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <p class="text-[13.5px] font-semibold tracking-[-0.015em] truncate">${d.name}</p>
-                  ${renderDrawerConnSVG(w, false, 0.84)}
-                </div>
-                <div class="mt-0.5">${renderDrawerDeviceMeta(d, false)}</div>
-              </div>
-              ${sel ? `<button onclick="event.stopPropagation();toggleDrawerInputSim()" class="tactile cta-soft px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">${drawerSimActive ? "Stop" : "Test"}</button>` : ""}
+            <div class="ctrl-spot-item" style="opacity:${isCenter ? "1" : "0.24"};transform:scale(${isCenter ? "1.08" : "0.82"})">
+              ${renderDrawerHwSVG(cIdx, 48, false, "var(--drawer-bg-cut)")}
             </div>`;
         }).join("");
 
         return `
-          <div class="space-y-5">
-            ${headerHtml}
-            <div class="space-y-2">
-              <div class="flex items-center justify-between px-1">
-                <span class="text-[11px] font-medium uppercase tracking-[0.12em] muted">Connected</span>
-                ${activeList.length > 1 ? `<button onclick="swapDrawerOrder()" class="text-[11.5px] font-medium muted hover:opacity-100 cursor-pointer">Swap order</button>` : ""}
+          ${headerHtml}
+          <div class="my-auto flex flex-col items-center text-center gap-6">
+            <div class="relative -mx-6 w-[calc(100%+3rem)] h-[112px] flex items-center ctrl-mq-mask-tight">
+              <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[96px] h-[96px] rounded-full border border-[var(--drawer-hairline)]"></div>
+              <div class="js-spot-track ctrl-spot-track" style="transform:translate3d(${offsetPx}px,0,0)">
+                ${trackItems}
               </div>
-              ${rows}
-              ${sim ? `<p class="text-xs font-medium text-center pt-1">Live input: <span class="font-semibold">${sim.btn}</span></p>` : ""}
             </div>
-            <div class="space-y-4 pt-1 border-t border-[var(--drawer-hairline)]">
-              <div class="flex items-center justify-between gap-3 pt-3">
-                <span class="text-[13px] font-medium">Vibration</span>
-                ${vibSwitch}
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[13px] font-medium">Prompts</span>
-                ${promptPills}
-              </div>
-              ${deadzoneBlock}
+            <div class="space-y-2 px-3">
+              <p class="js-spot-name text-[11.5px] font-medium uppercase tracking-[0.14em] muted">${cur.name}</p>
+              <p class="text-[20px] font-semibold tracking-[-0.028em] leading-tight">Ready when you are.</p>
+              <p class="text-[12.5px] muted leading-relaxed">Turn on a paired controller or connect via USB-C.</p>
             </div>
+            ${connPairHtml}
           </div>
-          <div class="h-0.5"></div>`;
+          ${bottomBtBtn}`;
       }
 
-      // 04 Live Tester (Interactive Hardware Blueprint + L2/R2 + Dual Stick Readouts)
+      // 04 Dual Stream (Two slow counter-flowing ribbons)
       if (dirIdx === 3) {
-        const lx = sim ? sim.lx : 0;
-        const ly = sim ? sim.ly : 0;
-        const rx = sim ? sim.rx : 0;
-        const ry = sim ? sim.ry : 0;
-        const lt = sim ? sim.lt : 8;
-        const rt = sim ? sim.rt : 8;
         return `
-          <div class="space-y-4">
-            ${headerHtml}
-            ${devSwitcherPills}
-            <div class="rounded-[22px] bg-[var(--drawer-soft-bg)] p-4 space-y-4">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <p class="text-[13.5px] font-semibold truncate">${dev.name}</p>
-                  ${renderDrawerConnSVG(isWired, false, 0.85)}
-                </div>
-                ${renderDrawerDeviceMeta(dev, false)}
-              </div>
-              <div class="flex items-center justify-between gap-3 px-2 py-1">
-                <div class="flex flex-col items-center gap-1">
-                  <span class="text-[10px] font-semibold muted">L2</span>
-                  <div class="w-1.5 h-14 rounded-full bg-[var(--drawer-pill-bg)] overflow-hidden flex items-end">
-                    <div class="w-full rounded-full bg-current transition-all duration-150" style="height:${Math.max(10, lt)}%"></div>
-                  </div>
-                </div>
-                <div class="${sim ? "scale-[1.03]" : ""} transition-transform duration-150">${renderDrawerHwSVG(dev.ctrlIdx, 98, false, "var(--drawer-stage-cut)")}</div>
-                <div class="flex flex-col items-center gap-1">
-                  <span class="text-[10px] font-semibold muted">R2</span>
-                  <div class="w-1.5 h-14 rounded-full bg-[var(--drawer-pill-bg)] overflow-hidden flex items-end">
-                    <div class="w-full rounded-full bg-current transition-all duration-150" style="height:${Math.max(10, rt)}%"></div>
-                  </div>
+          ${headerHtml}
+          <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
+            <div class="w-[calc(100%+3rem)] -mx-6 space-y-5 py-2">
+              <div class="ctrl-mq-mask w-full">
+                <div class="ctrl-mq-track" style="--mq-dur:${+(24 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(all6, 40, 30, false, "var(--drawer-bg-cut)", "opacity-80")}
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--drawer-hairline)]">
-                <div class="flex items-center gap-2.5">
-                  <span class="drawer-stick-pad" title="Left stick"><span class="drawer-stick-dot" style="transform:translate(${lx}px,${ly}px)"></span></span>
-                  <span class="drawer-stick-pad" title="Right stick"><span class="drawer-stick-dot" style="transform:translate(${rx}px,${ry}px)"></span></span>
+              <div class="ctrl-mq-mask w-full">
+                <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(30 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(alt6, 36, 34, false, "var(--drawer-bg-cut)", "opacity-35")}
                 </div>
-                <button onclick="toggleDrawerInputSim()" class="tactile cta-soft px-3.5 py-1.5 rounded-full text-[11.5px] font-medium cursor-pointer tabular-nums">
-                  ${sim ? sim.btn : "Test Input"}
-                </button>
               </div>
             </div>
-            <div class="space-y-3.5 pt-1">
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-[13px] font-medium">Vibration</span>
-                ${vibSwitch}
-              </div>
-              ${deadzoneBlock}
+            <div class="space-y-1.5 px-3">
+              <p class="text-[19px] font-semibold tracking-[-0.026em] leading-tight">No controller connected</p>
+              <p class="text-[12.5px] muted leading-relaxed">Supports wireless Bluetooth and wired USB-C controllers natively.</p>
             </div>
+            ${connPairHtml}
           </div>
-          <div class="h-0.5"></div>`;
+          ${bottomBtBtn}`;
       }
 
-      // 05 Apple Grouped (Pure macOS System Settings Grouped Cards)
+      // 05 Aperture Glide (Vertical feathered Swiss-dial capsule aperture)
       if (dirIdx === 4) {
         return `
-          <div class="space-y-5">
-            ${headerHtml}
-            <div class="drawer-grouped-card">
-              ${activeList.map((d, i) => `
-                <div onclick="selectDrawerDev(${i})" class="px-4 py-3.5 flex items-center gap-3 cursor-pointer ${i > 0 ? "drawer-row-div" : ""}">
-                  <span class="w-9 h-9 rounded-full bg-[var(--drawer-bg-cut)] flex items-center justify-center shrink-0">
-                    ${renderDrawerHwSVG(d.ctrlIdx, 22, false, "var(--drawer-bg-cut)")}
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
-                      <p class="text-[13.5px] font-semibold truncate">${d.name}</p>
-                      ${renderDrawerConnSVG(d.conn === "USB-C", false, 0.84)}
-                    </div>
-                    <div class="mt-0.5">${renderDrawerDeviceMeta(d, false)}</div>
-                  </div>
-                  ${i === safeIdx ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" class="shrink-0 opacity-80" aria-hidden="true"><path d="M5.5 12.5L10 17L18.8 7.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
-                </div>`).join("")}
-              <button onclick="toggleDrawerInputSim()" class="drawer-row-div w-full px-4 py-3 text-left flex items-center justify-between text-[13px] font-medium cursor-pointer hover:opacity-85">
-                <span>${sim ? "Pressed " + sim.btn : "Test Controls"}</span>
-                <span class="text-xs muted">${drawerSimActive ? "Stop" : "Start"}</span>
-              </button>
-            </div>
-
-            <div class="drawer-grouped-card">
-              <div class="px-4 py-3 flex items-center justify-between gap-3">
-                <span class="text-[13px] font-medium">Vibration</span>
-                ${vibSwitch}
-              </div>
-              <div class="drawer-row-div px-4 py-3 flex items-center justify-between gap-2">
-                <span class="text-[13px] font-medium">Prompts</span>
-                ${promptPills}
-              </div>
-              <div class="drawer-row-div px-4 py-3.5">
-                ${deadzoneBlock}
+          ${headerHtml}
+          <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
+            <div class="w-[126px] h-[168px] rounded-[63px] bg-[var(--drawer-soft-bg)] border border-[var(--drawer-hairline)] flex justify-center ctrl-mq-mask-v">
+              <div class="ctrl-mq-track-v" style="--mq-dur:${+(16 * durFactor).toFixed(1)}s">
+                ${buildVerticalMarqueeSetHTML(all6, 52, 26, "var(--drawer-stage-cut)")}
               </div>
             </div>
+            <div class="space-y-1.5 px-3">
+              <p class="text-[19px] font-semibold tracking-[-0.026em] leading-tight">Connect a controller</p>
+              <p class="text-[12.5px] muted leading-relaxed">Pair over Bluetooth or plug in USB-C to configure.</p>
+            </div>
+            ${connPairHtml}
           </div>
-          <div class="h-0.5"></div>`;
+          ${bottomBtBtn}`;
       }
 
-      // 06 Minimal Focus (Radical Consumer Simplicity + Quiet Collapsible More Options)
+      // 06 Hairline Track (Ultra-minimal two-hairline channel)
       return `
-        <div class="space-y-5">
-          ${headerHtml}
-          ${devSwitcherPills}
-          <div class="rounded-[24px] bg-[var(--drawer-soft-bg)] px-5 py-8 flex flex-col items-center gap-4 text-center">
-            <div class="${sim ? "scale-[1.03]" : ""} transition-transform duration-150">${renderDrawerHwSVG(dev.ctrlIdx, 104, false, "var(--drawer-stage-cut)")}</div>
-            <div class="space-y-1">
-              <div class="flex items-center justify-center gap-1.5">
-                <p class="text-[15px] font-semibold tracking-[-0.02em]">${dev.name}</p>
-                ${renderDrawerConnSVG(isWired, false, 0.88)}
+        ${headerHtml}
+        <div class="my-auto flex flex-col items-center text-center gap-7 ${pausedCls}">
+          <div class="space-y-2 px-3">
+            <p class="text-[21px] font-semibold tracking-[-0.03em] leading-tight">No controllers.</p>
+            <p class="text-[13px] muted leading-relaxed">Hold pairing on any controller or connect over USB-C.</p>
+          </div>
+          <div class="-mx-6 w-[calc(100%+3rem)] border-y border-[var(--drawer-hairline)] py-4">
+            <div class="ctrl-mq-mask w-full">
+              <div class="ctrl-mq-track" style="--mq-dur:${+(22 * durFactor).toFixed(1)}s">
+                ${buildMarqueeSetHTML(all6, 32, 30, false, "var(--drawer-bg-cut)", "opacity-70")}
               </div>
-              <div>${sim ? `<span class="text-xs font-semibold">Pressed ${sim.btn}</span>` : renderDrawerDeviceMeta(dev, false)}</div>
-            </div>
-            <button onclick="toggleDrawerInputSim()" class="tactile cta-soft px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-              ${drawerSimActive ? "Stop Test" : "Test Controls"}
-            </button>
-          </div>
-          <div class="space-y-3.5">
-            <div class="flex items-center justify-between gap-3 px-1">
-              <span class="text-[13.5px] font-medium">Vibration</span>
-              ${vibSwitch}
-            </div>
-            <div class="border-t border-[var(--drawer-hairline)] pt-3">
-              <button onclick="toggleDrawerMore()" class="w-full px-1 flex items-center justify-between text-[12.5px] font-medium muted hover:opacity-100 cursor-pointer">
-                <span>More Options</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="transition-transform duration-200 ${drawerMoreOpen ? "rotate-180" : ""}"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              ${drawerMoreOpen ? `
-                <div class="space-y-3.5 pt-3.5 px-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[12.5px] font-medium">Prompts</span>
-                    ${promptPills}
-                  </div>
-                  ${deadzoneBlock}
-                </div>` : ""}
             </div>
           </div>
+          ${connPairHtml}
         </div>
-        <div class="h-0.5"></div>`;
+        ${bottomBtBtn}`;
     }
 
-    function renderDrawerMiniThumb(idx) {
+    function renderEmptyMiniThumb(idx) {
       if (idx === 0) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center gap-1.5 px-2"><div class="w-10 h-6 rounded-lg bg-current opacity-15"></div><div class="w-12 h-1 rounded-full bg-current opacity-25"></div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center gap-2 px-2 overflow-hidden ctrl-mq-mask">${renderDrawerHwSVG(0, 20, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 20, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 20, false, "var(--drawer-stage-cut)")}</div>`;
       }
       if (idx === 1) {
-        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-center gap-1 px-2" style="--pop-cut:#162a45">${renderDrawerHwSVG(0, 26, true)}<div class="w-8 h-1 rounded-full bg-white/40"></div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex items-center justify-center gap-2 px-2 overflow-hidden" style="--pop-cut:#162a45">${renderDrawerHwSVG(0, 20, true)}${renderDrawerHwSVG(1, 20, true)}${renderDrawerHwSVG(3, 20, true)}</div>`;
       }
       if (idx === 2) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col justify-center gap-1.5 px-2.5"><div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-current opacity-25"></span><span class="flex-1 h-1.5 rounded-full bg-current opacity-30"></span></div><div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-current opacity-15"></span><span class="w-8 h-1.5 rounded-full bg-current opacity-20"></span></div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center gap-1.5 px-2"><span class="opacity-30">${renderDrawerHwSVG(0, 14, false, "var(--drawer-stage-cut)")}</span><span class="w-9 h-9 rounded-full border border-[var(--drawer-hairline)] flex items-center justify-center">${renderDrawerHwSVG(1, 20, false, "var(--drawer-stage-cut)")}</span><span class="opacity-30">${renderDrawerHwSVG(3, 14, false, "var(--drawer-stage-cut)")}</span></div>`;
       }
       if (idx === 3) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center gap-2 px-2"><div class="w-1 h-7 rounded-full bg-current opacity-30"></div><div class="flex flex-col items-center gap-1">${renderDrawerHwSVG(0, 24, false, "var(--drawer-stage-cut)")}<div class="flex gap-1"><span class="w-2.5 h-2.5 rounded-full border border-current opacity-40"></span><span class="w-2.5 h-2.5 rounded-full border border-current opacity-40"></span></div></div><div class="w-1 h-7 rounded-full bg-current opacity-30"></div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center gap-1.5 px-2 overflow-hidden"><div class="flex gap-2 opacity-80">${renderDrawerHwSVG(0, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 16, false, "var(--drawer-stage-cut)")}</div><div class="flex gap-2 opacity-35">${renderDrawerHwSVG(2, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(4, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(5, 15, false, "var(--drawer-stage-cut)")}</div></div>`;
       }
       if (idx === 4) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col justify-center px-2.5 gap-1.5"><div class="w-full h-1.5 rounded-full bg-current opacity-30"></div><div class="w-full h-[1px] bg-current opacity-15"></div><div class="w-9 h-1.5 rounded-full bg-current opacity-20"></div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><div class="w-9 h-12 rounded-full border border-[var(--drawer-hairline)] flex flex-col items-center justify-center gap-1 overflow-hidden">${renderDrawerHwSVG(1, 18, false, "var(--drawer-stage-cut)")}</div></div>`;
       }
-      return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center gap-1.5 px-2">${renderDrawerHwSVG(0, 28, false, "var(--drawer-stage-cut)")}<div class="w-6 h-1 rounded-full bg-current opacity-25"></div></div>`;
+      return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center px-2"><div class="w-full border-y border-[var(--drawer-hairline)] py-1.5 flex items-center justify-center gap-2 opacity-75">${renderDrawerHwSVG(0, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 15, false, "var(--drawer-stage-cut)")}</div></div>`;
     }
 
     function buildDrawerStudioStrip() {
       const strip = document.getElementById("drawerStudioStrip");
       if (!strip) return;
-      strip.innerHTML = DRAWER_DIRS.map((d, idx) => `
+      strip.innerHTML = EMPTY_DRAWER_DIRS.map((d, idx) => `
         <button id="drawerDirCard-${idx}" onclick="selectDrawerDir(${idx})" class="concept-card ${idx === activeDrawerDir ? "is-active" : ""} flex flex-col items-center gap-2.5 p-3 text-center">
-          <div id="drawerDirMini-${idx}" class="w-full flex items-center justify-center">${renderDrawerMiniThumb(idx)}</div>
+          <div id="drawerDirMini-${idx}" class="w-full flex items-center justify-center">${renderEmptyMiniThumb(idx)}</div>
           <div class="min-w-0 w-full">
             <p class="text-[11px] muted leading-none mb-1">${d.index}</p>
             <p class="text-xs font-semibold tracking-tight truncate">${d.short}</p>
@@ -5172,36 +5057,77 @@
       `).join("");
     }
 
+    function syncSpotlightTimer() {
+      if (spotTimer) {
+        clearInterval(spotTimer);
+        spotTimer = null;
+      }
+      if (activeDrawerDir !== 2 || emptyDrawerSpeed === 2) return;
+      const stepMs = emptyDrawerSpeed === 1 ? 3000 : 1950;
+      const applySlot = (slot, instant = false) => {
+        const offsetPx = 186 - (slot * 96 + 48);
+        document.querySelectorAll(".js-spot-track").forEach(track => {
+          track.style.transition = instant ? "none" : "";
+          track.style.transform = `translate3d(${offsetPx}px,0,0)`;
+          Array.from(track.children).forEach((el, pos) => {
+            el.style.transition = instant ? "none" : "";
+            const isCenter = pos === slot;
+            el.style.opacity = isCenter ? "1" : "0.24";
+            el.style.transform = `scale(${isCenter ? "1.08" : "0.82"})`;
+          });
+          if (instant) {
+            void track.offsetWidth;
+            track.style.transition = "";
+            Array.from(track.children).forEach(el => { el.style.transition = ""; });
+          }
+        });
+      };
+
+      spotTimer = setInterval(() => {
+        const nextSlot = 2 + ((spotIdx % 6) + 1); // 3..8 (8 is identical to 2)
+        spotIdx = (spotIdx + 1) % 6;
+        const cur = HW_CONTROLLERS[spotIdx];
+        applySlot(nextSlot, false);
+        document.querySelectorAll(".js-spot-name").forEach(el => {
+          el.textContent = cur.name;
+        });
+        if (nextSlot === 8) {
+          setTimeout(() => {
+            if (activeDrawerDir === 2) applySlot(2, true);
+          }, 790);
+        }
+      }, stepMs);
+    }
+
     function syncDrawerStudioRender(animate = false) {
-      const d = DRAWER_DIRS[activeDrawerDir] || DRAWER_DIRS[0];
+      const d = EMPTY_DRAWER_DIRS[activeDrawerDir] || EMPTY_DRAWER_DIRS[0];
       const stage = document.getElementById("drawerStudioStage");
       const liveDrawer = document.getElementById("ctrlDrawer");
 
       const apply = () => {
-        if (stage) stage.innerHTML = renderDrawerInteriorHTML(activeDrawerDir, false);
-        if (liveDrawer) liveDrawer.innerHTML = renderDrawerInteriorHTML(activeDrawerDir, true);
+        if (stage) stage.innerHTML = renderEmptyDrawerHTML(activeDrawerDir, false);
+        if (liveDrawer) liveDrawer.innerHTML = renderEmptyDrawerHTML(activeDrawerDir, true);
 
         const idxEl = document.getElementById("drawerIndexLabel");
-        if (idxEl) idxEl.textContent = `Direction ${d.index} of 06 · 372px Side Drawer`;
+        if (idxEl) idxEl.textContent = `Empty State ${d.index} of 06 · 372px Side Drawer`;
         const tEl = document.getElementById("drawerTitleLabel");
         if (tEl) tEl.textContent = d.name;
         const descEl = document.getElementById("drawerDescLabel");
         if (descEl) descEl.textContent = d.desc;
 
-        [1, 2, 0].forEach(c => {
-          const b = document.getElementById("dsCount-" + c);
+        [0, 1, 2].forEach(s => {
+          const b = document.getElementById("dsSpeed-" + s);
           if (b) {
-            b.classList.toggle("is-on", drawerDevCount === c);
-            b.classList.toggle("muted", drawerDevCount !== c);
+            b.classList.toggle("is-on", emptyDrawerSpeed === s);
+            b.classList.toggle("muted", emptyDrawerSpeed !== s);
           }
         });
-        const simBtn = document.getElementById("dsSimBtn");
-        if (simBtn) simBtn.textContent = drawerSimActive ? "Stop Input" : "Simulate Input";
 
-        DRAWER_DIRS.forEach((_, idx) => {
+        EMPTY_DRAWER_DIRS.forEach((_, idx) => {
           const card = document.getElementById("drawerDirCard-" + idx);
           if (card) card.classList.toggle("is-active", idx === activeDrawerDir);
         });
+        syncSpotlightTimer();
       };
 
       if (!animate || !stage) {
@@ -5217,70 +5143,13 @@
 
     function selectDrawerDir(idx) {
       activeDrawerDir = idx;
+      spotIdx = 0;
       syncDrawerStudioRender(true);
     }
 
-    function setDrawerDevCount(n) {
-      drawerDevCount = n;
-      if (n === 0) stopDrawerInputSim();
-      if (drawerSelIdx >= n) drawerSelIdx = 0;
+    function setEmptyDrawerSpeed(mode) {
+      emptyDrawerSpeed = mode;
       syncDrawerStudioRender(false);
-    }
-
-    function selectDrawerDev(idx) {
-      drawerSelIdx = idx;
-      syncDrawerStudioRender(false);
-    }
-
-    function swapDrawerOrder() {
-      const tmp = DRAWER_DEVICES[0];
-      DRAWER_DEVICES[0] = DRAWER_DEVICES[1];
-      DRAWER_DEVICES[1] = tmp;
-      syncDrawerStudioRender(false);
-    }
-
-    function setDrawerPrompts(mode) {
-      drawerPrompts = mode;
-      syncDrawerStudioRender(false);
-    }
-
-    function toggleDrawerVib() {
-      drawerVib = !drawerVib;
-      syncDrawerStudioRender(false);
-    }
-
-    function setDrawerDeadzone(val) {
-      drawerDeadzone = val;
-      syncDrawerStudioRender(false);
-    }
-
-    function toggleDrawerMore() {
-      drawerMoreOpen = !drawerMoreOpen;
-      syncDrawerStudioRender(false);
-    }
-
-    function stopDrawerInputSim() {
-      drawerSimActive = false;
-      if (drawerSimTimer) {
-        clearInterval(drawerSimTimer);
-        drawerSimTimer = null;
-      }
-    }
-
-    function toggleDrawerInputSim() {
-      if (drawerDevCount === 0) setDrawerDevCount(1);
-      if (drawerSimActive) {
-        stopDrawerInputSim();
-        syncDrawerStudioRender(false);
-        return;
-      }
-      drawerSimActive = true;
-      drawerSimStep = 0;
-      syncDrawerStudioRender(false);
-      drawerSimTimer = setInterval(() => {
-        drawerSimStep = (drawerSimStep + 1) % DRAWER_SIM_FRAMES.length;
-        syncDrawerStudioRender(false);
-      }, 650);
     }
 
     function previewDrawerInHome() {
