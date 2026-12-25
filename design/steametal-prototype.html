@@ -587,7 +587,7 @@
     .theme-light .sp-outline-input::placeholder { color: rgba(16, 18, 23, 0.38); }
     .theme-light .sp-outline-input:focus { border-color: rgba(16, 18, 23, 0.55); }
 
-    /* Crisp Apple SF-Symbols-Style Eye Password Toggle (Subtle at rest, crisp on type/hover) */
+    /* Crisp Animated Apple SF-Symbols Eye Toggle (Live Slash-Draw + Blink Spring) */
     .eye-btn {
       display: inline-flex;
       align-items: center;
@@ -595,20 +595,42 @@
       width: 28px;
       height: 28px;
       border-radius: 999px;
-      opacity: 0.30;
-      transition: opacity 220ms ease, transform 220ms var(--spring-tactile);
+      opacity: 0.36;
+      transition: opacity 220ms ease, transform 240ms var(--spring-tactile);
     }
-    .eye-btn.has-val { opacity: 0.64; }
-    .eye-btn:hover { opacity: 0.96; }
-    .eye-btn:active { transform: scale(0.90); }
-    .eye-open-svg, .eye-off-svg {
-      position: absolute;
-      transition: opacity 200ms ease, transform 260ms var(--spring-glide);
+    .eye-btn.has-val { opacity: 0.72; }
+    .eye-btn:hover { opacity: 0.98; }
+    .eye-btn:active { transform: scale(0.86); }
+
+    .eye-body {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 340ms var(--spring-tactile);
     }
-    .eye-btn .eye-open-svg { opacity: 1; transform: scale(1); }
-    .eye-btn .eye-off-svg { opacity: 0; transform: scale(0.84); }
-    .eye-btn.is-shown .eye-open-svg { opacity: 0; transform: scale(0.84); }
-    .eye-btn.is-shown .eye-off-svg { opacity: 1; transform: scale(1); }
+    .eye-iris {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 360ms var(--spring-tactile), opacity 240ms ease;
+    }
+    @keyframes eyeBlink {
+      0% { transform: scaleY(1); }
+      38% { transform: scaleY(0.18); }
+      100% { transform: scaleY(1); }
+    }
+    .eye-btn.is-blinking .eye-body {
+      animation: eyeBlink 340ms var(--spring-glide);
+    }
+    .eye-btn.is-shown .eye-iris {
+      transform: scale(0.76);
+      opacity: 0.85;
+    }
+
+    /* Synchronized Mask Cutout + Visible Slash Stroke (driven at 60fps in JS for 100% WebKit smoothness) */
+    .eye-slash-mask,
+    .eye-slash-line {
+      stroke-dasharray: 26;
+      stroke-dashoffset: 26;
+    }
 
     /* LOCKED SPATIAL TYPE + 3 REAL-TIMING SETUP FLOWS */
     .sp-substep {
@@ -1329,7 +1351,7 @@
                     <div class="grouped-sep"></div>
                     <div class="relative flex items-center">
                       <input id="si0Pass" type="password" placeholder="Password" oninput="syncEyeState(this, 'si0Eye')" class="grouped-field pr-12" autocomplete="off" />
-                      <button id="si0Eye" type="button" onclick="togglePassVis('si0Pass', this)" class="eye-btn absolute right-3.5 cursor-pointer" aria-label="Toggle password visibility"></button>
+                      <button id="si0Eye" type="button" onmousedown="event.preventDefault()" onclick="togglePassVis('si0Pass', this)" class="eye-btn absolute right-3.5 cursor-pointer" aria-label="Toggle password visibility"></button>
                     </div>
                   </div>
                   <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
@@ -2283,22 +2305,20 @@
     }
 
     const EYE_ICON_SVG = `
-      <svg class="eye-open-svg" width="17" height="17" viewBox="0 0 24 24" fill="none">
-        <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-      </svg>
-      <svg class="eye-off-svg" width="17" height="17" viewBox="0 0 24 24" fill="none">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
         <defs>
           <mask id="eyeSlashMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
             <rect width="24" height="24" fill="white"/>
-            <line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="black" stroke-width="4.4" stroke-linecap="round"/>
+            <line class="eye-slash-mask" x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="black" stroke-width="4.4" stroke-linecap="round"/>
           </mask>
         </defs>
         <g mask="url(#eyeSlashMask)">
-          <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <g class="eye-body">
+            <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle class="eye-iris" cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </g>
         </g>
-        <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+        <line class="eye-slash-line" x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" style="opacity:0"/>
       </svg>`;
     document.querySelectorAll(".eye-btn").forEach(btn => { btn.innerHTML = EYE_ICON_SVG; });
 
@@ -2306,11 +2326,45 @@
       document.getElementById(eyeId).classList.toggle("has-val", input.value.length > 0);
     }
 
+    let eyeAnimRaf = null;
+    let eyeSlashVal = 26; // 26 = open eye, 0 = slashed eye
+
     function togglePassVis(inputId, btn) {
       const el = document.getElementById(inputId);
       const isPass = el.type === "password";
       el.type = isPass ? "text" : "password";
       btn.classList.toggle("is-shown", isPass);
+
+      // Trigger smooth natural eyelid blink
+      btn.classList.remove("is-blinking");
+      void btn.offsetWidth;
+      btn.classList.add("is-blinking");
+
+      // Drive BOTH mask cutout & visible slash stroke at 60fps so WebKit/Safari repaints every frame
+      if (eyeAnimRaf !== null) cancelAnimationFrame(eyeAnimRaf);
+      const maskLine = btn.querySelector(".eye-slash-mask");
+      const fgLine = btn.querySelector(".eye-slash-line");
+      const from = eyeSlashVal;
+      const to = isPass ? 0 : 26;
+      const start = performance.now();
+      const dur = 360;
+
+      function stepEye(now) {
+        const t = Math.min(1, (now - start) / dur);
+        // Expo-out spring glide
+        const e = t === 1 ? 1 : 1 - Math.pow(2, -9 * t);
+        eyeSlashVal = from + (to - from) * e;
+        const v = eyeSlashVal.toFixed(2);
+        maskLine.setAttribute("stroke-dashoffset", v);
+        fgLine.setAttribute("stroke-dashoffset", v);
+        fgLine.style.opacity = eyeSlashVal > 25.4 ? "0" : "1";
+        if (t < 1) {
+          eyeAnimRaf = requestAnimationFrame(stepEye);
+        } else {
+          eyeAnimRaf = null;
+        }
+      }
+      eyeAnimRaf = requestAnimationFrame(stepEye);
     }
 
     function selectDoneAnim(idx) {
@@ -2326,9 +2380,9 @@
       previewDoneAnim();
     }
 
-    // Quick 1.3s preview (82% -> 100% -> tick -> gone)
+    // Quick 1.4s preview (89% -> 100% -> tick -> gone)
     function previewDoneAnim() {
-      startParallelSignIn(14200);
+      startParallelSignIn(15500);
     }
 
     // Real M4 17.1s cold-setup asymptotic curve (wineboot 16.77s + regedit 0.23s + DXMT 0.08s)
