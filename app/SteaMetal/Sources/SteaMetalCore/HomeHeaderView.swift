@@ -24,6 +24,7 @@ public struct HomeHeaderView: View {
     @Binding public var activeTab: HomeNavTab
     public let isAllGamesOpen: Bool
     public let isControllersPanelOpen: Bool
+    public let gameCount: Int
     public let onSelectLibraryCarousel: () -> Void
     public let onToggleControllers: () -> Void
     public let onOpenAllGames: () -> Void
@@ -35,6 +36,7 @@ public struct HomeHeaderView: View {
         activeTab: Binding<HomeNavTab>,
         isAllGamesOpen: Bool,
         isControllersPanelOpen: Bool = false,
+        gameCount: Int = 1,
         onSelectLibraryCarousel: @escaping () -> Void,
         onToggleControllers: @escaping () -> Void = {},
         onOpenAllGames: @escaping () -> Void
@@ -42,6 +44,7 @@ public struct HomeHeaderView: View {
         self._activeTab = activeTab
         self.isAllGamesOpen = isAllGamesOpen
         self.isControllersPanelOpen = isControllersPanelOpen
+        self.gameCount = gameCount
         self.onSelectLibraryCarousel = onSelectLibraryCarousel
         self.onToggleControllers = onToggleControllers
         self.onOpenAllGames = onOpenAllGames
@@ -125,10 +128,15 @@ public struct HomeHeaderView: View {
     // MARK: - Right: Locked Controller Icon Circle + Single All Games Pill
 
     private var rightActionsCluster: some View {
-        HStack(spacing: 8) {
+        let showAllGames = CarouselLayoutEngine.shouldShowAllGamesButton(
+            isAllGamesOpen: isAllGamesOpen,
+            gameCount: gameCount
+        )
+
+        return HStack(spacing: 8) {
             controllerIconCircleButton
 
-            if !isAllGamesOpen {
+            if showAllGames {
                 Button(action: onOpenAllGames) {
                     HStack(spacing: 7) {
                         HeaderAllGamesGlyph()
@@ -153,7 +161,7 @@ public struct HomeHeaderView: View {
                 .help("Open All Games (/)")
             }
         }
-        .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: isAllGamesOpen)
+        .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: showAllGames)
     }
 
     private var controllerIconCircleButton: some View {
