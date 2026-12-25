@@ -3,12 +3,15 @@ import SteaMetalCore
 
 @main
 struct SteaMetalDesktopApp: App {
-    @State private var model = AppFlowModel()
+    @State private var model = AppFlowModel(initialBeat: .splash)
 
     var body: some Scene {
         WindowGroup("SteaMetal") {
             RootFlowView(model: model)
                 .frame(minWidth: 960, idealWidth: 1180, minHeight: 680, idealHeight: 760)
+                .onAppear {
+                    model.startBackgroundServices()
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 760)
