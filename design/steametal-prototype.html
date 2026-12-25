@@ -1029,15 +1029,9 @@
                 </h1>
               </div>
 
-              <div class="k-rise kd3 flex flex-wrap items-center gap-3 pt-2">
+              <div class="k-rise kd3 flex items-center pt-2">
                 <button onclick="startClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
                   Continue
-                </button>
-                <button onclick="enterHome()" class="tactile btn-chev flat-ghost px-5 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
-                  <span>Skip</span>
-                  <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
                 </button>
               </div>
             </div>
@@ -1097,20 +1091,11 @@
                   </p>
                 </div>
 
-                <!-- QR Mode Actions -->
-                <div id="c3QrControls" class="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button onclick="completeClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-sm font-semibold cursor-pointer">
-                    Continue
-                  </button>
+                <!-- QR Mode Actions (Real QR auto-advances on phone approval; no Skip) -->
+                <div id="c3QrControls" class="flex flex-wrap items-center gap-3 pt-1">
                   <button onclick="toggleC3AuthMode(true)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
                     <span>Use password</span>
                     <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                  <button onclick="enterHome()" class="tactile btn-chev flat-ghost px-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1">
-                    <span>Skip</span>
-                    <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none">
                       <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
