@@ -587,6 +587,25 @@
     .theme-light .sp-outline-input::placeholder { color: rgba(16, 18, 23, 0.38); }
     .theme-light .sp-outline-input:focus { border-color: rgba(16, 18, 23, 0.55); }
 
+    /* Crisp Flat Eye Password Toggle Icon */
+    .eye-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 999px;
+      opacity: 0.48;
+      transition: opacity 200ms ease, transform 220ms var(--spring-tactile);
+    }
+    .eye-btn:hover { opacity: 0.92; }
+    .eye-btn:active { transform: scale(0.9); }
+    .eye-slash {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      transition: stroke-dashoffset 280ms var(--spring-glide);
+    }
+    .eye-btn.is-shown .eye-slash { stroke-dashoffset: 0; }
+
     /* LOCKED SPATIAL TYPE + 3 REAL-TIMING SETUP FLOWS */
     .sp-substep {
       display: flex;
@@ -1305,10 +1324,8 @@
                       <input id="si0User" type="text" placeholder="Account name" class="grouped-field" autocomplete="off" />
                       <div class="grouped-sep"></div>
                       <div class="relative flex items-center">
-                        <input id="si0Pass" type="password" placeholder="Password" class="grouped-field pr-16" autocomplete="off" />
-                        <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                          Show
-                        </button>
+                        <input id="si0Pass" type="password" placeholder="Password" class="grouped-field pr-12" autocomplete="off" />
+                        <button type="button" onclick="togglePassVis('si0Pass', this)" class="eye-btn absolute right-3 cursor-pointer" aria-label="Toggle password visibility"></button>
                       </div>
                     </div>
                     <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
@@ -1322,11 +1339,9 @@
                       <input id="si1User" type="text" placeholder="Account name" oninput="syncInlineGo()" class="grouped-field" autocomplete="off" />
                       <div class="grouped-sep"></div>
                       <div class="relative flex items-center">
-                        <input id="si1Pass" type="password" placeholder="Password" oninput="syncInlineGo()" class="grouped-field pr-24" autocomplete="off" />
-                        <div class="absolute right-2.5 flex items-center gap-2">
-                          <button type="button" onclick="togglePassVis('si1Pass', this)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer px-1.5 py-1">
-                            Show
-                          </button>
+                        <input id="si1Pass" type="password" placeholder="Password" oninput="syncInlineGo()" class="grouped-field pr-20" autocomplete="off" />
+                        <div class="absolute right-2.5 flex items-center gap-1.5">
+                          <button type="button" onclick="togglePassVis('si1Pass', this)" class="eye-btn cursor-pointer" aria-label="Toggle password visibility"></button>
                           <button id="inlineGoBtn" onclick="handleSteamApproved()" class="inline-go-btn btn-chev cursor-pointer" title="Sign in">
                             <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none">
                               <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1346,12 +1361,10 @@
                         <span class="fl-bar"></span>
                       </div>
                       <div class="fl-wrap">
-                        <input id="si2Pass" type="password" placeholder=" " class="fl-input pr-14" autocomplete="off" />
+                        <input id="si2Pass" type="password" placeholder=" " class="fl-input pr-10" autocomplete="off" />
                         <label for="si2Pass" class="fl-label">Password</label>
                         <span class="fl-bar"></span>
-                        <button type="button" onclick="togglePassVis('si2Pass', this)" class="absolute right-0 bottom-2 text-xs font-medium muted hover:opacity-100 cursor-pointer py-1">
-                          Show
-                        </button>
+                        <button type="button" onclick="togglePassVis('si2Pass', this)" class="eye-btn absolute right-0 bottom-1.5 cursor-pointer" aria-label="Toggle password visibility"></button>
                       </div>
                     </div>
                     <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
@@ -1363,10 +1376,8 @@
                   <div id="inpVar3" class="inp-variant space-y-3">
                     <input id="si3User" type="text" placeholder="Account name" class="sp-pill-input" autocomplete="off" />
                     <div class="relative flex items-center">
-                      <input id="si3Pass" type="password" placeholder="Password" class="sp-pill-input pr-16" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si3Pass', this)" class="absolute right-5 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
+                      <input id="si3Pass" type="password" placeholder="Password" class="sp-pill-input pr-12" autocomplete="off" />
+                      <button type="button" onclick="togglePassVis('si3Pass', this)" class="eye-btn absolute right-3.5 cursor-pointer" aria-label="Toggle password visibility"></button>
                     </div>
                     <div class="pt-1">
                       <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
@@ -1379,10 +1390,8 @@
                   <div id="inpVar4" class="inp-variant space-y-3">
                     <input id="si4User" type="text" placeholder="Account name" class="sp-outline-input" autocomplete="off" />
                     <div class="relative flex items-center">
-                      <input id="si4Pass" type="password" placeholder="Password" class="sp-outline-input pr-16" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si4Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
+                      <input id="si4Pass" type="password" placeholder="Password" class="sp-outline-input pr-12" autocomplete="off" />
+                      <button type="button" onclick="togglePassVis('si4Pass', this)" class="eye-btn absolute right-3 cursor-pointer" aria-label="Toggle password visibility"></button>
                     </div>
                     <div class="pt-1">
                       <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
@@ -2338,11 +2347,18 @@
       bgWrap.classList.toggle("is-visible", p === 2 && !bgDone);
     }
 
+    const EYE_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M2.2 12C4.2 7.8 7.8 5.5 12 5.5C16.2 5.5 19.8 7.8 21.8 12C19.8 16.2 16.2 18.5 12 18.5C7.8 18.5 4.2 16.2 2.2 12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.75" stroke="currentColor" stroke-width="1.75"/>
+      <path class="eye-slash" d="M4 4L20 20" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+    </svg>`;
+    document.querySelectorAll(".eye-btn").forEach(btn => { btn.innerHTML = EYE_ICON_SVG; });
+
     function togglePassVis(inputId, btn) {
       const el = document.getElementById(inputId);
       const isPass = el.type === "password";
       el.type = isPass ? "text" : "password";
-      btn.textContent = isPass ? "Hide" : "Show";
+      btn.classList.toggle("is-shown", isPass);
     }
 
     function selectInputStyle(idx) {
