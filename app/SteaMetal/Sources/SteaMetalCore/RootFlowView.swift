@@ -31,6 +31,7 @@ public final class AppFlowModel {
     public var librarySearchQuery: String = ""
 
     public let setup: SetupCoordinator
+    public let toastCenter: PopupToastCenter
     private let authService: any SteamAuthServicing
     private var watchSetupTask: Task<Void, Never>?
     private var transitionTask: Task<Void, Never>?
@@ -40,6 +41,7 @@ public final class AppFlowModel {
         setup: SetupCoordinator? = nil,
         authService: any SteamAuthServicing = PreviewSteamAuthService(),
         games: [GameLibraryItem]? = nil,
+        toastCenter: PopupToastCenter? = nil,
         initialBeat: AppFlowBeat = .welcome,
         appearance: SteaMetalAppearance = .dark
     ) {
@@ -48,6 +50,7 @@ public final class AppFlowModel {
         )
         self.authService = authService
         self.games = games ?? GameLibraryCatalog.defaultGames()
+        self.toastCenter = toastCenter ?? PopupToastCenter()
         self.beat = initialBeat
         self.appearance = appearance
     }
@@ -119,6 +122,27 @@ public final class AppFlowModel {
         }
     }
 
+    public func browseSteamStore() {
+        toastCenter.enqueue(
+            kind: .store,
+            title: "Opening Steam Store",
+            subtitle: "store.steampowered.com"
+        )
+    }
+
+    public func launchGame(_ game: GameLibraryItem) {
+        let title = game.installed ? "Launching \(game.title)" : "Installing \(game.title)"
+        let subtitle = game.installed
+            ? "\(game.engineLabel) · \(game.fpsLabel) · \(game.resolutionLabel)"
+            : "Steam Cloud · \(game.sizeLabel) · \(game.engineLabel)"
+        toastCenter.enqueue(
+            kind: .launch,
+            title: title,
+            subtitle: subtitle,
+            actionLabel: "Stop"
+        )
+    }
+
     public func triggerLibrarySync(durationMs: Int = 880) {
         librarySyncTask?.cancel()
         isLibrarySyncing = true
@@ -126,6 +150,20 @@ public final class AppFlowModel {
             try? await Task.sleep(for: .milliseconds(durationMs))
             guard let self, !Task.isCancelled else { return }
             self.isLibrarySyncing = false
+            let count = self.games.count
+            let subtitle: String
+            if count == 0 {
+                subtitle = "0 Steam games"
+            } else if count == 1 {
+                subtitle = "1 Steam game up to date"
+            } else {
+                subtitle = "\(count) Steam games up to date"
+            }
+            self.toastCenter.enqueue(
+                kind: .sync,
+                title: "Library synced",
+                subtitle: subtitle
+            )
         }
     }
 
@@ -316,6 +354,9 @@ public struct RootFlowView: View {
                     libraryFilter: $model.libraryFilter,
                     librarySearchQuery: $model.librarySearchQuery,
                     isLibrarySyncing: model.isLibrarySyncing,
+                    toastCenter: model.toastCenter,
+                    onPlayGame: { game in model.launchGame(game) },
+                    onBrowseSteam: { model.browseSteamStore() },
                     onSyncLibrary: { model.triggerLibrarySync() }
                 )
                 .transition(.opacity)
