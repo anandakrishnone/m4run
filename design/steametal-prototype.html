@@ -987,8 +987,14 @@
       opacity: 0;
       transition: opacity 420ms ease;
     }
+    /* Locked Center Stage + Soft Focus + Deep Cast Front-Card Elevation Shadow */
     .theme-dark .cc-card.is-active {
       border-color: rgba(244, 245, 247, 0.18);
+      box-shadow:
+        0 14px 32px -4px rgba(0, 0, 0, 0.86),
+        0 38px 74px -8px rgba(0, 0, 0, 0.96),
+        -28px 10px 48px -6px rgba(0, 0, 0, 0.84),
+        28px 10px 48px -6px rgba(0, 0, 0, 0.84);
     }
     .theme-dark .cc-card.is-active::after {
       opacity: 1;
@@ -996,60 +1002,57 @@
     }
     .theme-light .cc-card.is-active {
       border-color: rgba(16, 18, 23, 0.10);
-    }
-    .theme-light .cc-card.is-active::after {
-      opacity: 1;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-    }
-
-    /* Preset 0: Stage Drop (Balanced Architectural Front Lift + Lateral Cast onto Soft-Focus Sides) */
-    .theme-dark .cc-stage[data-elev="0"] .cc-card.is-active {
-      box-shadow:
-        0 10px 26px -4px rgba(0, 0, 0, 0.72),
-        0 28px 56px -10px rgba(0, 0, 0, 0.90),
-        -20px 8px 34px -8px rgba(0, 0, 0, 0.68),
-        20px 8px 34px -8px rgba(0, 0, 0, 0.68);
-    }
-    .theme-light .cc-stage[data-elev="0"] .cc-card.is-active {
-      box-shadow:
-        0 8px 20px -6px rgba(10, 14, 24, 0.24),
-        0 26px 52px -12px rgba(10, 14, 24, 0.34),
-        -16px 6px 28px -10px rgba(10, 14, 24, 0.20),
-        16px 6px 28px -10px rgba(10, 14, 24, 0.20);
-    }
-
-    /* Preset 1: Deep Cast (Theatrical PlayStation Z-Projection Overhanging Recessed Side Cards) */
-    .theme-dark .cc-stage[data-elev="1"] .cc-card.is-active {
-      box-shadow:
-        0 14px 32px -4px rgba(0, 0, 0, 0.86),
-        0 38px 74px -8px rgba(0, 0, 0, 0.96),
-        -28px 10px 48px -6px rgba(0, 0, 0, 0.84),
-        28px 10px 48px -6px rgba(0, 0, 0, 0.84);
-    }
-    .theme-light .cc-stage[data-elev="1"] .cc-card.is-active {
       box-shadow:
         0 12px 26px -4px rgba(10, 14, 24, 0.30),
         0 38px 68px -10px rgba(10, 14, 24, 0.44),
         -24px 8px 38px -8px rgba(10, 14, 24, 0.28),
         24px 8px 38px -8px rgba(10, 14, 24, 0.28);
     }
+    .theme-light .cc-card.is-active::after {
+      opacity: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
 
-    /* Preset 2: Edge Lift (Crisp Floating Elevation + Subtle Rim Separation on Dark Obsidian) */
-    .theme-dark .cc-stage[data-elev="2"] .cc-card.is-active {
-      box-shadow:
-        0 8px 20px -4px rgba(0, 0, 0, 0.72),
-        0 22px 46px -8px rgba(0, 0, 0, 0.86),
-        -18px 6px 32px -8px rgba(0, 0, 0, 0.64),
-        18px 6px 32px -8px rgba(0, 0, 0, 0.64),
-        0 0 38px -10px rgba(244, 245, 247, 0.14);
+    /* Hero Info & Action Bar Element Variations (Element 02 under Locked Deep Cast Carousel) */
+    .hero-bar-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 146px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 220ms ease, transform 280ms var(--spring-glide);
     }
-    .theme-light .cc-stage[data-elev="2"] .cc-card.is-active {
-      box-shadow:
-        0 4px 14px -3px rgba(10, 14, 24, 0.18),
-        0 20px 40px -10px rgba(10, 14, 24, 0.26),
-        -12px 4px 24px -8px rgba(10, 14, 24, 0.14),
-        12px 4px 24px -8px rgba(10, 14, 24, 0.14);
+    .hero-bar-variant {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 300ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 300ms;
     }
+    .hero-bar-variant.is-on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 300ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 0s;
+    }
+    .hero-bar-variant:not(.is-on),
+    .hero-bar-variant:not(.is-on) * {
+      pointer-events: none !important;
+    }
+    .cta-ghost {
+      transition: opacity 200ms ease, background-color 220ms ease, transform 240ms var(--spring-tactile);
+    }
+    .theme-dark .cta-ghost { color: rgba(244, 245, 247, 0.68); }
+    .theme-dark .cta-ghost:hover { color: #f4f5f7; background: rgba(255, 255, 255, 0.06); }
+    .theme-light .cta-ghost { color: rgba(16, 18, 23, 0.64); }
+    .theme-light .cta-ghost:hover { color: #101217; background: rgba(16, 18, 23, 0.055); }
 
     .cc-card-img {
       width: 100%;
@@ -1665,12 +1668,13 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Center Stage Front-Card Elevation Shadow Switcher (Soft Focus Locked, top-left) -->
+      <!-- Home Element 02: Hero Info & Action Bar Variations (Carousel Deep Cast Locked, top-left) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Stage Drop</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Deep Cast</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Edge Lift</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Centered</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Editorial Split</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Minimal</button>
+          <button id="hDirBtn3" onclick="selectHomeDir(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Unified Capsule</button>
         </div>
       </div>
 
@@ -1721,41 +1725,117 @@
         <div class="relative flex-1 min-h-0 mt-4">
 
           <!-- ========================================================== -->
-          <!-- VIEW A: LOCKED CENTER STAGE + SOFT FOCUS + FRONT CARD ELEVATION -->
+          <!-- ========================================================== -->
+          <!-- VIEW A: LOCKED CENTER STAGE + SOFT FOCUS + DEEP CAST       -->
           <!-- ========================================================== -->
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-              <div id="ccStage0" data-elev="0" class="cc-stage h-[364px] sm:h-[404px]"></div>
+              <div id="ccStage0" class="cc-stage h-[364px] sm:h-[404px]"></div>
 
-              <!-- Centered Title + Spec + Actions -->
-              <div id="ccCopy0" class="-mt-2 flex flex-col items-center text-center space-y-2.5 transition-all duration-300">
-                <h2 id="cc0Title" class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
-                <p id="cc0Meta" class="text-[14px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
+              <!-- Element 02: Hero Info & Action Bar Variations (keys 1-4) -->
+              <div id="ccCopy0" class="hero-bar-wrap -mt-2">
 
-                <div class="flex items-center justify-center gap-2.5 pt-2.5">
-                  <button id="cc0Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                      <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                  <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                    <span id="cc0PlayLabel">Play</span>
-                  </button>
-                  <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                      <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                      <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                    </svg>
-                    Tune
-                  </button>
-                  <button id="cc0Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                      <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
+                <!-- 01: Centered Classic -->
+                <div id="heroBar0" class="hero-bar-variant is-on">
+                  <div class="flex flex-col items-center text-center space-y-2.5">
+                    <h2 class="js-hero-title text-[34px] sm:text-[40px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
+                    <p class="js-hero-meta text-[13.5px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
+                    <div class="flex items-center justify-center gap-2.5 pt-2">
+                      <button onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                      <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                        <span class="js-hero-cta">Play</span>
+                      </button>
+                      <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                        <span>Tune</span>
+                      </button>
+                      <button onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                          <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
                 </div>
+
+                <!-- 02: Editorial Split (Aligned Flush to the 532px Active Card Width) -->
+                <div id="heroBar1" class="hero-bar-variant">
+                  <div class="w-full flex items-center justify-between gap-6 px-1" style="max-width:min(532px, 76vw);">
+                    <div class="min-w-0 text-left space-y-1.5">
+                      <h2 class="js-hero-title text-[28px] sm:text-[32px] font-semibold tracking-[-0.038em] leading-tight truncate">It Takes Two</h2>
+                      <p class="js-hero-spec text-[13px] font-medium muted truncate">60 FPS · DXMT + MSync · 1080p</p>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-2">
+                      <button class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                        <span class="js-hero-cta">Play</span>
+                      </button>
+                      <button class="tactile cta-soft w-11 h-11 rounded-full cursor-pointer inline-flex items-center justify-center" aria-label="Tune game settings" title="Tune">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 03: Minimal (Pure Focus Title + Solid Play + Quiet Ghost Tune + Subtle Spec Below) -->
+                <div id="heroBar2" class="hero-bar-variant">
+                  <div class="flex flex-col items-center text-center space-y-3.5">
+                    <h2 class="js-hero-title text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">It Takes Two</h2>
+                    <div class="flex items-center justify-center gap-2">
+                      <button class="tactile cta-solid px-9 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                        <span class="js-hero-cta">Play</span>
+                      </button>
+                      <button class="tactile cta-ghost px-4 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                        <span>Tune</span>
+                      </button>
+                    </div>
+                    <p class="js-hero-spec text-[12.5px] font-medium muted opacity-80">60 FPS · DXMT + MSync · 1080p</p>
+                  </div>
+                </div>
+
+                <!-- 04: Unified Capsule (One Continuous Machined Pill Housing Play + Tune Together) -->
+                <div id="heroBar3" class="hero-bar-variant">
+                  <div class="flex flex-col items-center text-center space-y-2.5">
+                    <h2 class="js-hero-title text-[34px] sm:text-[40px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
+                    <p class="js-hero-spec text-[13px] font-medium muted">60 FPS · DXMT + MSync · 1080p</p>
+                    <div class="pt-1.5">
+                      <div class="home-pill-surface p-1.5 rounded-full inline-flex items-center gap-1">
+                        <button class="tactile cta-solid px-8 py-2.5 rounded-full text-[14.5px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                          <span class="js-hero-cta">Play</span>
+                        </button>
+                        <button class="tactile cta-ghost px-5 py-2.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                          </svg>
+                          <span>Tune</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
               </div>
             </div>
 
@@ -1902,7 +1982,7 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // 0: Stage Drop, 1: Deep Cast, 2: Edge Lift (Center Stage + Soft Focus locked)
+    let activeHomeDir = 0; // Home Element 02 Hero Bar: 0 Centered, 1 Editorial Split, 2 Minimal, 3 Unified Capsule (Deep Cast locked)
     let c3RafId = null;
     let bgRafId = null;
     let bgProgress = 0; // 0..100 for 17.1s background parallel setup
@@ -2548,6 +2628,7 @@
         if (e.key === "1") selectHomeDir(0);
         if (e.key === "2") selectHomeDir(1);
         if (e.key === "3") selectHomeDir(2);
+        if (e.key === "4") selectHomeDir(3);
         if (!homeBrowseOpen) {
           if (e.key === "ArrowRight") selectGame((activeGame + 1) % GAMES.length);
           if (e.key === "ArrowLeft") selectGame((activeGame - 1 + GAMES.length) % GAMES.length);
@@ -3120,9 +3201,6 @@
       const n = GAMES.length;
       const half = n / 2;
 
-      const stage = document.getElementById("ccStage0");
-      if (stage) stage.dataset.elev = String(activeHomeDir);
-
       GAMES.forEach((_, i) => {
         let d = i - activeGame;
         if (d > half) d -= n;
@@ -3278,9 +3356,11 @@
       layoutCenterCarousels();
 
       const applyCopy = () => {
-        document.getElementById("cc0Title").textContent = g.title;
-        document.getElementById("cc0Meta").textContent = `${g.meta} · ${g.played.split(" · ")[0]}`;
-        document.getElementById("cc0PlayLabel").textContent = ctaWord;
+        const fullMeta = `${g.meta} · ${g.played.split(" · ")[0]}`;
+        document.querySelectorAll(".js-hero-title").forEach(el => { el.textContent = g.title; });
+        document.querySelectorAll(".js-hero-meta").forEach(el => { el.textContent = fullMeta; });
+        document.querySelectorAll(".js-hero-spec").forEach(el => { el.textContent = g.meta; });
+        document.querySelectorAll(".js-hero-cta").forEach(el => { el.textContent = ctaWord; });
         document.getElementById("cc0Count").textContent = countText;
       };
 
@@ -3299,13 +3379,15 @@
 
     function selectHomeDir(idx) {
       activeHomeDir = idx;
-      [0, 1, 2].forEach(i => {
+      [0, 1, 2, 3].forEach(i => {
         const on = i === idx;
         const btn = document.getElementById("hDirBtn" + i);
         if (btn) {
           btn.classList.toggle("is-on", on);
           btn.classList.toggle("muted", !on);
         }
+        const pane = document.getElementById("heroBar" + i);
+        if (pane) pane.classList.toggle("is-on", on);
       });
       layoutCenterCarousels();
       requestAnimationFrame(() => {
