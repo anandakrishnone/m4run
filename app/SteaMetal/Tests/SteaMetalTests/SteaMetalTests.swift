@@ -906,7 +906,8 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertEqual(xboxCard?.subtitle, "84%")
         XCTAssertEqual(xboxCard?.actionLabel, "Setup")
         XCTAssertEqual(xboxCard?.isWarning, false)
-        XCTAssertEqual(xboxCard?.controllerMetadata?.separator, .cleanBreath)
+        XCTAssertEqual(xboxCard?.controllerMetadata?.separator, .besideTitle)
+        XCTAssertEqual(xboxCard?.controllerMetadata?.batteryPercent, 84)
 
         // Verify zero protocol/slot/transport jargon leaks into consumer copy
         let forbiddenTokens = ["XInput", "HID", "P1", "P2", "Bluetooth", "USB-C"]
@@ -915,14 +916,21 @@ final class SteaMetalTests: XCTestCase {
             XCTAssertFalse(xboxCard?.subtitle.contains(token) == true)
         }
 
-        // Low battery wireless triggers warning ring; USB-C charging does not
+        // Low battery wireless triggers coral warning ring
         let lowWireless = center.enqueueController(controller: .switchPro, batteryPercent: 14, connection: .bluetooth)
         XCTAssertTrue(lowWireless.isWarning)
         XCTAssertTrue(lowWireless.controllerMetadata?.isLowBattery == true)
+        XCTAssertEqual(lowWireless.subtitle, "14%")
+        XCTAssertEqual(lowWireless.controllerMetadata?.separator, .besideTitle)
 
-        let lowCharging = center.enqueueController(controller: .dualsense, batteryPercent: 14, connection: .usbC)
-        XCTAssertFalse(lowCharging.isWarning)
-        XCTAssertTrue(lowCharging.controllerMetadata?.isCharging == true)
+        // USB-C wired omits battery readout completely and never triggers low-battery coral warning
+        let wiredCard = center.enqueueController(controller: .dualsense, batteryPercent: 14, connection: .usbC)
+        XCTAssertFalse(wiredCard.isWarning)
+        XCTAssertTrue(wiredCard.controllerMetadata?.isWired == true)
+        XCTAssertNil(wiredCard.controllerMetadata?.batteryPercent)
+        XCTAssertFalse(wiredCard.controllerMetadata?.isLowBattery == true)
+        XCTAssertEqual(wiredCard.subtitle, "Connected")
+        XCTAssertEqual(wiredCard.controllerMetadata?.separator, .besideTitle)
 
         // Tapping Setup opens Controllers panel and dismisses popup
         XCTAssertFalse(model.isControllersPanelOpen)
