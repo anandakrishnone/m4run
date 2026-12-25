@@ -159,6 +159,25 @@ public final class AppFlowModel {
     }
 
     @discardableResult
+    public func notifySteamOffline(
+        reason: OfflineToastReason = .connection,
+        onRetry: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let retryHandler: @MainActor () -> Void
+        if let onRetry {
+            retryHandler = onRetry
+        } else {
+            retryHandler = { [weak self] in
+                self?.triggerLibrarySync()
+            }
+        }
+        return toastCenter.presentOfflineToast(
+            reason: reason,
+            onRetry: retryHandler
+        )
+    }
+
+    @discardableResult
     public func notifyProgress(
         id: UUID = UUID(),
         task: ProgressToastTask,
