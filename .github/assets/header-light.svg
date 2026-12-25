@@ -1,15 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 56" width="248" height="56" role="img" aria-label="m4run wordmark">
-  <rect x="6" y="8" width="40" height="40" rx="11" fill="#FFFFFF" stroke="#E5E8EE" stroke-opacity="1" stroke-width="1.2"/>
-  <rect x="15" y="17" width="22" height="22" rx="5" fill="none" stroke="#14161A" stroke-width="1.6"/>
-  <rect x="20" y="22" width="12" height="12" rx="2.5" fill="#14161A" opacity="0.22"/>
-  <path d="M23 25 L30 28 L23 31 Z" fill="#14161A"/>
-  <line x1="21" y1="13" x2="21" y2="17" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="26" y1="13" x2="26" y2="17" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="31" y1="13" x2="31" y2="17" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="21" y1="39" x2="21" y2="43" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="26" y1="39" x2="26" y2="43" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="31" y1="39" x2="31" y2="43" stroke="#14161A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
-  <line x1="60" y1="13" x2="60" y2="43" stroke="#101114" stroke-opacity="0.18" stroke-width="1.2"/>
-  <text x="74" y="34" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="24" font-weight="600" letter-spacing="-0.03em" fill="#101114">m4run</text>
-  <text x="156" y="33" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" font-weight="500" fill="#6E737D">METAL 4</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 56" width="296" height="56" role="img" aria-label="SteaMetal wordmark">
+  <defs>
+    <linearGradient id="hdrL-bg" gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="108" y2="120">
+      <stop offset="0%" stop-color="#16181e"/>
+      <stop offset="100%" stop-color="#0a0b0e"/>
+    </linearGradient>
+    <linearGradient id="hdrL-disc" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="100" y2="106">
+      <stop offset="0%" stop-color="#232834"/>
+      <stop offset="100%" stop-color="#12151d"/>
+    </linearGradient>
+    <clipPath id="hdrL-clip">
+      <circle cx="60" cy="60" r="46.5"/>
+    </clipPath>
+    <mask id="hdrL-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="white"/>
+      <g fill="black" stroke="black" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="58.2" cy="76.8" r="14.0"/>
+        <circle cx="75.2" cy="49.2" r="10.2"/>
+        <path d="M 49.4 71.4 Q 60.2 59.2 68.8 45.2 L 81.6 53.0 Q 73.6 67.2 67.2 82.0 Z"/>
+      </g>
+    </mask>
+    <mask id="hdrL-crank" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="white"/>
+      <circle cx="58.2" cy="76.8" r="6.2" fill="black"/>
+      <circle cx="75.2" cy="49.2" r="6.4" fill="black"/>
+      <circle cx="75.2" cy="49.2" r="3.4" fill="white"/>
+    </mask>
+  </defs>
+  <svg x="6" y="6" width="44" height="44" viewBox="0 0 120 120">
+    <rect x="0.5" y="0.5" width="119" height="119" rx="27.5" fill="url(#hdrL-bg)"/>
+    <circle cx="60" cy="60" r="46.5" fill="url(#hdrL-disc)"/>
+    <g clip-path="url(#hdrL-clip)">
+      <g transform="translate(60 62.5) scale(1.07) translate(-60 -60)">
+        <path d="M 10 132 L 10 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 132 Z" fill="#bfc8d8" mask="url(#hdrL-cut)"/>
+        <path d="M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 110 29 L 110 132 L 80 132 L 80 58.5 L 67.6 37.6 Z" fill="#bfc8d8" mask="url(#hdrL-cut)"/>
+        <g fill="#ffffff" mask="url(#hdrL-crank)">
+          <circle cx="58.2" cy="76.8" r="14.0"/>
+          <circle cx="75.2" cy="49.2" r="10.2"/>
+          <path d="M 49.4 71.4 Q 60.2 59.2 68.8 45.2 L 81.6 53.0 Q 73.6 67.2 67.2 82.0 Z"/>
+        </g>
+      </g>
+    </g>
+    <circle cx="60" cy="60" r="46.5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.0"/>
+    <rect x="1.2" y="1.2" width="117.6" height="117.6" rx="26.8" fill="none" stroke="rgba(16,18,24,0.12)" stroke-width="1.5"/>
+  </svg>
+  <line x1="64" y1="13" x2="64" y2="43" stroke="#101114" stroke-opacity="0.18" stroke-width="1.2"/>
+  <text x="78" y="35" font-family="'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="24" font-weight="600" letter-spacing="-0.03em" fill="#101114">SteaMetal</text>
+  <text x="206" y="34" font-family="'SF Mono', 'IBM Plex Mono', Menlo, ui-monospace, monospace" font-size="11" font-weight="500" fill="#6E737D">METAL 4</text>
 </svg>
