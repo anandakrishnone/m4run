@@ -428,4 +428,53 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertFalse(model.isAllGamesOpen)
         XCTAssertEqual(model.activeGameIndex, 5)
     }
+
+    // MARK: - 9. Locked Element 03c: Bootstrap Sculpt Controller Icon Circle
+
+    func testBootstrapControllerSVGPathBounds() {
+        let shellBounds = BootstrapControllerIconGeometry.shellPath.boundingRect
+        let controlsBounds = BootstrapControllerIconGeometry.controlsPath.boundingRect
+        let combined = BootstrapControllerIconGeometry.combinedBoundingRect
+
+        XCTAssertFalse(shellBounds.isEmpty)
+        XCTAssertFalse(controlsBounds.isEmpty)
+
+        // Full bi:controller shell fits cleanly inside the 0...16 unit square
+        XCTAssertGreaterThanOrEqual(combined.minX, -0.05)
+        XCTAssertGreaterThanOrEqual(combined.minY, 0.0)
+        XCTAssertLessThanOrEqual(combined.maxX, 16.05)
+        XCTAssertLessThanOrEqual(combined.maxY, 16.0)
+        XCTAssertGreaterThan(shellBounds.width, 14.5)
+        XCTAssertGreaterThan(shellBounds.height, 9.5)
+
+        // Face buttons and D-pad sit strictly inside the shell interior
+        XCTAssertGreaterThan(controlsBounds.minX, shellBounds.minX)
+        XCTAssertLessThan(controlsBounds.maxX, shellBounds.maxX)
+        XCTAssertGreaterThan(controlsBounds.minY, shellBounds.minY)
+        XCTAssertLessThan(controlsBounds.maxY, shellBounds.maxY)
+
+        // Exact locked 0.82x optical scale inside 36x36 header circle
+        XCTAssertEqual(BootstrapControllerIconGeometry.lockedHeaderIconSize, 21.25, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testControllersPanelToggleAndCloseState() {
+        let model = AppFlowModel(
+            games: GameLibraryCatalog.defaultGames(resolveLocalArt: false),
+            initialBeat: .home
+        )
+
+        XCTAssertFalse(model.isControllersPanelOpen)
+
+        model.toggleControllersPanel()
+        XCTAssertTrue(model.isControllersPanelOpen)
+
+        model.toggleControllersPanel()
+        XCTAssertFalse(model.isControllersPanelOpen)
+
+        model.toggleControllersPanel()
+        XCTAssertTrue(model.isControllersPanelOpen)
+        model.closeControllersPanel()
+        XCTAssertFalse(model.isControllersPanelOpen)
+    }
 }
