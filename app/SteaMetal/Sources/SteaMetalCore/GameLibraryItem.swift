@@ -55,6 +55,8 @@ public struct GameLibraryItem: Sendable, Identifiable, Equatable {
     public let metaSummary: String
     public let cover: GameCoverSpec
     public let localArtworkURL: URL?
+    /// Loop 09: Precomputed lowercased search string eliminating per-keystroke allocations.
+    public let searchIndex: String
 
     public init(
         id: String,
@@ -82,6 +84,7 @@ public struct GameLibraryItem: Sendable, Identifiable, Equatable {
         self.metaSummary = metaSummary
         self.cover = cover
         self.localArtworkURL = localArtworkURL
+        self.searchIndex = "\(title) \(tag) \(engineLabel) \(fpsLabel) \(resolutionLabel)".lowercased()
     }
 
     public var primaryActionLabel: String {
@@ -157,9 +160,7 @@ public enum GameLibrarySearchEngine {
             }
 
             if !trimmed.isEmpty {
-                let haystack = "\(game.title) \(game.tag) \(game.engineLabel) \(game.fpsLabel) \(game.resolutionLabel)"
-                    .lowercased()
-                guard haystack.contains(trimmed) else { return nil }
+                guard game.searchIndex.contains(trimmed) else { return nil }
             }
 
             return IndexedGameLibraryItem(index: idx, game: game)
