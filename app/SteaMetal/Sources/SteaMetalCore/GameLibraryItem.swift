@@ -169,6 +169,47 @@ public enum GameLibrarySearchEngine {
     public static func countLabel(for count: Int) -> String {
         count == 1 ? "1 game" : "\(count) games"
     }
+
+    public static func searchPlaceholder(for totalGamesCount: Int) -> String {
+        totalGamesCount == 1 ? "Search 1 Steam game..." : "Search \(totalGamesCount) Steam games..."
+    }
+
+    public struct EmptyStateCopy: Sendable, Equatable {
+        public let message: String
+        public let resetButtonTitle: String?
+
+        public init(message: String, resetButtonTitle: String?) {
+            self.message = message
+            self.resetButtonTitle = resetButtonTitle
+        }
+    }
+
+    public static func emptyStateCopy(filter: GameLibraryFilter, query: String) -> EmptyStateCopy {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            return EmptyStateCopy(
+                message: "No games match \"\(trimmed)\".",
+                resetButtonTitle: "Clear search"
+            )
+        }
+        switch filter {
+        case .cloud:
+            return EmptyStateCopy(
+                message: "No cloud-only games in your library.",
+                resetButtonTitle: "Show all"
+            )
+        case .installed:
+            return EmptyStateCopy(
+                message: "No installed games yet.",
+                resetButtonTitle: "Show all"
+            )
+        case .all:
+            return EmptyStateCopy(
+                message: "Your library is empty.",
+                resetButtonTitle: nil
+            )
+        }
+    }
 }
 
 // MARK: - Catalog & Local Steam Artwork Discovery
