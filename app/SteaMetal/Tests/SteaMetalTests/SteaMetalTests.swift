@@ -1419,4 +1419,58 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertTrue(retried)
         XCTAssertTrue(center.items.isEmpty)
     }
+
+    // MARK: - 20. Locked Card 08: Sign in Again (Steam Coral + Soft Sign in)
+
+    @MainActor
+    func testCard08SessionExpiredReasonsCoralWarningAndSoftSignInTokens() {
+        XCTAssertEqual(SteamNavyPopupSpec.sessionExpiredDuration, 5.6, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.syncCrestSize, 20.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryFillOpacity, 0.13, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryHoverOpacity, 0.21, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHeight, 30.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHorizontalPadding, 14.0, accuracy: 1e-6)
+
+        // 1. Both SessionExpiredReason copy strings (consumer-clean, zero OAuth/token/HTTP jargon, zero middot)
+        let expired = SessionExpiredToastMetadata(reason: .expired)
+        XCTAssertEqual(expired.title, "Sign in again")
+        XCTAssertEqual(expired.subtitle, "Your Steam session expired")
+        XCTAssertEqual(expired.actionLabel, "Sign in")
+
+        let confirm = SessionExpiredToastMetadata(reason: .confirmInApp)
+        XCTAssertEqual(confirm.title, "Sign in again")
+        XCTAssertEqual(confirm.subtitle, "Confirm in Steam app")
+        XCTAssertEqual(confirm.actionLabel, "Sign in")
+
+        let forbidden = ["OAuth", "token", "401", "HTTP", "·"]
+        for meta in [expired, confirm] {
+            for token in forbidden {
+                XCTAssertFalse(meta.title.contains(token))
+                XCTAssertFalse(meta.subtitle.contains(token))
+            }
+        }
+
+        // 2. RootFlowView notifySessionExpired + PopupToastCenter presentSessionExpiredToast lifecycle
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: [], toastCenter: center, initialBeat: .home)
+
+        var signInTapped = false
+        let toast = model.notifySessionExpired(reason: .expired) {
+            signInTapped = true
+        }
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(toast.kind, .warning)
+        XCTAssertTrue(toast.isWarning)
+        XCTAssertEqual(toast.duration, 5.6, accuracy: 1e-6)
+        XCTAssertEqual(toast.title, "Sign in again")
+        XCTAssertEqual(toast.subtitle, "Your Steam session expired")
+        XCTAssertEqual(toast.actionLabel, "Sign in")
+        XCTAssertNotNil(toast.sessionExpiredMetadata)
+        XCTAssertTrue(toast.shouldAutoDismiss)
+
+        // Tapping Soft Sign in triggers callback and dismisses card
+        center.triggerAction(for: toast.id)
+        XCTAssertTrue(signInTapped)
+        XCTAssertTrue(center.items.isEmpty)
+    }
 }
