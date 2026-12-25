@@ -1381,73 +1381,118 @@
       margin-top: 16px;
     }
 
-    /* 0 Games: 6 Simple & Elegant Hairline Rounded '+' Studies (Pure Flat 2D) */
-    .empty-variant {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px) scale(0.992);
-      transition: opacity 300ms var(--spring-expand), transform 400ms var(--spring-glide);
-    }
-    .empty-variant.is-on {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-    }
-
-    /* Shared Hairline Vessel Physics */
-    .hl-btn {
+    /* 0 Games: Crosshair Bubble Fill Iterations (White & Gradient, Pure Flat 2D) */
+    .ch-wrap {
       position: relative;
+      width: 148px;
+      height: 148px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 360ms var(--spring-glide);
     }
-    .hl-btn:active { transform: scale(0.94); }
+    .ch-wrap:active { transform: scale(0.95); transition: transform 180ms var(--spring-tactile); }
 
-    .hl-ring {
+    .ch-orbit {
       position: absolute;
       inset: 0;
       border-radius: 9999px;
       border: 1px solid;
-      transition: transform 420ms var(--spring-glide), border-color 260ms ease, background-color 260ms ease;
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      transition: opacity 320ms ease, transform 420ms var(--spring-glide), border-color 260ms ease;
     }
-    .theme-dark .hl-ring { border-color: rgba(255, 255, 255, 0.13); background: transparent; }
-    .theme-light .hl-ring { border-color: rgba(16, 18, 23, 0.13); background: transparent; }
+    .theme-dark .ch-orbit { border-color: rgba(255, 255, 255, 0.13); }
+    .theme-light .ch-orbit { border-color: rgba(16, 18, 23, 0.13); }
+    .ch-wrap.is-m5 .ch-orbit { opacity: 1; transform: scale(1); }
+    .ch-wrap.is-m5:hover .ch-orbit { transform: scale(1.05); }
+    .theme-dark .ch-wrap.is-m5:hover .ch-orbit { border-color: rgba(255, 255, 255, 0.26); }
+    .theme-light .ch-wrap.is-m5:hover .ch-orbit { border-color: rgba(16, 18, 23, 0.26); }
 
-    .theme-dark .hl-btn:hover .hl-ring { border-color: rgba(255, 255, 255, 0.30); }
-    .theme-light .hl-btn:hover .hl-ring { border-color: rgba(16, 18, 23, 0.32); }
-
-    /* Study 01: Whisper Ring (112px jewel hairline ring tightens subtly) */
-    .hl-btn.is-whisper:hover .hl-ring { transform: scale(0.96); }
-
-    /* Study 03: Soft Halo (128px hairline + whisper matte glass wash) */
-    .theme-dark .hl-ring.is-halo { background: rgba(255, 255, 255, 0.022); border-color: rgba(255, 255, 255, 0.11); }
-    .theme-light .hl-ring.is-halo { background: rgba(16, 18, 23, 0.024); border-color: rgba(16, 18, 23, 0.11); }
-    .theme-dark .hl-btn:hover .hl-ring.is-halo { background: rgba(255, 255, 255, 0.048); border-color: rgba(255, 255, 255, 0.24); transform: scale(1.04); }
-    .theme-light .hl-btn:hover .hl-ring.is-halo { background: rgba(16, 18, 23, 0.048); border-color: rgba(16, 18, 23, 0.24); transform: scale(1.04); }
-
-    /* Study 04: Crosshair (148px ultra-faint outer hairline) */
-    .theme-dark .hl-ring.is-faint { border-color: rgba(255, 255, 255, 0.085); }
-    .theme-light .hl-ring.is-faint { border-color: rgba(16, 18, 23, 0.095); }
-    .hl-btn.is-crosshair:hover .hl-ring { transform: scale(1.04); }
-
-    /* Study 05: Hairline Capsule (144x76 transparent hairline pill) */
-    .theme-dark .hl-btn.is-pill:hover .hl-ring { background: rgba(255, 255, 255, 0.04); transform: scale(1.03); }
-    .theme-light .hl-btn.is-pill:hover .hl-ring { background: rgba(16, 18, 23, 0.04); transform: scale(1.03); }
-
-    /* Study 06: Pure (156px hairline ring tightens as '+' expands) */
-    .hl-btn.is-pure:hover .hl-ring { transform: scale(0.95); }
-
-    .hl-plus {
-      opacity: 0.62;
-      transition: opacity 260ms ease, transform 380ms var(--spring-glide);
+    .ch-bubble {
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 360ms var(--spring-glide), height 360ms var(--spring-glide), transform 360ms var(--spring-glide), background 320ms ease, border-color 260ms ease, color 240ms ease;
     }
-    .hl-btn:hover .hl-plus {
-      opacity: 1;
-      transform: scale(1.08);
+    .ch-wrap:hover .ch-bubble { transform: scale(1.035); }
+    .ch-wrap.is-m5 .ch-bubble { width: 112px; height: 112px; }
+
+    .ch-plus {
+      width: 50px;
+      height: 50px;
+      transition: width 340ms var(--spring-glide), height 340ms var(--spring-glide), transform 360ms var(--spring-glide), opacity 240ms ease;
+    }
+    .ch-wrap.is-m5 .ch-plus { width: 42px; height: 42px; }
+    .ch-wrap:hover .ch-plus { transform: scale(1.06); }
+
+    /* 01 · Pure White (Solid Ceramic Fill) */
+    .theme-dark .ch-wrap.is-m0 .ch-bubble { background: #f4f5f7; color: #0a0b0e; border-color: rgba(255, 255, 255, 0.18); }
+    .theme-light .ch-wrap.is-m0 .ch-bubble { background: #ffffff; color: #101217; border-color: rgba(16, 18, 23, 0.10); }
+
+    /* 02 · Silk White (Soft Porcelain-to-Cool-Silver Vertical Gradient) */
+    .theme-dark .ch-wrap.is-m1 .ch-bubble {
+      background: linear-gradient(160deg, #ffffff 0%, #eaeef4 56%, #d2d8e4 100%);
+      color: #0a0b0e;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .theme-light .ch-wrap.is-m1 .ch-bubble {
+      background: linear-gradient(160deg, #ffffff 0%, #f5f7fb 58%, #e4e8f1 100%);
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.10);
+    }
+
+    /* 03 · Satin Titanium (Frosted Translucent Silver Gradient) */
+    .theme-dark .ch-wrap.is-m2 .ch-bubble {
+      background: linear-gradient(152deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.085) 54%, rgba(255, 255, 255, 0.025) 100%);
+      color: #f4f5f7;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .theme-light .ch-wrap.is-m2 .ch-bubble {
+      background: linear-gradient(152deg, #ffffff 0%, #ebedf3 56%, #dde1ea 100%);
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.11);
+    }
+
+    /* 04 · Steam Mist (Quiet Steam Navy-Steel Atmospheric Gradient) */
+    .theme-dark .ch-wrap.is-m3 .ch-bubble {
+      background: linear-gradient(150deg, #274c78 0%, #172c49 56%, #0f1b2e 100%);
+      color: #ffffff;
+      border-color: rgba(185, 218, 255, 0.22);
+    }
+    .theme-light .ch-wrap.is-m3 .ch-bubble {
+      background: linear-gradient(150deg, #eef4fc 0%, #dce8f8 58%, #cadcf4 100%);
+      color: #142f52;
+      border-color: rgba(20, 47, 82, 0.14);
+    }
+
+    /* 05 · Radial Glow (Top-Lit Pearl Radial Gradient Inside Crisp Hairline) */
+    .theme-dark .ch-wrap.is-m4 .ch-bubble {
+      background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.105) 48%, rgba(255, 255, 255, 0.022) 100%);
+      color: #f4f5f7;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .theme-light .ch-wrap.is-m4 .ch-bubble {
+      background: radial-gradient(circle at 36% 28%, #ffffff 0%, #eff2f8 58%, #e0e5ef 100%);
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.11);
+    }
+
+    /* 06 · Orbit White (Crosshair Outer Hairline Ring + Floating Silk-White Inner Bubble) */
+    .theme-dark .ch-wrap.is-m5 .ch-bubble {
+      background: linear-gradient(160deg, #ffffff 0%, #eaeef4 60%, #d5dbe6 100%);
+      color: #0a0b0e;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .theme-light .ch-wrap.is-m5 .ch-bubble {
+      background: linear-gradient(160deg, #ffffff 0%, #f4f6fa 62%, #e6eaf2 100%);
+      color: #101217;
+      border-color: rgba(16, 18, 23, 0.10);
     }
 
     /* Whisper-Clean Editorial Inline Text Links */
@@ -2048,12 +2093,12 @@
         </div>
 
         <div id="emptyDirBar" class="empty-dir-bar glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Whisper</button>
-          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Open Cross</button>
-          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Soft Halo</button>
-          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Crosshair</button>
-          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Hairline Pill</button>
-          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Pure</button>
+          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Pure White</button>
+          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Silk White</button>
+          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Titanium</button>
+          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Steam Mist</button>
+          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Radial Glow</button>
+          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Orbit White</button>
         </div>
       </div>
 
@@ -2154,145 +2199,34 @@
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="relative flex-1 w-full min-h-0">
 
-              <!-- STATE 0 GAMES: 6 Simple & Elegant Hairline Rounded '+' Studies -->
-              <div id="homeEmptyStage" class="home-substage is-on flex flex-col items-center justify-center">
-                <div class="relative flex-1 w-full min-h-0">
+              <!-- STATE 0 GAMES: Crosshair Layout + 6 White & Gradient '+' Bubble Finishes -->
+              <div id="homeEmptyStage" class="home-substage is-on flex flex-col items-center justify-center text-center px-6">
+                <div class="flex flex-col items-center justify-center">
+                  <button id="chBubbleWrap" onclick="triggerEmptyStore()" class="ch-wrap is-m0" aria-label="Browse Steam">
+                    <span class="ch-orbit"></span>
+                    <span class="ch-bubble">
+                      <div class="js-hl-thin ch-plus"></div>
+                    </span>
+                  </button>
 
-                  <!-- 01 · Whisper Ring (Jewel-Scale 112px Hairline Ring + Quiet Editorial Links) -->
-                  <div id="emptyVar-0" class="empty-variant is-on flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn is-whisper w-[112px] h-[112px]" aria-label="Add games from Steam">
-                      <span class="hl-ring"></span>
-                      <div class="js-hl-fine hl-plus w-9 h-9"></div>
-                    </button>
-                    <h2 class="text-[24px] sm:text-[26px] font-medium tracking-[-0.028em] leading-none mt-7">
-                      No games yet
-                    </h2>
-                    <p class="text-[13.5px] muted mt-2.5">
-                      Add games from Steam to begin.
-                    </p>
-                    <div class="flex items-center justify-center gap-3 mt-6 text-[13px] font-medium">
-                      <button onclick="triggerEmptyStore()" class="hl-link opacity-90">Browse Steam</button>
-                      <span class="muted opacity-40">·</span>
-                      <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted inline-flex items-center gap-1.5">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                          <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <span class="js-empty-sync-lbl">Sync library</span>
-                      </button>
+                  <h2 class="text-[25px] sm:text-[28px] font-medium tracking-[-0.032em] leading-[1.32] mt-8">
+                    <span class="block">No games yet.</span>
+                    <button onclick="triggerEmptyStore()" class="hl-link muted block mx-auto">Browse Steam to add your first.</button>
+                  </h2>
+
+                  <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted text-[12.5px] font-medium mt-6 inline-flex items-center gap-1.5 opacity-70">
+                    <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none">
+                      <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="js-empty-sync-lbl">Sync library</span>
+                  </button>
+
+                  <!-- Quiet Flat Whisper Feedback Pill -->
+                  <div id="emptyWhisperTray" class="empty-whisper-tray shrink-0 flex items-center justify-center">
+                    <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted">
+                      <span id="emptyWhisperText">Library up to date · 0 Steam games</span>
                     </div>
-                  </div>
-
-                  <!-- 02 · Open Cross (Zero Circle, Pure Slender Rounded '+' Floating in Space) -->
-                  <div id="emptyVar-1" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn w-[88px] h-[88px]" aria-label="Add games from Steam">
-                      <div class="js-hl-thin hl-plus w-16 h-16"></div>
-                    </button>
-                    <h2 class="text-[26px] sm:text-[28px] font-medium tracking-[-0.03em] leading-none mt-6">
-                      Your library is empty.
-                    </h2>
-                    <div class="flex items-center justify-center gap-4 mt-7">
-                      <button onclick="triggerEmptyStore()" class="tactile cta-solid px-6 py-2.5 rounded-full text-[13.5px] font-semibold cursor-pointer">
-                        Browse Steam
-                      </button>
-                      <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted text-[13.5px] font-medium inline-flex items-center gap-1.5 px-2 py-2">
-                        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
-                          <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <span class="js-empty-sync-lbl">Sync</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- 03 · Soft Halo (128px Hairline Ring + Barely-There Matte Tonal Wash) -->
-                  <div id="emptyVar-2" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn w-[128px] h-[128px]" aria-label="Add a game">
-                      <span class="hl-ring is-halo"></span>
-                      <div class="js-hl-fine hl-plus w-11 h-11"></div>
-                    </button>
-                    <h2 class="text-[25px] sm:text-[27px] font-medium tracking-[-0.03em] leading-none mt-7">
-                      Add a game
-                    </h2>
-                    <p class="text-[13.5px] muted mt-2.5">
-                      Steam games appear here automatically.
-                    </p>
-                    <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-5 py-2 mt-6 rounded-full text-[12.5px] font-medium cursor-pointer inline-flex items-center gap-1.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                        <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="js-empty-sync-lbl">Sync Library</span>
-                    </button>
-                  </div>
-
-                  <!-- 04 · Crosshair (148px Ultra-Faint Ring + Quiet Two-Tone Editorial Lines) -->
-                  <div id="emptyVar-3" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn is-crosshair w-[148px] h-[148px]" aria-label="Browse Steam">
-                      <span class="hl-ring is-faint"></span>
-                      <div class="js-hl-thin hl-plus w-14 h-14"></div>
-                    </button>
-                    <h2 class="text-[25px] sm:text-[28px] font-medium tracking-[-0.032em] leading-[1.32] mt-8">
-                      <span class="block">No games yet.</span>
-                      <button onclick="triggerEmptyStore()" class="hl-link muted block mx-auto">Browse Steam to add your first.</button>
-                    </h2>
-                    <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted text-[12.5px] font-medium mt-6 inline-flex items-center gap-1.5 opacity-70">
-                      <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none">
-                        <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="js-empty-sync-lbl">Sync library</span>
-                    </button>
-                  </div>
-
-                  <!-- 05 · Hairline Pill (Slender 144x76 Transparent Hairline Capsule + Quiet Links) -->
-                  <div id="emptyVar-4" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn is-pill w-[144px] h-[76px]" aria-label="Add games from Steam">
-                      <span class="hl-ring"></span>
-                      <div class="js-hl-fine hl-plus w-8 h-8"></div>
-                    </button>
-                    <h2 class="text-[24px] sm:text-[26px] font-medium tracking-[-0.028em] leading-none mt-7">
-                      Your library is empty.
-                    </h2>
-                    <div class="flex items-center justify-center gap-3 mt-5 text-[13px] font-medium">
-                      <button onclick="triggerEmptyStore()" class="hl-link opacity-90">Browse Steam</button>
-                      <span class="muted opacity-40">·</span>
-                      <button onclick="triggerEmptyLocalFolder()" class="hl-link muted">Scan folder</button>
-                      <span class="muted opacity-40">·</span>
-                      <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted inline-flex items-center gap-1.5">
-                        <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none">
-                          <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                          <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <span class="js-empty-sync-lbl">Sync</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- 06 · Pure (156px Hairline Circle + Slender Rounded '+' + Single Whisper Line) -->
-                  <div id="emptyVar-5" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="hl-btn is-pure w-[156px] h-[156px]" aria-label="Add games from Steam">
-                      <span class="hl-ring"></span>
-                      <div class="js-hl-thin hl-plus w-[68px] h-[68px]"></div>
-                    </button>
-                    <p class="text-[20px] sm:text-[22px] font-medium tracking-[-0.024em] opacity-85 mt-7">
-                      Add games from Steam
-                    </p>
-                    <button onclick="triggerEmptySync()" class="js-empty-sync-btn hl-link muted text-[12.5px] font-medium mt-3.5 inline-flex items-center gap-1.5 opacity-70">
-                      <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none">
-                        <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span class="js-empty-sync-lbl">Sync library</span>
-                    </button>
-                  </div>
-
-                </div>
-
-                <!-- Shared Quiet Flat Whisper Feedback Pill -->
-                <div id="emptyWhisperTray" class="empty-whisper-tray shrink-0 flex items-center justify-center">
-                  <div class="home-pill-surface px-4 py-1.5 rounded-full text-xs font-medium muted">
-                    <span id="emptyWhisperText">Library up to date · 0 Steam games</span>
                   </div>
                 </div>
               </div>
@@ -4072,19 +4006,18 @@
     }
 
     function buildEmptyStageAssets() {
-      // Ultra-refined hairline rounded '+' glyphs (delicate SF Thin/Light rounded caps)
-      const hlFine = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="30.4" y="8" width="3.2" height="48" rx="1.6" fill="currentColor"/><rect x="8" y="30.4" width="48" height="3.2" rx="1.6" fill="currentColor"/></svg>`;
-      const hlThin = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="30.8" y="6" width="2.4" height="52" rx="1.2" fill="currentColor"/><rect x="6" y="30.8" width="52" height="2.4" rx="1.2" fill="currentColor"/></svg>`;
-
-      document.querySelectorAll(".js-hl-fine").forEach(el => { el.innerHTML = hlFine; });
+      // Precision slender rounded '+' glyph (SF Thin/Light semicircular rounded caps)
+      const hlThin = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="30.2" y="8" width="3.6" height="48" rx="1.8" fill="currentColor"/><rect x="8" y="30.2" width="48" height="3.6" rx="1.8" fill="currentColor"/></svg>`;
       document.querySelectorAll(".js-hl-thin").forEach(el => { el.innerHTML = hlThin; });
     }
 
     function selectEmptyVariant(idx) {
       activeEmptyVar = idx;
+      const wrap = document.getElementById("chBubbleWrap");
+      if (wrap) {
+        wrap.className = `ch-wrap is-m${idx}`;
+      }
       for (let i = 0; i < 6; i++) {
-        const v = document.getElementById("emptyVar-" + i);
-        if (v) v.classList.toggle("is-on", i === idx);
         const b = document.getElementById("eDirBtn-" + i);
         if (b) {
           b.classList.toggle("is-on", i === idx);
