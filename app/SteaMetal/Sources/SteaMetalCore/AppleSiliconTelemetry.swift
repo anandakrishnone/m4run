@@ -78,6 +78,42 @@ public struct SystemTelemetrySnapshot: Sendable, Equatable {
     public let thermal: ThermalPressureLevel
     public let isLowPowerMode: Bool
 
+    public init(
+        timestamp: Date,
+        cpuPercent: Double,
+        gpuPercent: Double,
+        gpuRendererPercent: Double,
+        gpuTilerPercent: Double,
+        gpuInUseMemoryMB: Double,
+        metalAllocatedMB: Double,
+        metalWorkingSetMaxGB: Double,
+        memoryUsedGB: Double,
+        memoryTotalGB: Double,
+        memoryCompressedGB: Double,
+        appMemoryMB: Double,
+        wineProcessCount: Int,
+        wineMemoryMB: Double,
+        thermal: ThermalPressureLevel,
+        isLowPowerMode: Bool
+    ) {
+        self.timestamp = timestamp
+        self.cpuPercent = cpuPercent
+        self.gpuPercent = gpuPercent
+        self.gpuRendererPercent = gpuRendererPercent
+        self.gpuTilerPercent = gpuTilerPercent
+        self.gpuInUseMemoryMB = gpuInUseMemoryMB
+        self.metalAllocatedMB = metalAllocatedMB
+        self.metalWorkingSetMaxGB = metalWorkingSetMaxGB
+        self.memoryUsedGB = memoryUsedGB
+        self.memoryTotalGB = memoryTotalGB
+        self.memoryCompressedGB = memoryCompressedGB
+        self.appMemoryMB = appMemoryMB
+        self.wineProcessCount = wineProcessCount
+        self.wineMemoryMB = wineMemoryMB
+        self.thermal = thermal
+        self.isLowPowerMode = isLowPowerMode
+    }
+
     public var memoryUsedFraction: Double {
         guard memoryTotalGB > 0 else { return 0 }
         return max(0, min(1, memoryUsedGB / memoryTotalGB))
