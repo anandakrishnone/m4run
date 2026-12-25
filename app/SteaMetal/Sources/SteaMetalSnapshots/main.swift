@@ -163,6 +163,32 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "13_home_hero_info_open_light.png"
         )
+
+        // 14 & 15: Locked Open Editorial + Left Back All Games Scrollable Library (Dark & Light)
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                isAllGamesOpen: .constant(true),
+                libraryFilter: .constant(.all),
+                librarySearchQuery: .constant("")
+            ),
+            theme: .dark,
+            filename: "14_home_all_games_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                isAllGamesOpen: .constant(true),
+                libraryFilter: .constant(.all),
+                librarySearchQuery: .constant("")
+            ),
+            theme: .light,
+            filename: "15_home_all_games_light.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
