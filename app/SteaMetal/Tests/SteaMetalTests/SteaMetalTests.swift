@@ -1285,4 +1285,74 @@ final class SteaMetalTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - 18. Locked Card 06: Steam Offline (Solid Cut Cloud + Soft Retry)
+
+    @MainActor
+    func testCard06OfflineReasonsSolidCutBoundsCoralWarningAndSoftRetryTokens() {
+        // 1. Exact Soft Retry and Card 06 timing/geometry tokens
+        XCTAssertEqual(SteamNavyPopupSpec.offlineDuration, 5.2, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.offlineCloudSize, 21.5, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryFillOpacity, 0.13, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryHoverOpacity, 0.21, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHeight, 30.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHorizontalPadding, 14.0, accuracy: 1e-6)
+
+        // 2. Solid Cut sculpted cloud and slash bounds in 0...24 viewBox
+        let cloudBounds = SolidCutCloudGeometry.cloudPath.boundingRect
+        XCTAssertEqual(cloudBounds.minX, 2.35, accuracy: 0.05)
+        XCTAssertEqual(cloudBounds.maxX, 21.5, accuracy: 0.05)
+        XCTAssertEqual(cloudBounds.minY, 5.1, accuracy: 0.05)
+        XCTAssertEqual(cloudBounds.maxY, 18.25, accuracy: 0.05)
+
+        let knockoutBounds = SolidCutCloudGeometry.knockoutPath.boundingRect
+        XCTAssertEqual(knockoutBounds.minX, 4.5, accuracy: 0.01)
+        XCTAssertEqual(knockoutBounds.maxX, 19.5, accuracy: 0.01)
+        XCTAssertEqual(SolidCutCloudGeometry.knockoutStrokeWidth, 3.7, accuracy: 1e-6)
+
+        let slashBounds = SolidCutCloudGeometry.slashPath.boundingRect
+        XCTAssertEqual(slashBounds.minX, 5.15, accuracy: 0.01)
+        XCTAssertEqual(slashBounds.maxX, 18.85, accuracy: 0.01)
+        XCTAssertEqual(SolidCutCloudGeometry.slashStrokeWidth, 1.75, accuracy: 1e-6)
+
+        // 3. Both OfflineToastReason copy rules (consumer-clean, zero error codes, zero middot)
+        let conn = OfflineToastMetadata(reason: .connection)
+        XCTAssertEqual(conn.title, "Steam offline")
+        XCTAssertEqual(conn.subtitle, "Check your connection")
+        XCTAssertEqual(conn.actionLabel, "Retry")
+
+        let saves = OfflineToastMetadata(reason: .cloudSavesPaused)
+        XCTAssertEqual(saves.title, "Steam offline")
+        XCTAssertEqual(saves.subtitle, "Cloud saves paused")
+        XCTAssertEqual(saves.actionLabel, "Retry")
+
+        for meta in [conn, saves] {
+            XCTAssertFalse(meta.title.contains("·"))
+            XCTAssertFalse(meta.subtitle.contains("·"))
+            XCTAssertFalse(meta.subtitle.contains("ERR"))
+        }
+
+        // 4. RootFlowView notifySteamOffline helper + PopupToastCenter presentOfflineToast lifecycle
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: [], toastCenter: center, initialBeat: .home)
+
+        var retried = false
+        let toast = model.notifySteamOffline(reason: .connection) {
+            retried = true
+        }
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(toast.kind, .warning)
+        XCTAssertTrue(toast.isWarning)
+        XCTAssertEqual(toast.duration, 5.2, accuracy: 1e-6)
+        XCTAssertEqual(toast.title, "Steam offline")
+        XCTAssertEqual(toast.subtitle, "Check your connection")
+        XCTAssertEqual(toast.actionLabel, "Retry")
+        XCTAssertNotNil(toast.offlineMetadata)
+        XCTAssertTrue(toast.shouldAutoDismiss)
+
+        // Tapping Soft Retry fires callback and dismisses toast
+        center.triggerAction(for: toast.id)
+        XCTAssertTrue(retried)
+        XCTAssertTrue(center.items.isEmpty)
+    }
 }
