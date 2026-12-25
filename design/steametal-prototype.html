@@ -420,13 +420,13 @@
     .theme-dark .sp-seg.is-current { width: 44px; background: #f4f5f7; }
     .theme-light .sp-seg.is-current { width: 44px; background: #101217; }
 
-    /* Flat Borderless Bottom-Hairline Input for Password Sign-In */
+    /* Flat Borderless Bottom-Hairline Input (01 Split Hairline & 03 Pure Open) */
     .sp-input {
       width: 100%;
       background: transparent;
       border: none;
       border-bottom: 1px solid;
-      padding: 12px 0 10px 0;
+      padding: 13px 0 11px 0;
       font-size: 16px;
       font-weight: 500;
       outline: none;
@@ -436,14 +436,64 @@
       color: #f4f5f7;
       border-color: rgba(255, 255, 255, 0.16);
     }
-    .theme-dark .sp-input::placeholder { color: rgba(244, 245, 247, 0.30); }
+    .theme-dark .sp-input::placeholder { color: rgba(244, 245, 247, 0.34); }
     .theme-dark .sp-input:focus { border-color: #f4f5f7; }
     .theme-light .sp-input {
       color: #101217;
       border-color: rgba(16, 18, 23, 0.16);
     }
-    .theme-light .sp-input::placeholder { color: rgba(16, 18, 23, 0.34); }
+    .theme-light .sp-input::placeholder { color: rgba(16, 18, 23, 0.38); }
     .theme-light .sp-input:focus { border-color: #101217; }
+
+    /* Soft Flat Tonal Rounded Input (02 Tonal Duo - Zero harsh border, zero shadow) */
+    .sp-tonal-input {
+      width: 100%;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      border: 1px solid transparent;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+    .theme-dark .sp-tonal-input {
+      background: rgba(255, 255, 255, 0.055);
+      color: #f4f5f7;
+    }
+    .theme-dark .sp-tonal-input::placeholder { color: rgba(244, 245, 247, 0.34); }
+    .theme-dark .sp-tonal-input:focus {
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .theme-light .sp-tonal-input {
+      background: rgba(16, 18, 23, 0.05);
+      color: #101217;
+    }
+    .theme-light .sp-tonal-input::placeholder { color: rgba(16, 18, 23, 0.38); }
+    .theme-light .sp-tonal-input:focus {
+      background: #ffffff;
+      border-color: rgba(16, 18, 23, 0.22);
+    }
+
+    /* Hairline Vertical Divider (01 Split Hairline) */
+    .v-hairline {
+      width: 1px;
+      align-self: stretch;
+    }
+    .theme-dark .v-hairline { background: rgba(255, 255, 255, 0.10); }
+    .theme-light .v-hairline { background: rgba(16, 18, 23, 0.10); }
+
+    /* Sign-In Layout Variants Crossfade inside Beat 2 */
+    .signin-layout {
+      display: none;
+      width: 100%;
+      animation: fadeRise 360ms var(--spring-glide);
+    }
+    .signin-layout.is-on { display: block; }
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Connected Confirmation Check Stroke */
     .sp-done-check {
@@ -720,25 +770,25 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 1: FIRST-TIME LAUNCH (LOCKED SPATIAL TYPE + 3 TIMING FLOWS)-->
+    <!-- SCENE 1: FIRST-TIME LAUNCH (LOCKED WELCOME + PARALLEL SIGN-IN)   -->
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat Setup-Animation Comparison Switcher (top-left) -->
+      <!-- Floating Flat Sign-In Layout Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectSetupFlow(0)" id="flowBtn0" class="dir-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Parallel Sign-In
+          <button onclick="selectSignInLayout(0)" id="siBtn0" class="dir-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Split Hairline
           </button>
-          <button onclick="selectSetupFlow(1)" id="flowBtn1" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Real Setup (17s)
+          <button onclick="selectSignInLayout(1)" id="siBtn1" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Tonal Duo
           </button>
-          <button onclick="selectSetupFlow(2)" id="flowBtn2" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Instant APFS (0.38s)
+          <button onclick="selectSignInLayout(2)" id="siBtn2" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Pure Open
           </button>
         </div>
-        <button onclick="resetActiveOnb()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Replay selected flow (R)">
-          Replay
+        <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full flow from Welcome (R)">
+          From Welcome
         </button>
       </div>
 
@@ -747,10 +797,10 @@
         <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 pt-16 pb-11 flex flex-col justify-between">
 
           <!-- Center Open Borderless Stage -->
-          <div class="relative flex-1 min-h-[380px] flex items-center">
+          <div class="relative flex-1 min-h-[420px] flex items-center">
 
             <!-- Beat 0: LOCKED Spatial Type Welcome Screen -->
-            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-7">
+            <div id="c3Phase0" class="phase-pane flex flex-col justify-center space-y-7">
               <div class="space-y-6">
                 <button onclick="triggerIconAssembly('c3Icon')" class="k-rise kd1 tactile inline-flex items-center gap-3.5 cursor-pointer text-left" title="Click to assemble SteaMetal mark">
                   <div id="c3Icon" class="w-11 h-11 rounded-full overflow-hidden shrink-0"></div>
@@ -762,140 +812,147 @@
                 </h1>
               </div>
 
-              <!-- Continue Action Slot (Option 03 morphs this cleanly in-place for 0.85s APFS clone) -->
-              <div id="c3ApfsSlot" class="k-rise kd3 apfs-slot pt-2">
-                <button onclick="startActiveFlow()" class="apfs-cta tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+              <div class="k-rise kd3 flex items-center pt-2">
+                <button onclick="startParallelSignIn()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
                   Continue
                 </button>
-                <div id="c3ApfsInline" class="apfs-inline space-y-2.5">
-                  <div class="flex items-center justify-between text-xs font-medium">
-                    <span id="c3ApfsLabel" class="inline-flex items-center gap-1.5 muted">
-                      <svg id="c3ApfsCheck" width="14" height="14" viewBox="0 0 24 24" fill="none" class="hidden shrink-0">
-                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span id="c3ApfsText">Cloning Metal runtime</span>
-                    </span>
-                    <span id="c3ApfsTime" class="tabular-nums muted">0.28s</span>
-                  </div>
-                  <div class="hair-track w-full">
-                    <div id="c3ApfsBar" class="hair-fill is-live-raf"></div>
-                  </div>
-                </div>
               </div>
             </div>
 
-            <!-- Beat 1 (Option 02): Real 17.1s Local / 45s Fresh Download Dieter Rams Instrument -->
-            <div id="c3Phase1" class="phase-pane flex flex-col justify-center space-y-8">
-              <div class="flex flex-wrap items-end justify-between gap-6">
-                <div class="flex items-baseline gap-1.5">
-                  <span id="c3BigPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">00</span>
-                  <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
+            <!-- Beat 1: UNIFIED STEAM SIGN-IN (BOTH PASSWORD & QR AT ONCE - 3 ITERATIONS) -->
+            <div id="c3Phase2" class="phase-pane is-on flex items-center">
+
+              <!-- ITERATION 01: SPLIT HAIRLINE (Braun / Dieter Rams Balanced Precision) -->
+              <div id="siLayout0" class="signin-layout is-on space-y-10">
+                <div class="space-y-2">
+                  <h2 class="text-[46px] sm:text-[58px] font-semibold tracking-[-0.045em] leading-[0.98]">
+                    Sign in to Steam.
+                  </h2>
                 </div>
-                <div class="text-right space-y-1 pb-2">
-                  <p id="c3Status" class="text-[17px] sm:text-[19px] font-medium transition-opacity duration-200">
-                    Preparing Metal
-                  </p>
-                  <p id="c3SubMeta" class="text-xs font-medium muted tabular-nums">
-                    ~17s remaining
-                  </p>
+
+                <div class="flex flex-col md:flex-row items-start md:items-stretch gap-10 md:gap-14">
+                  <!-- Left: Borderless Hairline Credentials -->
+                  <div class="flex-1 w-full max-w-sm flex flex-col justify-between space-y-7">
+                    <div class="space-y-5">
+                      <div>
+                        <input id="si0User" type="text" placeholder="Account name" class="sp-input" autocomplete="off" />
+                      </div>
+                      <div class="relative flex items-center">
+                        <input id="si0Pass" type="password" placeholder="Password" class="sp-input pr-14" autocomplete="off" />
+                        <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-0 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                          Show
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="pt-1">
+                      <button onclick="handleSteamApproved()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                        Sign in
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Crisp 1px Vertical Hairline -->
+                  <div class="hidden md:block v-hairline"></div>
+
+                  <!-- Right: Flat White QR Tile (Always visible right alongside) -->
+                  <div class="flex flex-col items-start space-y-3.5 shrink-0">
+                    <button onclick="handleSteamApproved()" class="qr-tile w-[196px] h-[196px] p-4 cursor-pointer block" title="Click to simulate Steam Mobile scan">
+                      <div class="qr-beam"></div>
+                      <div class="qr-mount w-full h-full"></div>
+                    </button>
+                    <p class="text-xs font-medium muted">Scan with the Steam app</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="hair-track w-full">
-                <div id="c3Bar" class="hair-fill is-live-raf is-working"></div>
-              </div>
-
-              <!-- Borderless Horizontal Typographic Steps (3 for 17s Local, 4 for 45s Fresh Download) -->
-              <div id="c3StepsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
-                <div id="c3StepDl" class="sp-substep hidden">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span class="muted tabular-nums text-xs">01</span>
-                  <span>Download runtime</span>
-                </div>
-                <div id="c3Step0" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span id="c3Num0" class="muted tabular-nums text-xs">01</span>
-                  <span>Metal runtime</span>
-                </div>
-                <div id="c3Step1" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span id="c3Num1" class="muted tabular-nums text-xs">02</span>
-                  <span>Controller input</span>
-                </div>
-                <div id="c3Step2" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span id="c3Num2" class="muted tabular-nums text-xs">03</span>
-                  <span>Steam library</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Beat 2: Open Borderless Steam Sign-In (QR + Inline Password Mode) -->
-            <div id="c3Phase2" class="phase-pane flex flex-col sm:flex-row items-start sm:items-center justify-between gap-12">
-              <div class="space-y-6 max-w-md w-full">
-                <div class="space-y-3">
-                  <p class="text-xs font-medium uppercase tracking-[0.16em] muted">Steam</p>
-                  <h2 class="text-[46px] sm:text-[60px] font-semibold tracking-[-0.045em] leading-[0.98]">
+              <!-- ITERATION 02: TONAL DUO (Calm Apple Soft Rounded Inputs + Airy 'or' + QR) -->
+              <div id="siLayout1" class="signin-layout space-y-9">
+                <div class="space-y-2">
+                  <h2 class="text-[46px] sm:text-[58px] font-semibold tracking-[-0.045em] leading-[0.98]">
                     Sign in.
                   </h2>
-                  <p id="c3AuthCaption" class="text-[15px] muted leading-relaxed">
-                    Scan with the Steam app on your phone to connect your library.
-                  </p>
+                  <p class="text-[15px] muted">Connect your Steam account to load your library.</p>
                 </div>
 
-                <!-- QR Mode Actions (Real QR auto-advances on phone approval) -->
-                <div id="c3QrControls" class="flex flex-wrap items-center gap-3 pt-1">
-                  <button onclick="toggleC3AuthMode(true)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Use password</span>
-                    <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                </div>
-
-                <!-- Inline Borderless Password Form (Zero boxes, flat hairlines) -->
-                <div id="c3PassForm" class="hidden space-y-5 pt-1 max-w-sm">
-                  <div class="space-y-3">
-                    <input type="text" placeholder="Steam account name" class="sp-input" autocomplete="off" />
-                    <input type="password" placeholder="Password" class="sp-input" autocomplete="off" />
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-12">
+                  <!-- Left: Soft Flat Tonal Rounded Inputs -->
+                  <div class="flex-1 w-full max-w-md space-y-3.5">
+                    <input id="si1User" type="text" placeholder="Steam account name" class="sp-tonal-input" autocomplete="off" />
+                    <div class="relative flex items-center">
+                      <input id="si1Pass" type="password" placeholder="Password" class="sp-tonal-input pr-16" autocomplete="off" />
+                      <button type="button" onclick="togglePassVis('si1Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                        Show
+                      </button>
+                    </div>
+                    <div class="pt-2.5">
+                      <button onclick="handleSteamApproved()" class="tactile cta-solid w-full sm:w-auto px-9 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                        Sign in
+                      </button>
+                    </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2.5 pt-2">
-                    <button onclick="handleSteamApproved()" class="tactile cta-solid px-8 py-3.5 rounded-full text-sm font-semibold cursor-pointer">
-                      Sign in
+
+                  <!-- Whisper-Quiet Open 'or' -->
+                  <div class="hidden md:flex items-center justify-center px-1">
+                    <span class="text-xs font-medium muted opacity-60">or</span>
+                  </div>
+
+                  <!-- Right: Clean QR Block -->
+                  <div class="flex flex-col items-start md:items-center space-y-3.5 shrink-0">
+                    <button onclick="handleSteamApproved()" class="qr-tile w-[204px] h-[204px] p-4 cursor-pointer block" title="Click to simulate Steam Mobile scan">
+                      <div class="qr-beam"></div>
+                      <div class="qr-mount w-full h-full"></div>
                     </button>
-                    <button onclick="toggleC3AuthMode(false)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
-                      <span>Use QR code</span>
-                      <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
-                        <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
+                    <p class="text-xs font-medium muted">Scan with Steam Mobile</p>
                   </div>
                 </div>
               </div>
 
-              <!-- Right Visual: Pure Flat QR Tile (Click simulates phone approval) -->
-              <div id="c3QrWrap" class="shrink-0">
-                <button onclick="handleSteamApproved()" class="qr-tile w-56 h-56 p-5 cursor-pointer block" title="Click to simulate phone approval">
-                  <div class="qr-beam"></div>
-                  <div class="qr-mount w-full h-full"></div>
-                </button>
+              <!-- ITERATION 03: PURE OPEN (Zero Dividers, Pure Asymmetric Typography + QR) -->
+              <div id="siLayout2" class="signin-layout">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-12 md:gap-16">
+                  <!-- Left: Pure Stacked Rhythm (Headline + Hairline Inputs + Sign in) -->
+                  <div class="flex-1 w-full max-w-md space-y-8">
+                    <div class="space-y-4">
+                      <div id="c3SignInIcon" class="w-9 h-9 rounded-full overflow-hidden"></div>
+                      <h2 class="text-[44px] sm:text-[54px] font-semibold tracking-[-0.045em] leading-[1.0]">
+                        Sign in<br/>
+                        <span class="muted">with Steam.</span>
+                      </h2>
+                    </div>
+
+                    <div class="space-y-4 max-w-sm">
+                      <input id="si2User" type="text" placeholder="Account name" class="sp-input" autocomplete="off" />
+                      <div class="relative flex items-center">
+                        <input id="si2Pass" type="password" placeholder="Password" class="sp-input pr-14" autocomplete="off" />
+                        <button type="button" onclick="togglePassVis('si2Pass', this)" class="absolute right-0 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                          Show
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="pt-1">
+                      <button onclick="handleSteamApproved()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                        Sign in
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Right: Optically Centered Flat White QR Tile (No line, no chrome) -->
+                  <div class="flex flex-col items-start md:items-center space-y-4 shrink-0">
+                    <button onclick="handleSteamApproved()" class="qr-tile w-[220px] h-[220px] p-5 cursor-pointer block" title="Click to simulate Steam Mobile scan">
+                      <div class="qr-beam"></div>
+                      <div class="qr-mount w-full h-full"></div>
+                    </button>
+                    <p class="text-xs font-medium muted">Or scan with the Steam app</p>
+                  </div>
+                </div>
               </div>
-              <div id="c3PassNote" class="hidden max-w-xs space-y-2.5 text-sm muted leading-relaxed">
-                <p class="font-medium opacity-90">Local Steam authentication</p>
-                <p>Signed in directly through Steam on this Mac. SteaMetal never stores your password.</p>
-              </div>
+
             </div>
 
-            <!-- Beat 2.5 (Option 01 Catch-Up): Only shown if user signs in faster than 17.1s background setup -->
-            <div id="c3PhaseCatchup" class="phase-pane flex flex-col justify-center space-y-7">
+            <!-- Beat 2 (Parallel Catch-Up): Shown ONLY if user signs in faster than 17.1s background setup -->
+            <div id="c3PhaseCatchup" class="phase-pane flex flex-col justify-center space-y-8">
               <div class="inline-flex items-center gap-2 text-xs font-medium muted is-checked">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -905,17 +962,42 @@
 
               <div class="flex flex-wrap items-end justify-between gap-6">
                 <div class="flex items-baseline gap-1.5">
-                  <span id="c3CatchPct" class="text-[80px] sm:text-[108px] font-semibold tracking-[-0.055em] tabular-nums leading-none">42</span>
-                  <span class="text-[26px] sm:text-[34px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
+                  <span id="c3CatchPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">00</span>
+                  <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
                 </div>
                 <div class="text-right space-y-1 pb-2">
                   <p id="c3CatchStatus" class="text-[17px] sm:text-[19px] font-medium">Finishing Metal setup</p>
-                  <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~10s remaining</p>
+                  <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~12s remaining</p>
                 </div>
               </div>
 
               <div class="hair-track w-full">
                 <div id="c3CatchBar" class="hair-fill is-live-raf is-working"></div>
+              </div>
+
+              <!-- Borderless 3-Step Horizontal Typographic Index -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
+                <div id="c3CatchStep0" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">01</span>
+                  <span>Metal runtime</span>
+                </div>
+                <div id="c3CatchStep1" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">02</span>
+                  <span>Controller input</span>
+                </div>
+                <div id="c3CatchStep2" class="sp-substep">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="muted tabular-nums text-xs">03</span>
+                  <span>Steam library</span>
+                </div>
               </div>
             </div>
 
@@ -933,16 +1015,15 @@
 
           </div>
 
-          <!-- Persistent Bottom Spatial Rail (Pure Flat Hairlines + Contextual Timing Control) -->
+          <!-- Persistent Bottom Spatial Rail (2 Pure Flat Hairline Segments + Quiet Parallel Setup Rail) -->
           <div class="flex flex-wrap items-end justify-between gap-4 pt-6 min-h-[44px]">
             <div class="flex items-center gap-2.5 pb-1">
-              <button onclick="jumpC3Phase(0)" id="c3Seg0" class="sp-seg is-current" aria-label="Welcome"></button>
-              <button onclick="jumpC3Phase(1)" id="c3Seg1" class="sp-seg is-hidden-seg" aria-label="Setup"></button>
-              <button onclick="jumpC3Phase(2)" id="c3Seg2" class="sp-seg" aria-label="Steam"></button>
+              <button onclick="replayFromWelcome()" id="c3Seg0" class="sp-seg is-done" aria-label="Welcome"></button>
+              <button onclick="startParallelSignIn()" id="c3Seg2" class="sp-seg is-current" aria-label="Sign in"></button>
             </div>
 
-            <!-- Option 01 Quiet Background Setup Bar (Only visible during Sign In while 17.1s runs silently) -->
-            <div id="c3BgBarWrap" class="bg-rail w-full sm:w-72 space-y-1.5">
+            <!-- Quiet Background Setup Bar (Visible during Sign In while 17.1s runs silently) -->
+            <div id="c3BgBarWrap" class="bg-rail is-visible w-full sm:w-72 space-y-1.5">
               <div class="flex items-center justify-between text-xs font-medium muted">
                 <span id="c3BgLabel" class="inline-flex items-center gap-1.5">
                   <svg id="c3BgCheck" width="13" height="13" viewBox="0 0 24 24" fill="none" class="hidden shrink-0">
@@ -955,16 +1036,6 @@
               <div class="hair-track w-full">
                 <div id="c3BgBar" class="hair-fill is-live-raf is-working"></div>
               </div>
-            </div>
-
-            <!-- Option 02 Duration Switcher (Compare Real 17s Local vs 45s Fresh Download) -->
-            <div id="c3DurationToggle" class="hidden items-center p-1 rounded-full glass">
-              <button onclick="setRealSetupMode('local')" id="durBtnLocal" class="dir-pill is-on px-3 py-1 rounded-full text-xs font-medium cursor-pointer">
-                17s Local
-              </button>
-              <button onclick="setRealSetupMode('download')" id="durBtnDownload" class="dir-pill px-3 py-1 rounded-full text-xs font-medium muted cursor-pointer">
-                45s Fresh Download
-              </button>
             </div>
           </div>
 
@@ -1139,16 +1210,15 @@
       }
     ];
 
-    let activeStage = 1; // Open directly on First-Time Launch (Locked Spatial Type)
+    let activeStage = 1; // Open directly on Unified Sign-In (Locked Welcome + Parallel Setup)
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeSetupFlow = 0; // 0: Parallel Sign-In (17.1s bg), 1: Real Setup (17s/45s), 2: Instant APFS (0.38s)
-    let realSetupMode = "local"; // "local" (17.1s) | "download" (45s)
-    let c3CurrentPhase = 0; // 0: Welcome, 1: Setup, 2: Sign In, 2.5: Catch-Up, 3: Connected
+    let activeSignInLayout = 0; // 0: Split Hairline, 1: Tonal Duo, 2: Pure Open
+    let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
-    let bgProgress = 0; // 0..100 for Flow 01 background 17.1s task
+    let bgProgress = 0; // 0..100 for 17.1s background parallel setup
     let bgDone = false;
     let steamSignedIn = false;
 
@@ -1327,6 +1397,7 @@
         document.getElementById("scale18").innerHTML = renderGlyphSVG("s18");
         document.getElementById("dockLiveSteaMetal").innerHTML = renderIconSVG(l, "dock", false);
         document.getElementById("c3Icon").innerHTML = renderIconSVG(l, "c3i", true);
+        document.getElementById("c3SignInIcon").innerHTML = renderIconSVG(l, "c3si", false);
         document.getElementById("homeTopIcon").innerHTML = renderIconSVG(l, "home", false);
 
         document.getElementById("logoIndexLabel").textContent = `Palette ${l.index} of 05 · Detached Vector Mark`;
@@ -1401,11 +1472,11 @@
         if (e.key === "ArrowRight") selectLogo((activeLogoIdx + 1) % LOGOS.length);
         if (e.key === "ArrowLeft") selectLogo((activeLogoIdx - 1 + LOGOS.length) % LOGOS.length);
       } else if (activeStage === 1) {
-        if (e.key === "ArrowRight") selectSetupFlow((activeSetupFlow + 1) % 3);
-        if (e.key === "ArrowLeft") selectSetupFlow((activeSetupFlow + 2) % 3);
-        if (e.key === "r" || e.key === "R") resetActiveOnb();
+        if (e.key === "ArrowRight") selectSignInLayout((activeSignInLayout + 1) % 3);
+        if (e.key === "ArrowLeft") selectSignInLayout((activeSignInLayout + 2) % 3);
+        if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
-          if (c3CurrentPhase === 0) startActiveFlow();
+          if (c3CurrentPhase === 0) startParallelSignIn();
           else if (c3CurrentPhase === 2) handleSteamApproved();
         }
       }
@@ -1435,14 +1506,13 @@
     }
 
     // =========================================================================
-    // LOCKED SPATIAL TYPE - 3 REAL-TIMING SETUP ANIMATIONS (MEASURED ON M4 MAC)
-    //   01 Parallel Sign-In  : Real 17.1s setup hidden quietly behind QR sign-in
-    //   02 Real Setup        : Real 17.1s local OR 45s fresh download instrument
-    //   03 Instant APFS      : Real 0.38s APFS template clone (0.85s inline sweep)
+    // LOCKED FIRST-TIME LAUNCH: SPATIAL TYPE WELCOME -> UNIFIED PARALLEL SIGN-IN
+    //   - Real 17.1s M4 setup runs silently while user signs in (Password OR QR)
+    //   - If sign-in finishes BEFORE 17.1s: seamlessly reveals Catch-Up progress
+    //   - If sign-in finishes AFTER 17.1s: instant Connected -> Home
     // =========================================================================
     const PHASE_IDS = {
       0: "c3Phase0",
-      1: "c3Phase1",
       2: "c3Phase2",
       2.5: "c3PhaseCatchup",
       3: "c3Phase3"
@@ -1454,47 +1524,42 @@
         document.getElementById(id).classList.toggle("is-on", parseFloat(key) === p);
       });
 
-      const showMidSeg = activeSetupFlow === 1;
-      document.getElementById("c3Seg1").classList.toggle("is-hidden-seg", !showMidSeg);
-
       const seg0 = document.getElementById("c3Seg0");
-      const seg1 = document.getElementById("c3Seg1");
       const seg2 = document.getElementById("c3Seg2");
-
       seg0.classList.toggle("is-current", p === 0);
       seg0.classList.toggle("is-done", p > 0);
-      seg1.classList.toggle("is-current", p === 1);
-      seg1.classList.toggle("is-done", p > 1);
       seg2.classList.toggle("is-current", p >= 2);
       seg2.classList.toggle("is-done", p >= 3);
 
-      // Contextual bottom-right rails
-      document.getElementById("c3BgBarWrap").classList.toggle("is-visible", activeSetupFlow === 0 && p === 2);
-      const durToggle = document.getElementById("c3DurationToggle");
-      durToggle.classList.toggle("hidden", !(activeSetupFlow === 1 && p === 1));
-      durToggle.classList.toggle("flex", activeSetupFlow === 1 && p === 1);
+      document.getElementById("c3BgBarWrap").classList.toggle("is-visible", p === 2);
     }
 
-    function toggleC3AuthMode(usePassword) {
-      document.getElementById("c3QrControls").classList.toggle("hidden", usePassword);
-      document.getElementById("c3PassForm").classList.toggle("hidden", !usePassword);
-      document.getElementById("c3QrWrap").classList.toggle("hidden", usePassword);
-      document.getElementById("c3PassNote").classList.toggle("hidden", !usePassword);
-      document.getElementById("c3AuthCaption").textContent = usePassword
-        ? "Enter your Steam credentials to connect your library."
-        : "Scan with the Steam app on your phone to connect your library.";
+    function togglePassVis(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const isPass = el.type === "password";
+      el.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Hide" : "Show";
     }
 
-    // Real M4 17.1s cold-setup asymptotic curve:
-    //   0.00 - 16.77s : wineboot -u (smooth steady glide 0 -> 94%, never stalls)
-    //  16.77 - 17.00s : single regedit /S (94 -> 98%)
-    //  17.00 - 17.10s : DXMT DLLs + Steam links (98 -> 100%)
+    function selectSignInLayout(idx) {
+      activeSignInLayout = idx;
+      [0, 1, 2].forEach(i => {
+        document.getElementById("siLayout" + i).classList.toggle("is-on", i === idx);
+        const btn = document.getElementById("siBtn" + i);
+        btn.classList.toggle("is-on", i === idx);
+        btn.classList.toggle("muted", i !== idx);
+      });
+      if (c3CurrentPhase !== 2) {
+        startParallelSignIn();
+      }
+    }
+
+    // Real M4 17.1s cold-setup asymptotic curve (wineboot 16.77s + regedit 0.23s + DXMT 0.08s)
     function localM4Curve(elapsedMs) {
       const total = 17100;
       const t = Math.min(1, elapsedMs / total);
       let pct;
       if (t < 0.96) {
-        // Gentle decelerating curve reaching 94% right as wineboot completes
         const u = t / 0.96;
         pct = 94 * (1 - Math.pow(1 - u, 1.55));
       } else {
@@ -1510,71 +1575,12 @@
       return { pct: Math.min(100, pct), stage, label, remSec, done: t >= 1 };
     }
 
-    // Real 45s Fresh Download + Cold M4 Setup curve:
-    //   0.0 - 27.9s : ~360 MB compressed runtime fetch (0 -> 55%, byte-accurate feel)
-    //  27.9 - 44.6s : wineboot -u (55 -> 95%)
-    //  44.6 - 45.0s : regedit /S + DXMT + links (95 -> 100%)
-    function freshDownloadCurve(elapsedMs) {
-      const total = 45000;
-      const dlEnd = 27900;
-      const t = Math.min(1, elapsedMs / total);
-      const remSec = Math.max(0, Math.ceil((total - elapsedMs) / 1000));
-      if (elapsedMs < dlEnd) {
-        const u = elapsedMs / dlEnd;
-        const mb = Math.min(360, Math.round(u * 360));
-        const speed = (12.4 + Math.sin(elapsedMs / 900) * 1.4).toFixed(1);
-        return {
-          pct: u * 55,
-          stage: -1,
-          label: "Downloading runtime",
-          subMeta: `${mb} / 360 MB · ${speed} MB/s · ~${remSec}s remaining`,
-          done: false
-        };
-      }
-      const loc = localM4Curve(elapsedMs - dlEnd);
-      return {
-        pct: 55 + loc.pct * 0.45,
-        stage: loc.stage,
-        label: loc.label,
-        subMeta: loc.done ? "Complete" : `~${remSec}s remaining`,
-        done: loc.done
-      };
-    }
-
-    function resetActiveOnb() {
+    function replayFromWelcome() {
       clearTimers();
       bgProgress = 0;
       bgDone = false;
       steamSignedIn = false;
 
-      // Reset Option 03 inline APFS slot
-      const slot = document.getElementById("c3ApfsSlot");
-      slot.classList.remove("is-cloning");
-      document.getElementById("c3ApfsBar").style.width = "0%";
-      document.getElementById("c3ApfsText").textContent = "Cloning Metal runtime";
-      document.getElementById("c3ApfsTime").textContent = "0.28s";
-      document.getElementById("c3ApfsCheck").classList.add("hidden");
-      document.getElementById("c3ApfsLabel").classList.remove("is-checked");
-
-      // Reset Option 01 background rail
-      document.getElementById("c3BgBar").style.width = "0%";
-      document.getElementById("c3BgBar").classList.add("is-working");
-      document.getElementById("c3BgPct").textContent = "0%";
-      document.getElementById("c3BgText").textContent = "Preparing Metal in background";
-      document.getElementById("c3BgCheck").classList.add("hidden");
-      document.getElementById("c3BgLabel").classList.remove("is-checked");
-
-      // Reset Option 02 full setup screen
-      document.getElementById("c3BigPct").textContent = "00";
-      document.getElementById("c3Bar").style.width = "0%";
-      document.getElementById("c3Bar").classList.add("is-working");
-      document.getElementById("c3Status").textContent = "Preparing Metal";
-      document.getElementById("c3SubMeta").textContent = realSetupMode === "download" ? "0 / 360 MB · ~45s remaining" : "~17s remaining";
-      ["c3StepDl", "c3Step0", "c3Step1", "c3Step2"].forEach(id => {
-        document.getElementById(id).classList.remove("is-active", "is-done");
-      });
-
-      toggleC3AuthMode(false);
       Object.values(PHASE_IDS).forEach(id => document.getElementById(id).classList.remove("is-on"));
       void document.getElementById("c3Phase0").offsetWidth;
       c3RafId = requestAnimationFrame(() => {
@@ -1584,58 +1590,11 @@
       timers.push(setTimeout(() => triggerIconAssembly("c3Icon"), 160));
     }
 
-    function selectSetupFlow(idx) {
-      activeSetupFlow = idx;
-      [0, 1, 2].forEach(i => {
-        const btn = document.getElementById("flowBtn" + i);
-        btn.classList.toggle("is-on", i === idx);
-        btn.classList.toggle("muted", i !== idx);
-      });
-      resetActiveOnb();
-    }
-
-    function setRealSetupMode(mode) {
-      if (realSetupMode === mode) return;
-      realSetupMode = mode;
-      document.getElementById("durBtnLocal").classList.toggle("is-on", mode === "local");
-      document.getElementById("durBtnLocal").classList.toggle("muted", mode !== "local");
-      document.getElementById("durBtnDownload").classList.toggle("is-on", mode === "download");
-      document.getElementById("durBtnDownload").classList.toggle("muted", mode !== "download");
-      if (activeSetupFlow === 1 && c3CurrentPhase === 1) {
-        runFlow02RealSetup();
-      }
-    }
-
-    function jumpC3Phase(p) {
+    function startParallelSignIn() {
       clearTimers();
-      if (p === 0) {
-        resetActiveOnb();
-      } else if (p === 1 && activeSetupFlow === 1) {
-        runFlow02RealSetup();
-      } else if (p === 2) {
-        toggleC3AuthMode(false);
-        if (activeSetupFlow === 0) {
-          startFlow01Parallel();
-        } else {
-          bgDone = true;
-          setSpatialPhase(2);
-        }
-      }
-    }
-
-    function startActiveFlow() {
-      clearTimers();
-      if (activeSetupFlow === 0) startFlow01Parallel();
-      else if (activeSetupFlow === 1) runFlow02RealSetup();
-      else runFlow03InstantApfs();
-    }
-
-    // ---- OPTION 01: PARALLEL SIGN-IN (17.1s setup hidden cleanly behind QR) ----
-    function startFlow01Parallel() {
       bgProgress = 0;
       bgDone = false;
       steamSignedIn = false;
-      toggleC3AuthMode(false);
       setSpatialPhase(2);
 
       const startTime = performance.now();
@@ -1648,10 +1607,24 @@
       const catchBar = document.getElementById("c3CatchBar");
       const catchStatus = document.getElementById("c3CatchStatus");
       const catchMeta = document.getElementById("c3CatchMeta");
+      const cs0 = document.getElementById("c3CatchStep0");
+      const cs1 = document.getElementById("c3CatchStep1");
+      const cs2 = document.getElementById("c3CatchStep2");
 
+      [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
+      bgBar.style.width = "0%";
       bgBar.classList.add("is-working");
+      bgPct.textContent = "0%";
+      bgText.textContent = "Preparing Metal in background";
       bgCheck.classList.add("hidden");
       bgLabel.classList.remove("is-checked");
+
+      function syncCatchSteps(stage) {
+        if (stage >= 0) cs0.classList.add("is-active");
+        if (stage >= 1) { cs0.classList.add("is-done"); cs1.classList.add("is-active"); }
+        if (stage >= 2) { cs1.classList.add("is-done"); cs2.classList.add("is-active"); }
+        if (stage >= 3) { cs2.classList.add("is-done"); }
+      }
 
       function tickBg(now) {
         const st = localM4Curve(now - startTime);
@@ -1660,6 +1633,7 @@
 
         bgBar.style.width = st.pct.toFixed(2) + "%";
         bgPct.textContent = pInt + "%";
+        syncCatchSteps(st.stage);
 
         if (st.done) {
           bgText.textContent = "Metal ready";
@@ -1674,7 +1648,6 @@
           bgText.textContent = "Preparing Metal in background";
         }
 
-        // If user already signed in early, drive the live Catch-Up screen seamlessly!
         if (steamSignedIn && c3CurrentPhase === 2.5) {
           catchPct.textContent = String(pInt).padStart(2, "0");
           catchBar.style.width = st.pct.toFixed(2) + "%";
@@ -1689,7 +1662,7 @@
           bgDone = true;
           if (steamSignedIn && c3CurrentPhase === 2.5) {
             catchBar.classList.remove("is-working");
-            timers.push(setTimeout(() => showConnectedAndEnterHome(), 340));
+            timers.push(setTimeout(() => showConnectedAndEnterHome(), 380));
           }
         }
       }
@@ -1697,152 +1670,9 @@
       bgRafId = requestAnimationFrame(tickBg);
     }
 
-    // ---- OPTION 02: REAL LONG SETUP (17.1s Local OR 45s Fresh Download) ----
-    function runFlow02RealSetup() {
-      clearTimers();
-      bgDone = false;
-      const isDl = realSetupMode === "download";
-      const grid = document.getElementById("c3StepsGrid");
-      const sDl = document.getElementById("c3StepDl");
-      const s0 = document.getElementById("c3Step0");
-      const s1 = document.getElementById("c3Step1");
-      const s2 = document.getElementById("c3Step2");
-
-      sDl.classList.toggle("hidden", !isDl);
-      grid.classList.toggle("sm:grid-cols-4", isDl);
-      grid.classList.toggle("sm:grid-cols-3", !isDl);
-      document.getElementById("c3Num0").textContent = isDl ? "02" : "01";
-      document.getElementById("c3Num1").textContent = isDl ? "03" : "02";
-      document.getElementById("c3Num2").textContent = isDl ? "04" : "03";
-
-      [sDl, s0, s1, s2].forEach(el => el.classList.remove("is-active", "is-done"));
-      document.getElementById("c3BigPct").textContent = "00";
-      document.getElementById("c3Bar").style.width = "0%";
-      document.getElementById("c3Bar").classList.add("is-working");
-      setSpatialPhase(1);
-
-      const startTime = performance.now();
-      let lastStage = -99;
-      const pctEl = document.getElementById("c3BigPct");
-      const barEl = document.getElementById("c3Bar");
-      const statusEl = document.getElementById("c3Status");
-      const metaEl = document.getElementById("c3SubMeta");
-
-      function setCaption(txt) {
-        statusEl.style.opacity = "0";
-        timers.push(setTimeout(() => {
-          statusEl.textContent = txt;
-          statusEl.style.opacity = "1";
-        }, 100));
-      }
-
-      function tick(now) {
-        const elapsed = now - startTime;
-        const st = isDl ? freshDownloadCurve(elapsed) : localM4Curve(elapsed);
-        const pInt = Math.round(st.pct);
-
-        pctEl.textContent = String(pInt).padStart(2, "0");
-        barEl.style.width = st.pct.toFixed(2) + "%";
-        metaEl.textContent = isDl ? st.subMeta : (st.done ? "Complete" : `~${st.remSec}s remaining`);
-
-        if (st.stage !== lastStage) {
-          lastStage = st.stage;
-          if (st.stage === -1) {
-            sDl.classList.add("is-active");
-            statusEl.textContent = st.label;
-          } else if (st.stage === 0) {
-            if (isDl) sDl.classList.add("is-done");
-            s0.classList.add("is-active");
-            if (isDl) setCaption(st.label); else statusEl.textContent = st.label;
-          } else if (st.stage === 1) {
-            if (isDl) sDl.classList.add("is-done");
-            s0.classList.add("is-done");
-            s1.classList.add("is-active");
-            setCaption(st.label);
-          } else if (st.stage === 2) {
-            s0.classList.add("is-done");
-            s1.classList.add("is-done");
-            s2.classList.add("is-active");
-            setCaption(st.label);
-          } else if (st.stage === 3) {
-            if (isDl) sDl.classList.add("is-done");
-            s0.classList.add("is-done");
-            s1.classList.add("is-done");
-            s2.classList.add("is-done");
-            setCaption("Ready");
-          }
-        }
-
-        if (!st.done) {
-          c3RafId = requestAnimationFrame(tick);
-        } else {
-          c3RafId = null;
-          bgDone = true;
-          barEl.classList.remove("is-working");
-          timers.push(setTimeout(() => {
-            toggleC3AuthMode(false);
-            setSpatialPhase(2);
-          }, 520));
-        }
-      }
-
-      c3RafId = requestAnimationFrame(tick);
-    }
-
-    // ---- OPTION 03: INSTANT APFS CLONE (0.38s real -> 0.85s inline mechanical sweep) ----
-    function runFlow03InstantApfs() {
-      clearTimers();
-      bgDone = false;
-      const slot = document.getElementById("c3ApfsSlot");
-      const bar = document.getElementById("c3ApfsBar");
-      const text = document.getElementById("c3ApfsText");
-      const timeEl = document.getElementById("c3ApfsTime");
-      const checkSvg = document.getElementById("c3ApfsCheck");
-      const label = document.getElementById("c3ApfsLabel");
-
-      bar.style.width = "0%";
-      text.textContent = "Cloning Metal runtime";
-      timeEl.textContent = "0.00s";
-      checkSvg.classList.add("hidden");
-      label.classList.remove("is-checked");
-      slot.classList.add("is-cloning");
-
-      const sweepDuration = 850;
-      const startTime = performance.now();
-
-      function tickApfs(now) {
-        const raw = Math.min(1, (now - startTime) / sweepDuration);
-        // Crisp hardware expo-out sweep
-        const eased = raw === 1 ? 1 : 1 - Math.pow(2, -9 * raw);
-        bar.style.width = (eased * 100).toFixed(2) + "%";
-        timeEl.textContent = (eased * 0.38).toFixed(2) + "s";
-
-        if (raw < 1) {
-          c3RafId = requestAnimationFrame(tickApfs);
-        } else {
-          c3RafId = null;
-          bgDone = true;
-          text.textContent = "Ready";
-          timeEl.textContent = "0.38s";
-          checkSvg.classList.remove("hidden");
-          requestAnimationFrame(() => label.classList.add("is-checked"));
-          timers.push(setTimeout(() => {
-            toggleC3AuthMode(false);
-            setSpatialPhase(2);
-          }, 340));
-        }
-      }
-
-      timers.push(setTimeout(() => {
-        c3RafId = requestAnimationFrame(tickApfs);
-      }, 90));
-    }
-
-    // Called when user taps QR code or submits password
     function handleSteamApproved() {
       steamSignedIn = true;
-      if (activeSetupFlow === 0 && !bgDone) {
-        // User signed in faster than 17.1s background setup -> show graceful Catch-Up!
+      if (!bgDone) {
         const pInt = Math.round(bgProgress);
         document.getElementById("c3CatchPct").textContent = String(pInt).padStart(2, "0");
         document.getElementById("c3CatchBar").style.width = bgProgress.toFixed(2) + "%";
@@ -1857,6 +1687,10 @@
       clearTimers();
       setSpatialPhase(3);
       timers.push(setTimeout(() => enterHome(), 780));
+    }
+
+    function resetActiveOnb() {
+      startParallelSignIn();
     }
 
     function enterLogoStudio() {
