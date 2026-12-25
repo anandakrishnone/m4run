@@ -2815,8 +2815,14 @@
             <!-- Interactive Live Connection + Proportional Battery Controls -->
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-                <button id="psConnBtn-0" onclick="setPopStudioConn('Bluetooth')" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Bluetooth</button>
-                <button id="psConnBtn-1" onclick="setPopStudioConn('USB-C')" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">USB-C</button>
+                <button id="psConnBtn-0" onclick="setPopStudioConn('Bluetooth')" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer inline-flex items-center gap-1.5">
+                  <svg width="10" height="11.5" viewBox="0 0 18 20" fill="none"><path d="M4.2 5.9L13.8 14.1L9 18.2V1.8L13.8 5.9L4.2 14.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Bluetooth</span>
+                </button>
+                <button id="psConnBtn-1" onclick="setPopStudioConn('USB-C')" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer inline-flex items-center gap-1.5">
+                  <svg width="16" height="9" viewBox="0 0 24 13" fill="none"><rect x="1" y="1.4" width="22" height="10.2" rx="5.1" stroke="currentColor" stroke-width="1.5"/><rect x="6.2" y="5.35" width="11.6" height="2.3" rx="1.15" fill="currentColor"/></svg>
+                  <span>USB-C</span>
+                </button>
               </div>
               <div class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium">
                 <span class="muted">Battery</span>
@@ -4346,8 +4352,8 @@
 
     function renderHwControllerSVG(ctrl, sizePx) {
       const isTall = ctrl.id === "joycon";
-      const w = isTall ? +(sizePx * 0.88).toFixed(2) : sizePx;
-      const h = isTall ? sizePx : +(sizePx * 0.72).toFixed(2);
+      const w = isTall ? +(sizePx * 0.84).toFixed(2) : sizePx;
+      const h = isTall ? +(sizePx * 0.94).toFixed(2) : +(sizePx * 0.72).toFixed(2);
       return `<svg width="${w}" height="${h}" viewBox="${ctrl.viewBox}" fill="none" xmlns="http://www.w3.org/2000/svg">${ctrl.body}</svg>`;
     }
 
@@ -4360,20 +4366,34 @@
         ? `<path d="M12.1 2.2L8.9 6.7h2.4l-.8 4.1 3.3-4.6h-2.4l.7-4.0Z" fill="#ffffff" stroke="var(--pop-cut,#162a45)" stroke-width="1.35" stroke-linejoin="round" paint-order="stroke"/>`
         : "";
       return `<svg width="20" height="10.5" viewBox="0 0 26 13" fill="none" class="inline-block shrink-0" aria-hidden="true">
-        <rect x="0.85" y="1.15" width="21.1" height="10.7" rx="3.1" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.58"/>
-        <path d="M23.3 4.35v4.3a1.35 1.35 0 0 0 1.35-1.35V5.7a1.35 1.35 0 0 0-1.35-1.35Z" fill="currentColor" fill-opacity="0.52"/>
+        <rect x="0.85" y="1.15" width="21.1" height="10.7" rx="3.1" stroke="#ffffff" stroke-width="1.35" stroke-opacity="0.62"/>
+        <path d="M23.3 4.35v4.3a1.35 1.35 0 0 0 1.35-1.35V5.7a1.35 1.35 0 0 0-1.35-1.35Z" fill="#ffffff" fill-opacity="0.56"/>
         <rect x="3.15" y="3.2" width="${fillW}" height="6.6" rx="1.45" fill="${fillColor}" fill-opacity="${isLow ? "1" : "0.94"}"/>
         ${bolt}
       </svg>`;
     }
 
+    function renderConnSymbolSVG(isWired) {
+      if (isWired) {
+        // Polished USB-C Port Capsule (optically matched 10.5px height & stroke weight to Battery)
+        return `<svg width="19" height="10.5" viewBox="0 0 24 13" fill="none" class="inline-block shrink-0" aria-label="USB-C" title="USB-C">
+          <rect x="1" y="1.4" width="22" height="10.2" rx="5.1" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.78"/>
+          <rect x="6.2" y="5.35" width="11.6" height="2.3" rx="1.15" fill="#ffffff" fill-opacity="0.88"/>
+        </svg>`;
+      }
+      // Polished Bluetooth Bind-Rune (smooth rounded caps/joins, balanced 13px optical cap-height)
+      return `<svg width="11.5" height="13" viewBox="0 0 18 20" fill="none" class="inline-block shrink-0" aria-label="Bluetooth" title="Bluetooth">
+        <path d="M4.2 5.9L13.8 14.1L9 18.2V1.8L13.8 5.9L4.2 14.1" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82"/>
+      </svg>`;
+    }
+
     function buildCtrlCardInnerHTML(ctrlIdx, durationMs = 4400) {
       const ctrl = HW_CONTROLLERS[ctrlIdx] || HW_CONTROLLERS[0];
-      const iconSvg = renderHwControllerSVG(ctrl, 22);
+      const iconSvg = renderHwControllerSVG(ctrl, 23);
       const isWired = popStudioConn === "USB-C";
       const battSvg = renderPolishedBatterySVG(popStudioBatt, isWired);
+      const connSvg = renderConnSymbolSVG(isWired);
       const isLow = popStudioBatt < 20 && !isWired;
-      const subText = `${popStudioBatt}% · ${popStudioConn}`;
 
       return `
         <span class="pop-ring-wrap">
@@ -4385,9 +4405,11 @@
         </span>
         <div class="min-w-0 flex-1">
           <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
-          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5 inline-flex items-center gap-1.5">
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-1.5">
             ${battSvg}
-            <span class="${isLow ? "text-[#ff9ba3]" : ""}">${subText}</span>
+            <span class="${isLow ? "text-[#ff9ba3]" : ""}">${popStudioBatt}%</span>
+            <span class="opacity-45">·</span>
+            ${connSvg}
           </p>
         </div>
         <button class="pop-act pop-act-solid">Setup</button>`;
