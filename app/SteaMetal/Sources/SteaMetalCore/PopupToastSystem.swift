@@ -72,6 +72,9 @@ public enum SteamNavyPopupSpec {
     public static let softRetryCTAHeight: CGFloat = 30.0
     public static let softRetryCTAHorizontalPadding: CGFloat = 14.0
 
+    // Locked Card 07 (Launch Failed - Art Coral Ring + Soft Retry) tokens
+    public static let launchFailedDuration: TimeInterval = 5.2
+
     public static let cardWidth: CGFloat = 334.0
     public static let minHorizontalMargin: CGFloat = 40.0
     public static let cardCornerRadius: CGFloat = 22.0
@@ -408,6 +411,74 @@ public struct OfflineToastMetadata: Sendable, Equatable {
     }
 }
 
+// MARK: - Locked Card 07: Launch Failed (Art Coral Ring + Soft Retry) Metadata
+
+public enum LaunchFailureReason: String, Sendable, Equatable, CaseIterable, Identifiable {
+    case couldNotLaunch
+    case closedUnexpectedly
+
+    public var id: String { rawValue }
+
+    public var subtitle: String {
+        switch self {
+        case .couldNotLaunch:
+            return "Couldn't launch"
+        case .closedUnexpectedly:
+            return "Closed unexpectedly"
+        }
+    }
+}
+
+public struct LaunchFailedToastMetadata: Sendable, Equatable {
+    public let gameTitle: String
+    public let gameID: Int
+    public let reason: LaunchFailureReason
+    public let gameCover: GameCoverSpec
+    public let localArtworkURL: URL?
+
+    public init(
+        gameTitle: String,
+        gameID: Int,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil
+    ) {
+        self.gameTitle = Self.sanitizeTitle(gameTitle)
+        self.gameID = gameID
+        self.reason = reason
+        self.gameCover = gameCover ?? GameLibraryCatalog.coverSpec(forAppID: gameID)
+        self.localArtworkURL = localArtworkURL
+    }
+
+    public init(
+        game: GameLibraryItem,
+        reason: LaunchFailureReason = .couldNotLaunch
+    ) {
+        self.init(
+            gameTitle: game.title,
+            gameID: Int(game.id) ?? 0,
+            reason: reason,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL
+        )
+    }
+
+    public var subtitle: String {
+        reason.subtitle
+    }
+
+    public var actionLabel: String {
+        "Retry"
+    }
+
+    /// Strips middots and technical telemetry so Card 07 copy stays strictly consumer-clean.
+    public static func sanitizeTitle(_ raw: String) -> String {
+        let primary = raw.split(separator: "·", maxSplits: 1, omittingEmptySubsequences: false).first
+            .map(String.init) ?? raw
+        return primary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let id: UUID
     public let kind: PopupToastKind
@@ -430,6 +501,8 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let batteryLowMetadata: BatteryLowToastMetadata?
     /// Optional Card 06 structured offline warning payload (Solid Cut cloud + Soft Retry pill).
     public let offlineMetadata: OfflineToastMetadata?
+    /// Optional Card 07 structured launch failure warning payload (Art Coral Ring + Soft Retry pill).
+    public let launchFailedMetadata: LaunchFailedToastMetadata?
     public var isPaused: Bool
     public var remainingDuration: TimeInterval
     public var resumedAt: Date?
@@ -449,20 +522,23 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         syncMetadata: SyncToastMetadata? = nil,
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
         offlineMetadata: OfflineToastMetadata? = nil,
+        launchFailedMetadata: LaunchFailedToastMetadata? = nil,
         isPaused: Bool = false,
         remainingDuration: TimeInterval? = nil,
         resumedAt: Date? = Date()
     ) {
         self.id = id
         self.kind = kind
-        self.title = offlineMetadata?.title
+        self.title = launchFailedMetadata?.gameTitle
+            ?? offlineMetadata?.title
             ?? batteryLowMetadata?.displayTitle
             ?? syncMetadata?.title
             ?? launchMetadata?.gameTitle
             ?? progressMetadata?.displayTitle
             ?? controllerMetadata?.displayTitle
             ?? title
-        self.subtitle = offlineMetadata?.subtitle
+        self.subtitle = launchFailedMetadata?.subtitle
+            ?? offlineMetadata?.subtitle
             ?? batteryLowMetadata?.remainingLabel
             ?? syncMetadata?.subtitle
             ?? launchMetadata?.subtitle
@@ -470,11 +546,13 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
             ?? subtitle
         self.actionLabel = (batteryLowMetadata != nil || syncMetadata != nil)
             ? nil
-            : (offlineMetadata?.actionLabel
+            : (launchFailedMetadata?.actionLabel
+                ?? offlineMetadata?.actionLabel
                 ?? launchMetadata?.actionLabel
                 ?? progressMetadata.map { $0.isComplete ? $0.doneActionLabel : nil }
                 ?? actionLabel)
         self.isWarning = isWarning
+            || (launchFailedMetadata != nil)
             || (offlineMetadata != nil)
             || (batteryLowMetadata != nil)
             || (controllerMetadata?.isLowBattery ?? false)
@@ -488,6 +566,7 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         self.syncMetadata = syncMetadata
         self.batteryLowMetadata = batteryLowMetadata
         self.offlineMetadata = offlineMetadata
+        self.launchFailedMetadata = launchFailedMetadata
         self.isPaused = isPaused
         self.remainingDuration = max(0, remainingDuration ?? max(0.1, duration))
         self.resumedAt = isPaused ? nil : resumedAt
@@ -655,6 +734,62 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         )
     }
 
+    /// Convenience initializer for locked Card 07 (`Launch Failed` - Art Coral Ring + Soft Retry) popups.
+    public static func launchFailed(
+        id: UUID = UUID(),
+        gameTitle: String,
+        gameID: Int,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil,
+        duration: TimeInterval = SteamNavyPopupSpec.launchFailedDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = LaunchFailedToastMetadata(
+            gameTitle: gameTitle,
+            gameID: gameID,
+            reason: reason,
+            gameCover: gameCover,
+            localArtworkURL: localArtworkURL
+        )
+        return PopupToastItem(
+            id: id,
+            kind: .warning,
+            title: meta.gameTitle,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            launchFailedMetadata: meta,
+            isPaused: false,
+            remainingDuration: duration,
+            resumedAt: now
+        )
+    }
+
+    public static func launchFailed(
+        id: UUID = UUID(),
+        game: GameLibraryItem,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        duration: TimeInterval = SteamNavyPopupSpec.launchFailedDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        launchFailed(
+            id: id,
+            gameTitle: game.title,
+            gameID: Int(game.id) ?? 0,
+            reason: reason,
+            gameCover: game.cover,
+            localArtworkURL: game.localArtworkURL,
+            duration: duration,
+            progress: progress,
+            now: now
+        )
+    }
+
     public func currentRemainingFraction(at now: Date = Date()) -> Double {
         if let progress {
             return max(0.0, min(1.0, progress))
@@ -705,6 +840,7 @@ public final class PopupToastCenter {
         syncMetadata: SyncToastMetadata? = nil,
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
         offlineMetadata: OfflineToastMetadata? = nil,
+        launchFailedMetadata: LaunchFailedToastMetadata? = nil,
         now: Date = Date(),
         onAction: (@MainActor () -> Void)? = nil
     ) -> PopupToastItem {
@@ -729,6 +865,7 @@ public final class PopupToastCenter {
             syncMetadata: syncMetadata,
             batteryLowMetadata: batteryLowMetadata,
             offlineMetadata: offlineMetadata,
+            launchFailedMetadata: launchFailedMetadata,
             isPaused: false,
             remainingDuration: duration,
             resumedAt: now
@@ -810,6 +947,39 @@ public final class PopupToastCenter {
             duration: duration,
             progress: progress,
             offlineMetadata: meta,
+            now: now,
+            onAction: onRetry
+        )
+    }
+
+    @discardableResult
+    public func presentLaunchFailedToast(
+        gameTitle: String,
+        gameID: Int,
+        reason: LaunchFailureReason = .couldNotLaunch,
+        gameCover: GameCoverSpec? = nil,
+        localArtworkURL: URL? = nil,
+        duration: TimeInterval = SteamNavyPopupSpec.launchFailedDuration,
+        progress: Double? = nil,
+        now: Date = Date(),
+        onRetry: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let meta = LaunchFailedToastMetadata(
+            gameTitle: gameTitle,
+            gameID: gameID,
+            reason: reason,
+            gameCover: gameCover,
+            localArtworkURL: localArtworkURL
+        )
+        return enqueue(
+            kind: .warning,
+            title: meta.gameTitle,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            launchFailedMetadata: meta,
             now: now,
             onAction: onRetry
         )
@@ -1224,7 +1394,10 @@ public struct SteamNavyPopupCardView: View {
     }
 
     private var glyphColor: Color {
-        if item.controllerMetadata != nil || item.batteryLowMetadata != nil || item.offlineMetadata != nil {
+        if item.controllerMetadata != nil
+            || item.batteryLowMetadata != nil
+            || item.offlineMetadata != nil
+            || item.launchFailedMetadata != nil {
             return SteamNavyPopupSpec.primaryInk
         }
         return item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
@@ -1236,7 +1409,9 @@ public struct SteamNavyPopupCardView: View {
         HStack(spacing: SteamNavyPopupSpec.contentSpacing) {
             ringTimerVessel
 
-            if let offlineMeta = item.offlineMetadata {
+            if let launchFailedMeta = item.launchFailedMetadata {
+                launchFailedCopyColumn(launchFailedMeta)
+            } else if let offlineMeta = item.offlineMetadata {
                 offlineCopyColumn(offlineMeta)
             } else if let batteryLowMeta = item.batteryLowMetadata {
                 batteryLowCopyColumn(batteryLowMeta)
@@ -1268,6 +1443,22 @@ public struct SteamNavyPopupCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title), \(item.subtitle)")
+    }
+
+    private func launchFailedCopyColumn(_ meta: LaunchFailedToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.gameTitle)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func offlineCopyColumn(_ meta: OfflineToastMetadata) -> some View {
@@ -1652,7 +1843,18 @@ public struct SteamNavyPopupCardView: View {
                 )
                 .frame(width: 15, height: 15)
         case .warning:
-            if item.offlineMetadata != nil {
+            if let meta = item.launchFailedMetadata {
+                ZStack {
+                    Circle()
+                        .fill(SteamNavyPopupSpec.progressArtBackdrop)
+                    GameCoverArtView(cover: meta.gameCover, localArtworkURL: meta.localArtworkURL)
+                }
+                .frame(
+                    width: SteamNavyPopupSpec.progressArtworkDiameter,
+                    height: SteamNavyPopupSpec.progressArtworkDiameter
+                )
+                .clipShape(Circle())
+            } else if item.offlineMetadata != nil {
                 SolidCutCloudIconView(size: SteamNavyPopupSpec.offlineCloudSize)
             } else if let meta = item.batteryLowMetadata {
                 HardwareControllerIconView(kind: meta.controller, baseWidth: 23.0)
@@ -1668,7 +1870,9 @@ public struct SteamNavyPopupCardView: View {
 
     @ViewBuilder
     private var trailingControl: some View {
-        if let offlineMeta = item.offlineMetadata {
+        if let launchFailedMeta = item.launchFailedMetadata {
+            softRetryCTAButton(label: launchFailedMeta.actionLabel)
+        } else if let offlineMeta = item.offlineMetadata {
             softRetryCTAButton(label: offlineMeta.actionLabel)
         } else if let launchMeta = item.launchMetadata {
             coralStopCTAButton(label: launchMeta.actionLabel)
