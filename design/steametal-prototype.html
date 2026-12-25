@@ -2029,9 +2029,9 @@
           <div class="lg:col-span-7 space-y-7">
             <div class="space-y-2.5">
               <p id="ctrlIndexLabel" class="text-xs font-medium uppercase tracking-[0.16em] muted">Study 01 of 05</p>
-              <h1 id="ctrlTitleLabel" class="text-[38px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.06]">Exact Vector</h1>
+              <h1 id="ctrlTitleLabel" class="text-[38px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.06]">NES Classic</h1>
               <p id="ctrlDescLabel" class="text-[15px] muted leading-relaxed max-w-xl">
-                Faithful SNES vector: straight top wire, raised L/R shoulder triggers, ringed D-pad cross, twin center pills, and solid right button disc with paired diagonal capsules.
+                Iconic 1985 Nintendo rectangular box silhouette with vertical top cord, bold D-pad cross, center stripes with Select/Start pills, and twin B/A buttons in square wells.
               </p>
             </div>
 
@@ -3576,95 +3576,122 @@
       document.getElementById("heroInfoBtn")?.classList.toggle("is-on", heroInfoOpen);
     }
 
-    // Exact 1:1 SNES Vector Geometry (120x96 precision viewBox matching reference icon)
-    const SNES_OUTLINE_120 = "M31 34.5H89A26.5 26.5 0 1 1 76 84.1L72.5 80.2Q70.5 78.0 67.5 78.0H52.5Q49.5 78.0 47.5 80.2L44 84.1A26.5 26.5 0 1 1 31 34.5Z";
-    const SNES_SHOULDERS_120 = "M8.2 43.2A28.8 28.8 0 0 1 31 32.0H42.2 M77.8 32.0H89A28.8 28.8 0 0 1 111.8 43.2";
-
+    // Iconic NES Box Controller Vector Renderer (120x96 precision viewBox)
     function renderSnesVector(spec, uid, widthPx, opts = {}) {
       const wire = opts.wire !== undefined ? opts.wire : ctrlShowWire;
       const tilt = opts.tilt !== undefined ? opts.tilt : ctrlTilted;
       const hPx = +(widthPx * (96 / 120)).toFixed(2);
       const sw = spec.sw || 5.4;
-      const rotAttr = tilt ? `transform="rotate(14 60 60)"` : "";
+      const rotAttr = tilt ? `transform="rotate(14 60 62)"` : "";
 
       const wireSvg = wire
-        ? `<line x1="60" y1="33.5" x2="60" y2="-38" stroke="currentColor" stroke-width="${spec.wireW || 4.8}" stroke-linecap="butt"/>`
+        ? `<line x1="60" y1="38" x2="60" y2="-40" stroke="currentColor" stroke-width="${spec.wireW || 4.8}" stroke-linecap="butt"/>`
         : "";
 
-      const shouldersSvg = `<path d="${SNES_SHOULDERS_120}" stroke="currentColor" stroke-width="${spec.shW || 4.6}" stroke-linecap="round" fill="none"/>`;
-
-      const selectStart = `
-        <line x1="51.6" y1="68.8" x2="56.4" y2="64.0" stroke="currentColor" stroke-width="${spec.pillW || 3.4}" stroke-linecap="round"/>
-        <line x1="59.4" y1="68.8" x2="64.2" y2="64.0" stroke="currentColor" stroke-width="${spec.pillW || 3.4}" stroke-linecap="round"/>
-      `;
-
-      const dpadCross = (fillCol, armW, armL) => {
+      const dpadCross = (fillCol, cx, cy, armW, armL) => {
         const hw = armW / 2, hl = armL / 2;
         return `
-          <rect x="${(31 - hw).toFixed(2)}" y="${(61 - hl).toFixed(2)}" width="${armW}" height="${armL}" rx="1.6" fill="${fillCol}"/>
-          <rect x="${(31 - hl).toFixed(2)}" y="${(61 - hw).toFixed(2)}" width="${armL}" height="${armW}" rx="1.6" fill="${fillCol}"/>
+          <rect x="${(cx - hw).toFixed(2)}" y="${(cy - hl).toFixed(2)}" width="${armW}" height="${armL}" rx="1.6" fill="${fillCol}"/>
+          <rect x="${(cx - hl).toFixed(2)}" y="${(cy - hw).toFixed(2)}" width="${armL}" height="${armW}" rx="1.6" fill="${fillCol}"/>
         `;
       };
 
-      // Signature Right Solid Circle with Twin Diagonal Capsule Cutouts + 4 Solid Dots inside
-      const rightPodMask = `
-        <mask id="rp_${uid}">
-          <rect x="0" y="0" width="120" height="96" fill="white"/>
-          <g transform="rotate(-45 89 61)">
-            <rect x="75.8" y="49.5" width="26.4" height="9.8" rx="4.9" fill="black"/>
-            <circle cx="81.1" cy="54.4" r="${spec.btnR || 3.3}" fill="white"/>
-            <circle cx="96.9" cy="54.4" r="${spec.btnR || 3.3}" fill="white"/>
-            <rect x="75.8" y="62.7" width="26.4" height="9.8" rx="4.9" fill="black"/>
-            <circle cx="81.1" cy="67.6" r="${spec.btnR || 3.3}" fill="white"/>
-            <circle cx="96.9" cy="67.6" r="${spec.btnR || 3.3}" fill="white"/>
-          </g>
-        </mask>
-      `;
-
+      // Mode: Filled (Solid NES Box with clean negative-space cutouts)
       if (spec.mode === "filled") {
-        // Solid body with negative-space cutouts for left ring + D-pad, Select/Start, and right paired capsules
         return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
           <defs>
-            <mask id="fl_${uid}">
+            <mask id="nf_${uid}">
               <rect x="0" y="0" width="120" height="96" fill="white"/>
-              <circle cx="31" cy="61" r="15.8" fill="none" stroke="black" stroke-width="3.2"/>
-              ${dpadCross("black", 6.0, 17.6)}
-              <line x1="51.6" y1="68.8" x2="56.4" y2="64.0" stroke="black" stroke-width="3.4" stroke-linecap="round"/>
-              <line x1="59.4" y1="68.8" x2="64.2" y2="64.0" stroke="black" stroke-width="3.4" stroke-linecap="round"/>
-              <circle cx="89" cy="61" r="21.0" fill="none" stroke="black" stroke-width="2.6"/>
-              <g transform="rotate(-45 89 61)">
-                <rect x="75.8" y="49.5" width="26.4" height="9.8" rx="4.9" fill="black"/>
-                <circle cx="81.1" cy="54.4" r="3.3" fill="white"/>
-                <circle cx="96.9" cy="54.4" r="3.3" fill="white"/>
-                <rect x="75.8" y="62.7" width="26.4" height="9.8" rx="4.9" fill="black"/>
-                <circle cx="81.1" cy="67.6" r="3.3" fill="white"/>
-                <circle cx="96.9" cy="67.6" r="3.3" fill="white"/>
-              </g>
+              ${dpadCross("black", 29, 62, 7.2, 22.0)}
+              <rect x="46.4" y="65.2" width="9.2" height="4.4" rx="2.2" fill="black"/>
+              <rect x="58.6" y="65.2" width="9.2" height="4.4" rx="2.2" fill="black"/>
+              <rect x="46.4" y="51.2" width="21.4" height="2.8" rx="1.4" fill="black"/>
+              <rect x="46.4" y="56.8" width="21.4" height="2.8" rx="1.4" fill="black"/>
+              <circle cx="81.8" cy="64.5" r="6.2" fill="black"/>
+              <circle cx="98.6" cy="64.5" r="6.2" fill="black"/>
             </mask>
           </defs>
           <g ${rotAttr}>
             ${wireSvg}
-            ${shouldersSvg}
-            <path d="${SNES_OUTLINE_120}" fill="currentColor" mask="url(#fl_${uid})"/>
+            <rect x="6" y="37" width="108" height="50" rx="10" fill="currentColor" mask="url(#nf_${uid})"/>
           </g>
         </svg>`;
       }
 
-      const shellFill = spec.mode === "twotone" ? `fill="currentColor" fill-opacity="0.14"` : `fill="none"`;
-      const leftRing = spec.noRing
-        ? ""
-        : `<circle cx="31" cy="61" r="15.8" fill="none" stroke="currentColor" stroke-width="${spec.ringW || 3.2}"/>`;
+      // Mode: Two-Tone (Layered NES faceplate + bright floating controls matching SteaMetal logo)
+      if (spec.mode === "twotone") {
+        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
+          <g ${rotAttr}>
+            ${wireSvg}
+            <rect x="7" y="37.5" width="106" height="49" rx="9.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="4.8"/>
+            <rect x="14.5" y="45" width="91" height="34" rx="4.5" fill="currentColor" fill-opacity="0.14"/>
+            ${dpadCross("currentColor", 29, 62, 6.8, 20.6)}
+            <rect x="46.8" y="50.5" width="20.6" height="2.6" rx="1.3" fill="currentColor" opacity="0.45"/>
+            <rect x="46.8" y="55.8" width="20.6" height="2.6" rx="1.3" fill="currentColor" opacity="0.45"/>
+            <rect x="46.8" y="64.8" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
+            <rect x="58.6" y="64.8" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
+            <rect x="74.6" y="56.4" width="14.2" height="14.2" rx="3.2" fill="currentColor" fill-opacity="0.22"/>
+            <rect x="91.4" y="56.4" width="14.2" height="14.2" rx="3.2" fill="currentColor" fill-opacity="0.22"/>
+            <circle cx="81.7" cy="63.5" r="4.9" fill="currentColor"/>
+            <circle cx="98.5" cy="63.5" r="4.9" fill="currentColor"/>
+          </g>
+        </svg>`;
+      }
 
+      // Mode: Sculpted Deck (Solid center pill bay + solid right B/A square wells)
+      if (spec.mode === "deck") {
+        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
+          <defs>
+            <mask id="nd_${uid}">
+              <rect x="0" y="0" width="120" height="96" fill="white"/>
+              <rect x="46.4" y="65.2" width="8.8" height="4.0" rx="2.0" fill="black"/>
+              <rect x="58.4" y="65.2" width="8.8" height="4.0" rx="2.0" fill="black"/>
+              <rect x="46.4" y="50.8" width="20.8" height="2.6" rx="1.3" fill="black"/>
+              <rect x="46.4" y="56.2" width="20.8" height="2.6" rx="1.3" fill="black"/>
+            </mask>
+          </defs>
+          <g ${rotAttr}>
+            ${wireSvg}
+            <rect x="7" y="37.5" width="106" height="49" rx="9.5" stroke="currentColor" stroke-width="5.4"/>
+            ${dpadCross("currentColor", 28.5, 62, 6.8, 21.0)}
+            <rect x="43.5" y="45.5" width="26.6" height="33" rx="4.2" fill="currentColor" mask="url(#nd_${uid})"/>
+            <rect x="74.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
+            <rect x="91.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="81.8" cy="63.2" r="4.4" fill="currentColor"/>
+            <circle cx="98.8" cy="63.2" r="4.4" fill="currentColor"/>
+          </g>
+        </svg>`;
+      }
+
+      // Mode: Pure Minimal (Ultra-clean bold NES box for 36px crispness: +, 2 center pills, 2 bold B/A circles)
+      if (spec.mode === "pure") {
+        return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
+          <g ${rotAttr}>
+            ${wireSvg}
+            <rect x="7" y="37.5" width="106" height="49" rx="10" stroke="currentColor" stroke-width="6.0"/>
+            ${dpadCross("currentColor", 29, 62, 7.2, 22.0)}
+            <rect x="46.8" y="63.8" width="8.8" height="4.4" rx="2.2" fill="currentColor"/>
+            <rect x="58.6" y="63.8" width="8.8" height="4.4" rx="2.2" fill="currentColor"/>
+            <circle cx="81.8" cy="62" r="6.2" fill="currentColor"/>
+            <circle cx="98.6" cy="62" r="6.2" fill="currentColor"/>
+          </g>
+        </svg>`;
+      }
+
+      // Default Mode: NES Classic (Faithful 1985 vector: crisp box, stripes, Select/Start pills, square B/A wells)
       return `<svg width="${widthPx}" height="${hPx}" viewBox="0 0 120 96" fill="none" style="overflow:visible">
-        <defs>${rightPodMask}</defs>
         <g ${rotAttr}>
           ${wireSvg}
-          ${shouldersSvg}
-          <path d="${SNES_OUTLINE_120}" ${shellFill} stroke="currentColor" stroke-width="${sw}" stroke-linejoin="round"/>
-          ${leftRing}
-          ${dpadCross("currentColor", spec.crossW || 6.0, spec.crossL || 17.8)}
-          ${selectStart}
-          <circle cx="89" cy="61" r="20.8" fill="currentColor" mask="url(#rp_${uid})"/>
+          <rect x="7" y="37.5" width="106" height="49" rx="9.5" stroke="currentColor" stroke-width="${sw}"/>
+          ${dpadCross("currentColor", 28.8, 62, 6.8, 21.0)}
+          <rect x="46.6" y="49.5" width="20.6" height="2.8" rx="1.4" fill="currentColor" opacity="0.48"/>
+          <rect x="46.6" y="55.2" width="20.6" height="2.8" rx="1.4" fill="currentColor" opacity="0.48"/>
+          <rect x="46.6" y="65.2" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
+          <rect x="58.4" y="65.2" width="8.8" height="4.2" rx="2.1" fill="currentColor"/>
+          <rect x="74.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
+          <rect x="91.6" y="56.0" width="14.4" height="14.4" rx="3.2" stroke="currentColor" stroke-width="2.6"/>
+          <circle cx="81.8" cy="63.2" r="4.4" fill="currentColor"/>
+          <circle cx="98.8" cy="63.2" r="4.4" fill="currentColor"/>
         </g>
       </svg>`;
     }
@@ -3672,44 +3699,43 @@
     const CTRL_ICONS = [
       {
         index: "01",
-        name: "Exact Vector",
-        short: "Exact",
-        mode: "outline",
-        sw: 5.4, wireW: 4.8, shW: 4.6, ringW: 3.2, crossW: 6.0, crossL: 17.8, pillW: 3.4, btnR: 3.3,
-        desc: "Faithful 1:1 SNES vector: straight vertical cord, raised L/R shoulders, ringed D-pad cross, twin center pills, and solid right button disc with paired diagonal capsules."
+        name: "NES Classic",
+        short: "Classic",
+        mode: "classic",
+        sw: 5.4, wireW: 4.8,
+        desc: "Iconic 1985 Nintendo rectangular box silhouette with vertical top cord, bold D-pad cross, center stripes with Select/Start pills, and twin B/A buttons in square wells."
       },
       {
         index: "02",
-        name: "Optical Bold",
-        short: "Bold 36px",
-        mode: "outline",
-        sw: 6.4, wireW: 5.6, shW: 5.2, ringW: 3.8, crossW: 6.8, crossL: 19.0, pillW: 3.9, btnR: 3.5,
-        desc: "Optically thickened stroke and controls tuned specifically for razor-sharp readability at the 36px top-right header circle."
+        name: "NES Pure",
+        short: "Pure 36px",
+        mode: "pure",
+        sw: 6.0, wireW: 5.4,
+        desc: "Stripped to pure geometric essentials for razor sharpness at 36px: bold rounded rectangle, vertical top wire, crisp D-pad, twin center pills, and two bold B/A circles."
       },
       {
         index: "03",
-        name: "Filled Shell",
+        name: "NES Filled",
         short: "Filled",
         mode: "filled",
-        wireW: 5.0, shW: 4.8,
-        desc: "Solid filled SNES dogbone silhouette with crisp negative-space cutouts for the ringed D-pad, Select/Start pills, and right paired button capsules."
+        wireW: 5.0,
+        desc: "Solid filled Nintendo box chassis with crisp negative-space cutouts for the D-pad, center stripes, Select/Start pills, and bold B/A buttons."
       },
       {
         index: "04",
-        name: "Two-Tone Shell",
+        name: "NES Two-Tone",
         short: "Two-Tone",
         mode: "twotone",
-        sw: 5.4, wireW: 4.8, shW: 4.6, ringW: 3.2, crossW: 6.0, crossL: 17.8, pillW: 3.4, btnR: 3.3,
-        desc: "Subtle translucent shell interior with full-contrast solid right button disc, D-pad, and shoulders harmonizing with the Two-Tone SteaMetal mark."
+        wireW: 4.8,
+        desc: "Layered translucent NES shell and inner faceplate with bright solid controls harmonizing seamlessly with the Subtle Two-Tone SteaMetal mark."
       },
       {
         index: "05",
-        name: "Open D-Pad",
-        short: "Open Pad",
-        mode: "outline",
-        noRing: true,
-        sw: 5.8, wireW: 5.0, shW: 4.8, crossW: 6.8, crossL: 21.0, pillW: 3.6, btnR: 3.4,
-        desc: "Removes the left D-pad ring so the bold cross breathes openly while keeping the iconic solid right pod, diagonal button capsules, shoulders, and top wire."
+        name: "NES Deck",
+        short: "Center Deck",
+        mode: "deck",
+        wireW: 5.0,
+        desc: "Crisp outline chassis featuring a solid filled central control bay with negative-space stripes and Select/Start cutouts flanked by the D-pad and square B/A button wells."
       }
     ];
 
