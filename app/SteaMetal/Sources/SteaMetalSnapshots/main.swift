@@ -203,9 +203,28 @@ private struct SnapshotRunner {
             filename: "16_home_controller_active_dark.png"
         )
 
-        // Adaptive Library Count States: 1 Game & 2 Games (Left / Right Boundaries) in Dark & Light
+        // Adaptive Library Count States: 0 Games (Satin Ribbon + Orbit Ring), 1 Game & 2 Games in Dark & Light
         let singleGame = Array(snapshotGames.prefix(1))
         let twoGames = Array(snapshotGames.prefix(2))
+
+        try render(
+            HomeStageView(
+                games: [],
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .dark,
+            filename: "home_0_games_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: [],
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false)
+            ),
+            theme: .light,
+            filename: "home_0_games_light.png"
+        )
 
         try render(
             HomeStageView(
