@@ -26,6 +26,7 @@ public final class AppFlowModel {
     public var isHeroInfoExpanded: Bool = false
     public var isAllGamesOpen: Bool = false
     public var isControllersPanelOpen: Bool = false
+    public var isLibrarySyncing: Bool = false
     public var libraryFilter: GameLibraryFilter = .all
     public var librarySearchQuery: String = ""
 
@@ -33,6 +34,7 @@ public final class AppFlowModel {
     private let authService: any SteamAuthServicing
     private var watchSetupTask: Task<Void, Never>?
     private var transitionTask: Task<Void, Never>?
+    private var librarySyncTask: Task<Void, Never>?
 
     public init(
         setup: SetupCoordinator? = nil,
@@ -115,6 +117,22 @@ public final class AppFlowModel {
         withAnimation(SteaMetalTheme.Motion.glide) {
             isControllersPanelOpen = false
         }
+    }
+
+    public func triggerLibrarySync(durationMs: Int = 880) {
+        librarySyncTask?.cancel()
+        isLibrarySyncing = true
+        librarySyncTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(durationMs))
+            guard let self, !Task.isCancelled else { return }
+            self.isLibrarySyncing = false
+        }
+    }
+
+    public func cancelLibrarySync() {
+        librarySyncTask?.cancel()
+        librarySyncTask = nil
+        isLibrarySyncing = false
     }
 
     public func pickGameFromAllGames(at index: Int) {
@@ -296,7 +314,9 @@ public struct RootFlowView: View {
                     isAllGamesOpen: $model.isAllGamesOpen,
                     isControllersPanelOpen: $model.isControllersPanelOpen,
                     libraryFilter: $model.libraryFilter,
-                    librarySearchQuery: $model.librarySearchQuery
+                    librarySearchQuery: $model.librarySearchQuery,
+                    isLibrarySyncing: model.isLibrarySyncing,
+                    onSyncLibrary: { model.triggerLibrarySync() }
                 )
                 .transition(.opacity)
             }
