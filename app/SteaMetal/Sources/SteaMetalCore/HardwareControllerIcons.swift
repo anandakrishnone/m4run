@@ -384,19 +384,23 @@ public enum HardwareControllerGeometry {
 public struct HardwareControllerIconView: View {
     public let kind: HardwareControllerKind
     public let size: CGSize
+    public let color: Color?
 
-    public init(kind: HardwareControllerKind, baseWidth: CGFloat = 23.0) {
+    public init(kind: HardwareControllerKind, baseWidth: CGFloat = 23.0, color: Color? = nil) {
         self.kind = kind
         self.size = kind.ringIconSize(baseWidth: baseWidth)
+        self.color = color
     }
 
-    public init(kind: HardwareControllerKind, size: CGSize) {
+    public init(kind: HardwareControllerKind, size: CGSize, color: Color? = nil) {
         self.kind = kind
         self.size = size
+        self.color = color
     }
 
     public var body: some View {
         let spec = HardwareControllerGeometry.spec(for: kind)
+        let shading: GraphicsContext.Shading = color.map { .color($0) } ?? .foreground
 
         Canvas { context, canvasSize in
             let scale = min(
@@ -413,7 +417,7 @@ public struct HardwareControllerIconView: View {
                 for fillPath in spec.fillPaths {
                     layer.fill(
                         fillPath,
-                        with: .foreground,
+                        with: shading,
                         style: FillStyle(eoFill: false, antialiased: true)
                     )
                 }
@@ -543,6 +547,7 @@ public struct ConnectionSymbolView: View {
     public let connection: ControllerConnectionType
     public let scale: CGFloat
     public let strokeOpacity: Double?
+    public let color: Color
 
     private static let bluetoothPath: Path = SVGPathParser.parse(
         "M4.2 5.9 L13.8 14.1 L9 18.2 V1.8 L13.8 5.9 L4.2 14.1"
@@ -551,11 +556,13 @@ public struct ConnectionSymbolView: View {
     public init(
         connection: ControllerConnectionType,
         scale: CGFloat = 1.0,
-        strokeOpacity: Double? = nil
+        strokeOpacity: Double? = nil,
+        color: Color = .white
     ) {
         self.connection = connection
         self.scale = scale
         self.strokeOpacity = strokeOpacity
+        self.color = color
     }
 
     public var body: some View {
@@ -569,7 +576,7 @@ public struct ConnectionSymbolView: View {
 
                 context.stroke(
                     Self.bluetoothPath,
-                    with: .color(Color.white.opacity(alpha)),
+                    with: .color(color.opacity(alpha)),
                     style: StrokeStyle(lineWidth: 1.7, lineCap: .round, lineJoin: .round)
                 )
             }
@@ -586,12 +593,12 @@ public struct ConnectionSymbolView: View {
 
                 context.stroke(
                     Path(roundedRect: CGRect(x: 1.0, y: 1.4, width: 22.0, height: 10.2), cornerRadius: 5.1),
-                    with: .color(Color.white.opacity(outerAlpha)),
+                    with: .color(color.opacity(outerAlpha)),
                     lineWidth: 1.4
                 )
                 context.fill(
                     Path(roundedRect: CGRect(x: 6.2, y: 5.35, width: 11.6, height: 2.3), cornerRadius: 1.15),
-                    with: .color(Color.white.opacity(innerAlpha))
+                    with: .color(color.opacity(innerAlpha))
                 )
             }
             .frame(width: 19.0 * scale, height: 10.5 * scale)
