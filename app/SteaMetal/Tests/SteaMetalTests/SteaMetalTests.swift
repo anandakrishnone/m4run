@@ -1355,4 +1355,68 @@ final class SteaMetalTests: XCTestCase {
         XCTAssertTrue(retried)
         XCTAssertTrue(center.items.isEmpty)
     }
+
+    // MARK: - 19. Locked Card 07: Launch Failed (Art Coral Ring + Soft Retry)
+
+    @MainActor
+    func testCard07LaunchFailedReasonsArtworkResolutionCoralWarningAndSoftRetry() {
+        XCTAssertEqual(SteamNavyPopupSpec.launchFailedDuration, 5.2, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryFillOpacity, 0.13, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryHoverOpacity, 0.21, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHeight, 30.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.softRetryCTAHorizontalPadding, 14.0, accuracy: 1e-6)
+
+        // 1. Both LaunchFailureReason copy strings & automatic GameCoverSpec resolution by AppID
+        let couldNot = LaunchFailedToastMetadata(
+            gameTitle: "It Takes Two",
+            gameID: 1426210,
+            reason: .couldNotLaunch
+        )
+        XCTAssertEqual(couldNot.gameTitle, "It Takes Two")
+        XCTAssertEqual(couldNot.subtitle, "Couldn't launch")
+        XCTAssertEqual(couldNot.actionLabel, "Retry")
+        XCTAssertEqual(couldNot.gameCover.motif, .itTakesTwo)
+
+        let closed = LaunchFailedToastMetadata(
+            gameTitle: "Hades II · DXMT · Wine error 0xC0000005",
+            gameID: 1145350,
+            reason: .closedUnexpectedly
+        )
+        XCTAssertEqual(closed.gameTitle, "Hades II")
+        XCTAssertEqual(closed.subtitle, "Closed unexpectedly")
+        XCTAssertEqual(closed.actionLabel, "Retry")
+        XCTAssertEqual(closed.gameCover.motif, .hades2)
+
+        let forbidden = ["DXMT", "Wine", "0x", "ERR", "·"]
+        for meta in [couldNot, closed] {
+            for token in forbidden {
+                XCTAssertFalse(meta.gameTitle.contains(token))
+                XCTAssertFalse(meta.subtitle.contains(token))
+            }
+        }
+
+        // 2. RootFlowView notifyLaunchFailed + PopupToastCenter presentLaunchFailedToast lifecycle
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: games, toastCenter: center, initialBeat: .home)
+
+        var retried = false
+        let failedToast = model.notifyLaunchFailed(game: games[2], reason: .couldNotLaunch) {
+            retried = true
+        }
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(failedToast.kind, .warning)
+        XCTAssertTrue(failedToast.isWarning)
+        XCTAssertEqual(failedToast.duration, 5.2, accuracy: 1e-6)
+        XCTAssertEqual(failedToast.title, "Hollow Knight")
+        XCTAssertEqual(failedToast.subtitle, "Couldn't launch")
+        XCTAssertEqual(failedToast.actionLabel, "Retry")
+        XCTAssertEqual(failedToast.launchFailedMetadata?.gameCover.motif, .hollowKnight)
+        XCTAssertTrue(failedToast.shouldAutoDismiss)
+
+        // Tapping Soft Retry triggers retry handler and dismisses card
+        center.triggerAction(for: failedToast.id)
+        XCTAssertTrue(retried)
+        XCTAssertTrue(center.items.isEmpty)
+    }
 }
