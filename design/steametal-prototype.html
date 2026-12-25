@@ -2821,7 +2821,7 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 5: POPUP CARD STUDIO (Card 06 of 06: Error / Offline)      -->
+    <!-- SCENE 5: POPUP CARD STUDIO (Card 06A: Steam Offline)             -->
     <!-- ================================================================ -->
     <div id="scenePopups" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
@@ -2831,22 +2831,25 @@
           <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Popup Studio · Card 06 of 06: Error &amp; Offline (Final Card)</span>
+            <span class="text-xs muted">Popup Studio · Card 06: Steam Offline (1 of 3 Error Cards)</span>
           </div>
         </div>
 
         <!-- Centerpiece Full-Clarity Inspection Stage -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
-          <!-- Left 6 cols: Magnified Hero Card + Error Scenario Controls -->
+          <!-- Left 6 cols: Magnified Hero Card + Offline Subtitle Toggle -->
           <div class="lg:col-span-6 flex flex-col items-center gap-6">
             <div class="w-full min-h-[168px] flex items-center justify-center px-2">
               <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
             </div>
 
-            <!-- Interactive Error Scenario Switcher + Test Slide-In -->
+            <!-- Interactive Offline Copy Mode + Test Slide-In -->
             <div class="flex flex-wrap items-center justify-center gap-2">
-              <div id="psErrEventPicker" class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium"></div>
+              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+                <button id="psOffCopy-0" onclick="setOfflineCopyMode(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Check connection</button>
+                <button id="psOffCopy-1" onclick="setOfflineCopyMode(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Cloud saves paused</button>
+              </div>
               <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Fire live bottom-right slide-in (Space)">
                 Test Slide-In
               </button>
@@ -2857,7 +2860,7 @@
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
               <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45) + Coral (#F26D78)</p>
-              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Coral Retry</h1>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Wi-Fi Slash</h1>
               <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
@@ -2978,14 +2981,14 @@
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
-    let activePopupCard = 5; // Cards 01..05 LOCKED; iterating final Card 06 Error / Offline
+    let activePopupCard = 5; // Cards 01..05 LOCKED; iterating Card 06 (Steam Offline - 1 of 3 separate error cards)
     let activeCtrlPopVar = 0; // Locked Card 01 controller demo index
     let activeCtrlSepVar = 4; // LOCKED Card 01 separator: 05 Beside Title
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
     let activeProgTask = 0; // Locked Card 02 demo task
-    let activeErrVar = 0; // Card 06 Error / Offline Studio variation 0..5
-    let activeErrEvent = 0; // 0: Offline, 1: Launch Failed, 2: Session Expired
+    let activeOffVar = 0; // Card 06 Steam Offline Studio variation 0..5
+    let offlineCopyMode = 0; // 0: "Check your connection", 1: "Cloud saves paused"
     let popAllPinned = false;
     let popSeq = 0;
     let emptySyncTimer = null;
@@ -3677,14 +3680,14 @@
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
       } else if (activeStage === 5) {
-        if (e.key === "ArrowRight") selectErrVar((activeErrVar + 1) % 6);
-        if (e.key === "ArrowLeft") selectErrVar((activeErrVar + 5) % 6);
-        if (e.key === "1") selectErrVar(0);
-        if (e.key === "2") selectErrVar(1);
-        if (e.key === "3") selectErrVar(2);
-        if (e.key === "4") selectErrVar(3);
-        if (e.key === "5") selectErrVar(4);
-        if (e.key === "6") selectErrVar(5);
+        if (e.key === "ArrowRight") selectOffVar((activeOffVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectOffVar((activeOffVar + 5) % 6);
+        if (e.key === "1") selectOffVar(0);
+        if (e.key === "2") selectOffVar(1);
+        if (e.key === "3") selectOffVar(2);
+        if (e.key === "4") selectOffVar(3);
+        if (e.key === "5") selectOffVar(4);
+        if (e.key === "6") selectOffVar(5);
         if (e.key === " " || e.key === "t" || e.key === "T") {
           e.preventDefault();
           testPopStudioSlideIn();
@@ -4687,108 +4690,67 @@
     }
 
     // =========================================================================
-    // POPUP STUDIO CARD 06 OF 06: ERROR / OFFLINE (6 Variations on Steam Navy)
+    // POPUP STUDIO CARD 06: STEAM OFFLINE (Dedicated 1 of 3 Error Cards)
     // =========================================================================
-    const ERR_EVENTS = [
-      {
-        id: "offline",
-        label: "Offline",
-        title: "Steam offline",
-        sub: "Check your internet connection",
-        action: "Retry",
-        art: ""
-      },
-      {
-        id: "launchfail",
-        label: "Launch Failed",
-        title: "Couldn't launch game",
-        sub: "It Takes Two closed unexpectedly",
-        action: "Retry",
-        art: ART_1426210
-      },
-      {
-        id: "session",
-        label: "Session Expired",
-        title: "Sign in again",
-        sub: "Your Steam session expired",
-        action: "Sign in",
-        art: ""
-      }
-    ];
+    const OFFLINE_COPIES = ["Check your connection", "Cloud saves paused"];
 
-    const ERR_POP_VARS = [
+    const OFFLINE_POP_VARS = [
+      {
+        id: "wifi-slash",
+        index: "01",
+        name: "Wi-Fi Slash",
+        short: "Wi-Fi Slash",
+        desc: "Clean coral Wi-Fi slash icon inside the coral Ring Timer paired with our crisp solid white Retry CTA pill."
+      },
+      {
+        id: "steam-coral",
+        index: "02",
+        name: "Steam Coral",
+        short: "Steam Coral",
+        desc: "Exact official monochrome Steam mark inside the coral Ring Timer (mirroring Card 04 Steam Crest and Card 05 Coral Controller) with a solid white Retry pill."
+      },
       {
         id: "coral-retry",
-        index: "01",
+        index: "03",
         name: "Coral Retry",
         short: "Coral Retry",
-        desc: "Coral alert symbol inside the coral Ring Timer paired with our quiet coral-tinted Retry pill, matching the Coral Stop token."
+        desc: "Official monochrome Steam mark inside the coral Ring Timer paired with our quiet coral-tinted Retry pill matching Coral Stop."
       },
       {
-        id: "solid-retry",
-        index: "02",
-        name: "Solid Retry",
-        short: "Solid Retry",
-        desc: "Coral alert symbol inside the coral Ring Timer paired with our crisp solid white CTA pill so recovery feels clear and decisive."
-      },
-      {
-        id: "soft-retry",
-        index: "03",
-        name: "Soft Retry",
-        short: "Soft Retry",
-        desc: "Coral alert ring paired with a calm translucent white Retry capsule that keeps focus on the warning message."
-      },
-      {
-        id: "context-crest",
+        id: "cloud-slash",
         index: "04",
-        name: "Context Crest",
-        short: "Context Crest",
-        desc: "Keeps the actual white subject inside the coral Ring Timer (official Steam mark for offline or sign-in, circular cover art for launch failure) with a solid white recovery pill."
+        name: "Cloud Slash",
+        short: "Cloud Slash",
+        desc: "Minimal coral cloud-offline slash icon inside the coral Ring Timer paired with a soft translucent Retry pill."
       },
       {
-        id: "coral-seal",
+        id: "beside-wifi",
         index: "05",
-        name: "Coral Seal",
-        short: "Coral Seal",
-        desc: "Solid coral 22px badge with a Steam Navy knockout exclamation mark inside the coral Ring Timer and a soft translucent Retry pill."
+        name: "Beside Wi-Fi",
+        short: "Beside Wi-Fi",
+        desc: "Official monochrome Steam mark inside the coral Ring Timer with a subtle coral Wi-Fi slash beside the title (echoing Card 01 Beside Title) and solid white Retry."
       },
       {
         id: "retry-glyph",
         index: "06",
         name: "Retry Glyph",
         short: "Retry Glyph",
-        desc: "Replaces text buttons with a minimal 30px circular refresh icon button on the right, keeping error cards compact and balanced."
+        desc: "Coral Wi-Fi slash inside the coral Ring Timer paired with a compact 30px circular refresh icon button instead of a text pill."
       }
     ];
 
-    function renderErrAlertGlyph(eventId, color = "#f26d78") {
-      if (eventId === "offline") {
-        // Clean Wi-Fi slash icon
-        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M5.5 11.4a9.2 9.2 0 0 1 4.2-2.2M14.7 9.2a9.2 9.2 0 0 1 3.8 2.2M8.6 14.5a5 5 0 0 1 6.8 0" stroke="${color}" stroke-width="1.85" stroke-linecap="round"/>
-          <circle cx="12" cy="17.8" r="1.25" fill="${color}"/>
-          <path d="M4.2 4.2L19.8 19.8" stroke="${color}" stroke-width="1.85" stroke-linecap="round"/>
-        </svg>`;
-      }
-      if (eventId === "session") {
-        // Clean lock glyph
-        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="5" y="10.5" width="14" height="9.5" rx="2.6" stroke="${color}" stroke-width="1.85"/>
-          <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" stroke="${color}" stroke-width="1.85" stroke-linecap="round"/>
-        </svg>`;
-      }
-      // Crisp exclamation mark
-      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 6.8V13.4" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="12" cy="17.1" r="1.3" fill="${color}"/>
+    function renderWifiSlashSVG(size = 16, color = "#f26d78") {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2.8 9.2a14 14 0 0 1 5.6-3.1M13.5 5.6a14 14 0 0 1 7.7 3.6M6.1 12.6a9 9 0 0 1 3.7-1.9M14.7 10.9a9 9 0 0 1 3.2 1.7M9.2 15.8a4.5 4.5 0 0 1 5.6 0" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="12" cy="19" r="1.25" fill="${color}"/>
+        <path d="M3.8 3.8L20.2 20.2" stroke="${color}" stroke-width="1.85" stroke-linecap="round"/>
       </svg>`;
     }
 
-    function renderCoralSealSVG() {
-      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#f26d78"/>
-        <path d="M12 7.2V13.1" stroke="var(--pop-cut,#162a45)" stroke-width="2.35" stroke-linecap="round"/>
-        <circle cx="12" cy="16.7" r="1.35" fill="var(--pop-cut,#162a45)"/>
+    function renderCloudSlashSVG(size = 17, color = "#f26d78") {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M8.5 7.2A5.2 5.2 0 0 1 17 10.1h.6a3.4 3.4 0 0 1 2.2 6M15.8 17.5H7.1a3.8 3.8 0 0 1-.8-7.5" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3.8 3.8L20.2 20.2" stroke="${color}" stroke-width="1.85" stroke-linecap="round"/>
       </svg>`;
     }
 
@@ -4796,9 +4758,7 @@
       return `<button class="pop-act pop-stop-circle" aria-label="Retry" title="Retry"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     }
 
-    function buildErrCardInnerHTML(varIdx, eventIdx, durationMs = 5200) {
-      const ev = ERR_EVENTS[eventIdx] || ERR_EVENTS[0];
-
+    function buildOfflineCardInnerHTML(varIdx, subCopy, durationMs = 5200) {
       const coralRingWrap = (core) => `
         <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
@@ -4809,64 +4769,64 @@
         </span>`;
 
       if (varIdx === 0) {
-        // 01 Coral Retry
+        // 01 Wi-Fi Slash + solid white Retry
         return `
-          ${coralRingWrap(renderErrAlertGlyph(ev.id, "#f26d78"))}
+          ${coralRingWrap(renderWifiSlashSVG(17, "#f26d78"))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
           </div>
-          <button class="pop-act pop-act-coral">${ev.action}</button>`;
+          <button class="pop-act pop-act-solid">Retry</button>`;
       }
       if (varIdx === 1) {
-        // 02 Solid Retry
+        // 02 Steam Coral (official Steam mark in coral ring + solid white Retry)
         return `
-          ${coralRingWrap(renderErrAlertGlyph(ev.id, "#f26d78"))}
+          ${coralRingWrap(renderMonoSteamSVG(20))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
           </div>
-          <button class="pop-act pop-act-solid">${ev.action}</button>`;
+          <button class="pop-act pop-act-solid">Retry</button>`;
       }
       if (varIdx === 2) {
-        // 03 Soft Retry
+        // 03 Coral Retry (official Steam mark in coral ring + coral-tinted Retry)
         return `
-          ${coralRingWrap(renderErrAlertGlyph(ev.id, "#f26d78"))}
+          ${coralRingWrap(renderMonoSteamSVG(20))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
           </div>
-          <button class="pop-act">${ev.action}</button>`;
+          <button class="pop-act pop-act-coral">Retry</button>`;
       }
       if (varIdx === 3) {
-        // 04 Context Crest (pure white subject inside coral ring + solid white CTA)
-        const subjectCore = ev.art
-          ? `<span class="w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${ev.art}" alt="" class="w-full h-full object-cover"/></span>`
-          : renderMonoSteamSVG(20);
+        // 04 Cloud Slash + soft translucent Retry
         return `
-          ${coralRingWrap(subjectCore)}
+          ${coralRingWrap(renderCloudSlashSVG(18, "#f26d78"))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
           </div>
-          <button class="pop-act pop-act-solid">${ev.action}</button>`;
+          <button class="pop-act">Retry</button>`;
       }
       if (varIdx === 4) {
-        // 05 Coral Seal
+        // 05 Beside Wi-Fi (official Steam mark in coral ring + Wi-Fi slash beside title)
         return `
-          ${coralRingWrap(renderCoralSealSVG())}
+          ${coralRingWrap(renderMonoSteamSVG(20))}
           <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+              <span class="inline-flex items-center shrink-0 opacity-90">${renderWifiSlashSVG(13, "#ff9ba3")}</span>
+            </div>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
           </div>
-          <button class="pop-act">${ev.action}</button>`;
+          <button class="pop-act pop-act-solid">Retry</button>`;
       }
       // 06 Retry Glyph
       return `
-        ${coralRingWrap(renderErrAlertGlyph(ev.id, "#f26d78"))}
+        ${coralRingWrap(renderWifiSlashSVG(17, "#f26d78"))}
         <div class="min-w-0 flex-1">
-          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ev.title}</p>
-          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${ev.sub}</p>
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Steam offline</p>
+          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
         </div>
         ${renderRetryCircleBtn()}`;
     }
@@ -4874,8 +4834,8 @@
     function buildPopStudioStrip() {
       const strip = document.getElementById("popStudioStrip");
       if (strip) {
-        strip.innerHTML = ERR_POP_VARS.map((v, idx) => `
-          <button id="popVarCard-${idx}" onclick="selectErrVar(${idx})" class="concept-card ${idx === activeErrVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+        strip.innerHTML = OFFLINE_POP_VARS.map((v, idx) => `
+          <button id="popVarCard-${idx}" onclick="selectOffVar(${idx})" class="concept-card ${idx === activeOffVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
             <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center px-2 overflow-hidden" style="--pop-cut:#162a45"></div>
             <div class="min-w-0 w-full">
               <p class="text-[11px] muted leading-none mb-1">${v.index}</p>
@@ -4884,16 +4844,9 @@
           </button>
         `).join("");
       }
-      const evPicker = document.getElementById("psErrEventPicker");
-      if (evPicker) {
-        evPicker.innerHTML = ERR_EVENTS.map((ev, idx) => `
-          <button id="psErrEvBtn-${idx}" onclick="selectErrEvent(${idx})" class="pill-toggle ${idx === activeErrEvent ? "is-on" : "muted"} px-3 py-1.5 rounded-full cursor-pointer">${ev.label}</button>
-        `).join("");
-      }
     }
 
-    function renderErrMiniPreview(idx) {
-      const ev = ERR_EVENTS[activeErrEvent] || ERR_EVENTS[0];
+    function renderOffMiniPreview(idx) {
       const miniCoralRing = (core) => `
         <span class="pop-ring-wrap" style="transform:scale(0.84)">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
@@ -4903,30 +4856,26 @@
           <span class="flex items-center justify-center">${core}</span>
         </span>`;
 
-      if (idx === 0) return `<div class="flex items-center gap-2">${miniCoralRing(renderErrAlertGlyph(ev.id, "#f26d78"))}<span class="px-2 py-0.5 rounded-full bg-[#f26d78]/20 text-[#ff9ba3] text-[10px] font-semibold">${ev.action}</span></div>`;
-      if (idx === 1) return `<div class="flex items-center gap-2">${miniCoralRing(renderErrAlertGlyph(ev.id, "#f26d78"))}<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[10px] font-semibold">${ev.action}</span></div>`;
-      if (idx === 2) return `<div class="flex items-center gap-2">${miniCoralRing(renderErrAlertGlyph(ev.id, "#f26d78"))}<span class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-semibold">${ev.action}</span></div>`;
-      if (idx === 3) {
-        const core = ev.art
-          ? `<span class="w-[26px] h-[26px] rounded-full overflow-hidden"><img src="${ev.art}" alt="" class="w-full h-full object-cover"/></span>`
-          : renderMonoSteamSVG(20);
-        return `<div class="flex items-center gap-2">${miniCoralRing(core)}<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[10px] font-semibold">${ev.action}</span></div>`;
-      }
-      if (idx === 4) return `<div class="flex items-center gap-2">${miniCoralRing(renderCoralSealSVG())}<span class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-semibold">${ev.action}</span></div>`;
-      return `<div class="flex items-center gap-2">${miniCoralRing(renderErrAlertGlyph(ev.id, "#f26d78"))}<span class="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`;
+      if (idx === 0) return `<div class="flex items-center gap-2">${miniCoralRing(renderWifiSlashSVG(16, "#f26d78"))}<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[10px] font-semibold">Retry</span></div>`;
+      if (idx === 1) return `<div class="flex items-center gap-2">${miniCoralRing(renderMonoSteamSVG(20))}<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[10px] font-semibold">Retry</span></div>`;
+      if (idx === 2) return `<div class="flex items-center gap-2">${miniCoralRing(renderMonoSteamSVG(20))}<span class="px-2 py-0.5 rounded-full bg-[#f26d78]/20 text-[#ff9ba3] text-[10px] font-semibold">Retry</span></div>`;
+      if (idx === 3) return `<div class="flex items-center gap-2">${miniCoralRing(renderCloudSlashSVG(17, "#f26d78"))}<span class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-semibold">Retry</span></div>`;
+      if (idx === 4) return `<div class="flex items-center gap-1.5">${miniCoralRing(renderMonoSteamSVG(20))}${renderWifiSlashSVG(13, "#ff9ba3")}<span class="px-1.5 py-0.5 rounded-full bg-white text-[#162a45] text-[9.5px] font-semibold ml-0.5">Retry</span></div>`;
+      return `<div class="flex items-center gap-2">${miniCoralRing(renderWifiSlashSVG(16, "#f26d78"))}<span class="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`;
     }
 
     function syncPopStudioRender(animate = false) {
-      const v = ERR_POP_VARS[activeErrVar] || ERR_POP_VARS[0];
+      const v = OFFLINE_POP_VARS[activeOffVar] || OFFLINE_POP_VARS[0];
+      const subCopy = OFFLINE_COPIES[offlineCopyMode] || OFFLINE_COPIES[0];
       const heroMount = document.getElementById("popStudioHeroMount");
       const actualMount = document.getElementById("popStudioActualMount");
 
       const apply = () => {
         if (heroMount) {
-          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildErrCardInnerHTML(activeErrVar, activeErrEvent, 5200)}</div>`;
+          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildOfflineCardInnerHTML(activeOffVar, subCopy, 5200)}</div>`;
         }
         if (actualMount) {
-          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildErrCardInnerHTML(activeErrVar, activeErrEvent, 5200)}</div>`;
+          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildOfflineCardInnerHTML(activeOffVar, subCopy, 5200)}</div>`;
         }
 
         const idxEl = document.getElementById("popStudioIndex");
@@ -4936,19 +4885,19 @@
         const descEl = document.getElementById("popStudioDesc");
         if (descEl) descEl.textContent = v.desc;
 
-        ERR_EVENTS.forEach((_, idx) => {
-          const btn = document.getElementById("psErrEvBtn-" + idx);
+        [0, 1].forEach((i) => {
+          const btn = document.getElementById("psOffCopy-" + i);
           if (btn) {
-            btn.classList.toggle("is-on", idx === activeErrEvent);
-            btn.classList.toggle("muted", idx !== activeErrEvent);
+            btn.classList.toggle("is-on", offlineCopyMode === i);
+            btn.classList.toggle("muted", offlineCopyMode !== i);
           }
         });
 
-        ERR_POP_VARS.forEach((_, idx) => {
+        OFFLINE_POP_VARS.forEach((_, idx) => {
           const card = document.getElementById("popVarCard-" + idx);
-          if (card) card.classList.toggle("is-active", idx === activeErrVar);
+          if (card) card.classList.toggle("is-active", idx === activeOffVar);
           const mini = document.getElementById("popVarMini-" + idx);
-          if (mini) mini.innerHTML = renderErrMiniPreview(idx);
+          if (mini) mini.innerHTML = renderOffMiniPreview(idx);
         });
       };
 
@@ -4963,25 +4912,25 @@
       }, 120);
     }
 
-    function selectErrVar(idx) {
-      activeErrVar = idx;
+    function selectOffVar(idx) {
+      activeOffVar = idx;
       syncPopStudioRender(true);
     }
 
-    function selectErrEvent(idx) {
-      activeErrEvent = idx;
+    function setOfflineCopyMode(idx) {
+      offlineCopyMode = idx;
       syncPopStudioRender(false);
     }
 
     function testPopStudioSlideIn() {
-      const ev = ERR_EVENTS[activeErrEvent] || ERR_EVENTS[0];
+      const subCopy = OFFLINE_COPIES[offlineCopyMode] || OFFLINE_COPIES[0];
       showSlidePopup({
         kind: "error",
         warn: true,
-        customInnerHTML: buildErrCardInnerHTML(activeErrVar, activeErrEvent, 5200),
+        customInnerHTML: buildOfflineCardInnerHTML(activeOffVar, subCopy, 5200),
         onAction: () => showSlidePopup({
           kind: "sync",
-          customInnerHTML: buildLockedSyncCardInnerHTML(ev.id === "session" ? "Signed in" : "Reconnected", ev.id === "launchfail" ? "Retrying It Takes Two" : "Steam is back online", 3200),
+          customInnerHTML: buildLockedSyncCardInnerHTML("Back online", "Steam connection restored", 3200),
           duration: 3200
         }),
         duration: 5200
