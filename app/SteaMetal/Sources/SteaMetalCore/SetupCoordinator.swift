@@ -271,7 +271,9 @@ public final class SetupCoordinator {
                     break
                 }
 
-                try? await Task.sleep(for: .milliseconds(16))
+                // Loop 10: Adaptive ticker cadence (33 ms smooth ramp, halving idle MainActor wakeups)
+                let tickIntervalMs = nextSample.percent >= 92.0 ? 16 : 33
+                try? await Task.sleep(for: .milliseconds(tickIntervalMs))
             }
         }
     }
