@@ -5,7 +5,7 @@ import AppKit
 
 /// Canonical locked geometry, surface, and typography tokens for the floating right
 /// Controllers Side Drawer (`372pt`, `28pt` radius, `1pt` hairline header, bare quiet `x`,
-/// pure flat 2D with zero drop shadow).
+/// pure flat 2D with zero drop shadow, locked `Navy Bridge` compact Bluetooth Settings CTA).
 public enum ControllersDrawerSpec {
     public static let width: CGFloat = 372.0
     public static let minHorizontalMargin: CGFloat = 36.0
@@ -19,13 +19,15 @@ public enum ControllersDrawerSpec {
     public static let darkInkHex: UInt32 = 0xF4F5F7
     public static let darkBorderOpacity: Double = 0.10
     public static let darkScrimOpacity: Double = 0.34
-    public static let darkCTAInkHex: UInt32 = 0x0A0B0E
 
     public static let lightSurfaceHex: UInt32 = 0xFFFFFF
     public static let lightInkHex: UInt32 = 0x101217
     public static let lightBorderOpacity: Double = 0.09
     public static let lightScrimOpacity: Double = 0.16
-    public static let lightCTAInkHex: UInt32 = 0xFFFFFF
+
+    /// Locked Button 04 (`Navy Bridge`): 135-degree gradient bridging Steam Navy & Bluetooth Blue.
+    public static let navyBridgeStartHex: UInt32 = 0x1C72E2
+    public static let navyBridgeEndHex: UInt32 = 0x12459B
 
     public static let hairlineOpacity: Double = 0.08
     public static let headerTopPadding: CGFloat = 24.0
@@ -41,7 +43,8 @@ public enum ControllersDrawerSpec {
 
     public static let emptyTitle: String = "No controller connected"
     public static let emptySubtitle: String = "Supports wireless Bluetooth and wired USB-C controllers natively."
-    public static let bluetoothButtonLabel: String = "Open Bluetooth Settings"
+    /// Locked shorter copy paired with leading Bluetooth bind-rune symbol.
+    public static let bluetoothButtonLabel: String = "Bluetooth Settings"
     public static let headerTitle: String = "Controllers"
 
     public static let emptyTitleSize: CGFloat = 19.0
@@ -50,8 +53,9 @@ public enum ControllersDrawerSpec {
     public static let copyTopSpacing: CGFloat = 24.0
     public static let connectionRowTopSpacing: CGFloat = 20.0
     public static let connectionLabelSize: CGFloat = 11.5
-    public static let ctaHeight: CGFloat = 40.0
-    public static let ctaFontSize: CGFloat = 12.5
+    public static let ctaHorizontalPadding: CGFloat = 20.0
+    public static let ctaHeight: CGFloat = 34.0
+    public static let ctaFontSize: CGFloat = 12.0
 
     public static let bluetoothSettingsURLString = "x-apple.systempreferences:com.apple.BluetoothSettings"
 
@@ -61,6 +65,18 @@ public enum ControllersDrawerSpec {
 
     public static func surfaceFill(isDark: Bool) -> Color {
         Color(hex: isDark ? darkSurfaceHex : lightSurfaceHex)
+    }
+
+    public static func softSurfaceFill(isDark: Bool) -> Color {
+        isDark
+            ? Color.white.opacity(0.048)
+            : Color(hex: lightInkHex, opacity: 0.042)
+    }
+
+    public static func pillSurfaceFill(isDark: Bool) -> Color {
+        isDark
+            ? Color.white.opacity(0.09)
+            : Color(hex: lightInkHex, opacity: 0.075)
     }
 
     public static func borderStroke(isDark: Bool) -> Color {
@@ -89,12 +105,15 @@ public enum ControllersDrawerSpec {
             : Color(hex: lightInkHex, opacity: lightScrimOpacity)
     }
 
-    public static func ctaFill(isDark: Bool) -> Color {
-        Color(hex: isDark ? darkInkHex : lightInkHex)
-    }
-
-    public static func ctaInk(isDark: Bool) -> Color {
-        Color(hex: isDark ? darkCTAInkHex : lightCTAInkHex)
+    public static var navyBridgeGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                Color(hex: navyBridgeStartHex),
+                Color(hex: navyBridgeEndHex)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 
     @MainActor
@@ -131,9 +150,6 @@ public enum NativeDualStreamMath {
         CGFloat(max(1, count)) * slotWidth(iconWidth: iconWidth, spacing: spacing)
     }
 
-    /// Computes a mathematically seamless offset in `[-setWidth, 0]` for a two-set infinite strip.
-    /// - `reverse == false`: glides smoothly leftward (`0 -> -setWidth`)
-    /// - `reverse == true`: glides smoothly rightward (`-setWidth -> 0`)
     public static func seamlessOffset(
         elapsed: TimeInterval,
         duration: TimeInterval,
@@ -164,34 +180,40 @@ public enum NativeDualStreamMath {
 // MARK: - Floating Right Controllers Side Drawer View
 
 /// Locked floating right Controllers Side Drawer (`372pt`, `28pt` radius, pure flat 2D).
-/// Hosts the locked `1pt` hairline header + bare quiet `x` close button and the
-/// `Native Dual Stream` nothing-connected empty state.
+/// - Empty State (LOCKED): `Native Dual Stream` + `1pt` hairline + bare quiet `x` + compact `Navy Bridge` `Bluetooth Settings` pill with Bluetooth rune.
+/// - Connected State: Clean minimal list of connected controllers (MIT vector, `Beside Title` symbol, wireless-only battery) with a crisp `Configure` button opening the Live Hardware Tester window.
 public struct ControllersSideDrawerView: View {
     @Environment(\.steametalTheme) private var theme
     @Environment(\.steametalSnapshotMode) private var isSnapshot
 
     public let drawerWidth: CGFloat
+    public let devices: [ConnectedControllerDevice]
     public let snapshotTopPhase: Double
     public let snapshotBottomPhase: Double
     public let onClose: () -> Void
     public let onOpenBluetoothSettings: () -> Void
+    public let onConfigureDevice: ((ConnectedControllerDevice) -> Void)?
 
     @State private var isCloseHovered = false
 
     public init(
         drawerWidth: CGFloat = ControllersDrawerSpec.width,
+        devices: [ConnectedControllerDevice] = [],
         snapshotTopPhase: Double = NativeDualStreamMath.defaultSnapshotTopPhase,
         snapshotBottomPhase: Double = NativeDualStreamMath.defaultSnapshotBottomPhase,
         onClose: @escaping () -> Void = {},
         onOpenBluetoothSettings: @escaping () -> Void = {
             ControllersDrawerSpec.openSystemBluetoothSettings()
-        }
+        },
+        onConfigureDevice: ((ConnectedControllerDevice) -> Void)? = nil
     ) {
         self.drawerWidth = drawerWidth
+        self.devices = devices
         self.snapshotTopPhase = snapshotTopPhase
         self.snapshotBottomPhase = snapshotBottomPhase
         self.onClose = onClose
         self.onOpenBluetoothSettings = onOpenBluetoothSettings
+        self.onConfigureDevice = onConfigureDevice
     }
 
     private var isDark: Bool { theme.isDark }
@@ -211,11 +233,15 @@ public struct ControllersSideDrawerView: View {
                 .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
                 .padding(.top, ControllersDrawerSpec.headerDividerSpacing)
 
-            emptyNativeDualStreamBody
+            if devices.isEmpty {
+                emptyNativeDualStreamBody
 
-            bottomPrimaryCTA
-                .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
-                .padding(.bottom, ControllersDrawerSpec.headerTopPadding)
+                // Locked compact centered Navy Bridge pill with Bluetooth rune
+                compactNavyBridgeBluetoothCTA
+                    .padding(.bottom, ControllersDrawerSpec.headerTopPadding + 2)
+            } else {
+                connectedControllersListBody
+            }
         }
         .frame(width: drawerWidth)
         .frame(maxHeight: .infinity)
@@ -274,13 +300,118 @@ public struct ControllersSideDrawerView: View {
         .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
     }
 
+    // MARK: - Minimal Connected Controllers List + Configure Button
+
+    private var connectedControllersListBody: some View {
+        let listContent = VStack(spacing: 10) {
+            ForEach(devices) { device in
+                connectedControllerRow(device)
+            }
+        }
+        .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
+        .padding(.top, 18)
+        .padding(.bottom, 16)
+
+        return VStack(spacing: 0) {
+            if isSnapshot || devices.count <= 5 {
+                listContent
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    listContent
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            // Quiet footer shortcut to pair additional controllers via Bluetooth
+            compactNavyBridgeBluetoothCTA
+                .padding(.bottom, ControllersDrawerSpec.headerTopPadding + 2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func connectedControllerRow(_ device: ConnectedControllerDevice) -> some View {
+        let isLowBattery = (device.batteryPercent ?? 100) < 20
+        let battColor = isLowBattery ? Color(hex: 0xF26D78) : ink
+
+        return HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(ControllersDrawerSpec.surfaceFill(isDark: isDark))
+                    .frame(width: 42, height: 42)
+                HardwareControllerIconView(kind: device.kind, baseWidth: 24, color: ink)
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(device.name)
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .tracking(-0.2)
+                        .foregroundStyle(ink)
+                        .lineLimit(1)
+
+                    ConnectionSymbolView(
+                        connection: device.connection,
+                        scale: 0.85,
+                        strokeOpacity: 0.72,
+                        color: ink
+                    )
+                }
+
+                if device.connection == .usbC {
+                    Text("Connected")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(mutedInk)
+                } else if let pct = device.batteryPercent {
+                    HStack(spacing: 5) {
+                        BatteryGlyphView(
+                            percent: pct,
+                            isLow: isLowBattery,
+                            tintColor: isLowBattery ? Color(hex: 0xF26D78) : ink
+                        )
+                        Text("\(pct)%")
+                            .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+                            .foregroundStyle(isLowBattery ? battColor : mutedInk)
+                    }
+                } else {
+                    Text("Connected")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(mutedInk)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            Button {
+                onConfigureDevice?(device)
+            } label: {
+                Text("Configure")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(ink)
+                    .padding(.horizontal, 13)
+                    .frame(height: 30)
+                    .background(
+                        Capsule()
+                            .fill(ControllersDrawerSpec.pillSurfaceFill(isDark: isDark))
+                    )
+            }
+            .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.95))
+            .accessibilityLabel("Configure \(device.name)")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(ControllersDrawerSpec.softSurfaceFill(isDark: isDark))
+        )
+    }
+
     // MARK: - Locked Nothing-Connected Empty State (`Native Dual Stream`)
 
     private var emptyNativeDualStreamBody: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
 
-            // Edge-to-edge twin counter-flowing infinite MIT controller streams
             VStack(spacing: NativeDualStreamMath.rowVerticalSpacing) {
                 ControllerInfiniteStreamRow(
                     order: NativeDualStreamMath.topRowOrder,
@@ -308,7 +439,6 @@ public struct ControllersSideDrawerView: View {
             }
             .frame(width: drawerWidth)
 
-            // Centered Consumer Copy (24pt below dual stream)
             VStack(spacing: 6) {
                 Text(ControllersDrawerSpec.emptyTitle)
                     .font(.system(size: ControllersDrawerSpec.emptyTitleSize, weight: .semibold))
@@ -326,7 +456,6 @@ public struct ControllersSideDrawerView: View {
             .padding(.horizontal, 32)
             .padding(.top, ControllersDrawerSpec.copyTopSpacing)
 
-            // Connection Symbols Row (20pt below copy)
             HStack(spacing: 12) {
                 HStack(spacing: 6) {
                     ConnectionSymbolView(
@@ -363,21 +492,31 @@ public struct ControllersSideDrawerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Bottom Full-Width Solid Pill CTA
+    // MARK: - Locked Compact Centered `Navy Bridge` Bluetooth Settings Pill
 
-    private var bottomPrimaryCTA: some View {
+    private var compactNavyBridgeBluetoothCTA: some View {
         Button(action: onOpenBluetoothSettings) {
-            Text(ControllersDrawerSpec.bluetoothButtonLabel)
-                .font(.system(size: ControllersDrawerSpec.ctaFontSize, weight: .semibold))
-                .foregroundStyle(ControllersDrawerSpec.ctaInk(isDark: isDark))
-                .frame(maxWidth: .infinity)
-                .frame(height: ControllersDrawerSpec.ctaHeight)
-                .background(
-                    Capsule()
-                        .fill(ControllersDrawerSpec.ctaFill(isDark: isDark))
+            HStack(spacing: 6) {
+                ConnectionSymbolView(
+                    connection: .bluetooth,
+                    scale: 0.86,
+                    strokeOpacity: 0.96,
+                    color: .white
                 )
+                Text(ControllersDrawerSpec.bluetoothButtonLabel)
+                    .font(.system(size: ControllersDrawerSpec.ctaFontSize, weight: .semibold))
+                    .tracking(-0.15)
+                    .foregroundStyle(Color.white)
+            }
+            .padding(.horizontal, ControllersDrawerSpec.ctaHorizontalPadding)
+            .frame(height: ControllersDrawerSpec.ctaHeight)
+            .background(
+                Capsule()
+                    .fill(ControllersDrawerSpec.navyBridgeGradient)
+            )
         }
-        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.975))
+        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.965))
+        .accessibilityLabel(ControllersDrawerSpec.bluetoothButtonLabel)
     }
 }
 
@@ -407,7 +546,6 @@ private struct ControllerInfiniteStreamRow: View {
     }
 
     private var rowHeight: CGFloat {
-        // Accommodate Joy-Con tall aspect ratio (`0.94 * iconWidth`) comfortably
         ceil(iconWidth * 0.98)
     }
 
