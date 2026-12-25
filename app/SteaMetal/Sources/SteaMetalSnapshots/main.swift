@@ -673,7 +673,7 @@ private struct SnapshotRunner {
             filename: "popup_all_8_master_dark.png"
         )
 
-        // Locked Controllers Side Drawer (372pt Floating Right Inspector) + Native Dual Stream Empty State (Dark & Light)
+        // Locked Controllers Side Drawer (372pt) + Locked Navy Bridge Bluetooth CTA (Dark & Light)
         try render(
             HomeStageView(
                 games: snapshotGames,
@@ -695,6 +695,174 @@ private struct SnapshotRunner {
             ),
             theme: .light,
             filename: "home_drawer_empty_light.png"
+        )
+
+        // Connected Controllers Side Drawer (Minimal List + Configure CTA) (Dark & Light)
+        let sampleControllers = ConnectedControllerDevice.samplePreviewDevices()
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isControllersPanelOpen: .constant(true),
+                connectedDevices: sampleControllers,
+                showControllerNavHint: true,
+                controllerPromptStyle: .xbox
+            ),
+            theme: .dark,
+            filename: "home_drawer_connected_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isControllersPanelOpen: .constant(true),
+                connectedDevices: sampleControllers,
+                showControllerNavHint: true,
+                controllerPromptStyle: .xbox
+            ),
+            theme: .light,
+            filename: "home_drawer_connected_light.png"
+        )
+
+        // Live Gamepad Hardware Tester & Configure Window (Dark & Light)
+        let activeDiag = LiveGamepadDiagnosticState.sampleActiveState()
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                connectedDevices: sampleControllers,
+                testerDevice: sampleControllers[0],
+                gamepadDiagnostics: activeDiag
+            ),
+            theme: .dark,
+            filename: "controller_tester_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                connectedDevices: sampleControllers,
+                testerDevice: sampleControllers[0],
+                gamepadDiagnostics: activeDiag
+            ),
+            theme: .light,
+            filename: "controller_tester_light.png"
+        )
+
+        // Choreographed Splash Screen Storyboard (Steam Crank -> Titanium M -> SteaMetal)
+        try render(
+            SplashChoreographySheet(),
+            theme: .dark,
+            filename: "splash_steam_then_m_dark.png"
+        )
+
+        // Pre-Install Playability & Spec Readiness Sheet (Dark & Light)
+        let m4Spec = MacHardwareSpec.presetM4Base16GB(availableStorageGB: 148)
+        let cpGame = snapshotGames[8] // Cyberpunk 2077 (Cloud)
+        let cpReport = PlayabilityEngine.evaluate(game: cpGame, hardware: m4Spec)
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(8),
+                hardwareSpec: m4Spec,
+                playabilitySheetGame: cpGame,
+                playabilitySheetReport: cpReport
+            ),
+            theme: .dark,
+            filename: "playability_report_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(8),
+                hardwareSpec: m4Spec,
+                playabilitySheetGame: cpGame,
+                playabilitySheetReport: cpReport
+            ),
+            theme: .light,
+            filename: "playability_report_light.png"
+        )
+
+        // Performance Tab: Live FPS & Frametime Sparkline, Current Usage, Background Activity & Logs
+        let perfProfiler = FrametimeRingProfiler()
+        for i in 0..<120 {
+            let ms = (i == 42 || i == 96) ? 21.4 : (16.4 + Double((i * 19) % 9) * 0.08)
+            perfProfiler.record(frametimeMs: ms, width: 1920, height: 1080)
+        }
+        let perfLogs = SteaMetalLogStore()
+        perfLogs.seedInitialRuntimeEntries(chipName: m4Spec.chipName, memoryGB: m4Spec.unifiedMemoryGB)
+        perfLogs.append(level: .notice, category: .playability, message: "Verified It Takes Two: Runs Great (60 FPS, DXMT + MSync).")
+        perfLogs.append(level: .info, category: .metal, message: "DXMT shader cache warmed (142 pipelines, 0 compilation hitches).")
+
+        let sampleTelemetry = SystemTelemetrySnapshot(
+            timestamp: Date(),
+            cpuPercent: 24.0,
+            gpuPercent: 68.0,
+            gpuRendererPercent: 64.0,
+            gpuTilerPercent: 28.0,
+            gpuInUseMemoryMB: 2140.0,
+            metalAllocatedMB: 410.0,
+            metalWorkingSetMaxGB: 10.7,
+            memoryUsedGB: 9.4,
+            memoryTotalGB: 16.0,
+            memoryCompressedGB: 1.2,
+            appMemoryMB: 62.0,
+            wineProcessCount: 2,
+            wineMemoryMB: 1840.0,
+            thermal: .nominal,
+            isLowPowerMode: false
+        )
+        let sampleBgTasks = [
+            BackgroundTaskUsage(id: "core", name: "SteaMetal Native Core", detail: "Metal UI, telemetry & launcher", stateLabel: "Active", cpuPercent: 1.4, memoryMB: 62, isActive: true),
+            BackgroundTaskUsage(id: "pad", name: "GameController Hub", detail: "2 controllers active (250 Hz)", stateLabel: "Connected", cpuPercent: 0.2, memoryMB: 6.4, isActive: true),
+            BackgroundTaskUsage(id: "upd", name: "Background Update Check", detail: "Up to date (v0.4.0)", stateLabel: "Standby", cpuPercent: 0.0, memoryMB: 2.1, isActive: false),
+            BackgroundTaskUsage(id: "dxmt", name: "DXMT Shader Cache", detail: "Persistent Metal archive ready", stateLabel: "Ready", cpuPercent: 0.0, memoryMB: 18, isActive: false)
+        ]
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                activeTab: .constant(.performance),
+                hardwareSpec: m4Spec,
+                telemetrySnapshot: sampleTelemetry,
+                frametimesMs: perfProfiler.recentFrametimesMs(maxPoints: 90),
+                frametimeMetrics: perfProfiler.computeMetrics(),
+                backgroundTasks: sampleBgTasks,
+                logStore: perfLogs
+            ),
+            theme: .dark,
+            filename: "performance_logs_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                activeTab: .constant(.performance),
+                hardwareSpec: m4Spec,
+                telemetrySnapshot: sampleTelemetry,
+                frametimesMs: perfProfiler.recentFrametimesMs(maxPoints: 90),
+                frametimeMetrics: perfProfiler.computeMetrics(),
+                backgroundTasks: sampleBgTasks,
+                logStore: perfLogs
+            ),
+            theme: .light,
+            filename: "performance_logs_light.png"
+        )
+
+        // System Tab: Hardware Spec + Background Auto-Updater + GPU Guard
+        let sysUpdater = AutoUpdateChecker(currentVersion: SteaMetalVersion(major: 0, minor: 4, patch: 0))
+        sysUpdater.status = .upToDate(current: SteaMetalVersion(major: 0, minor: 4, patch: 0), checkedAt: Date())
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                activeTab: .constant(.system),
+                hardwareSpec: m4Spec,
+                updateChecker: sysUpdater
+            ),
+            theme: .dark,
+            filename: "system_updater_dark.png"
         )
     }
 
@@ -1143,6 +1311,59 @@ private struct MasterEightPopupSheet: View {
                 }
             }
             .padding(44)
+        }
+    }
+}
+
+private struct SplashChoreographySheet: View {
+    var body: some View {
+        ZStack {
+            Color(hex: 0x0A0B0E).ignoresSafeArea()
+            VStack(spacing: 34) {
+                VStack(spacing: 6) {
+                    Text("SteaMetal · Splash Screen Choreography")
+                        .font(.system(size: 24, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundStyle(.white)
+                    Text("Phase 1: Steam Crank Emerges  ·  Phase 2: Machined Titanium M Locks In  ·  Phase 3: SteaMetal")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.56))
+                }
+                HStack(spacing: 56) {
+                    beatCard("Beat 01 · 32% (Steam Appears)", progress: 0.32)
+                    beatCard("Beat 02 · 58% (M Glides In)", progress: 0.58)
+                    beatCard("Beat 03 · 100% (Locked Mark)", progress: 1.0)
+                }
+            }
+            .padding(44)
+        }
+    }
+
+    private func beatCard(_ label: String, progress: Double) -> some View {
+        let frame = SplashChoreographyFrame.evaluate(progress: progress)
+        return VStack(spacing: 18) {
+            VStack(spacing: 18) {
+                ChoreographedBrandEmblemCanvas(frame: frame, size: 112)
+                    .frame(width: 112, height: 112)
+                Text("SteaMetal")
+                    .font(.system(size: 20, weight: .semibold))
+                    .tracking(-0.6)
+                    .foregroundStyle(.white)
+                    .opacity(frame.wordmarkOpacity)
+                    .offset(y: frame.wordmarkOffsetY)
+            }
+            .frame(width: 240, height: 220)
+            .background(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(Color(hex: 0x13151B))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                    )
+            )
+            Text(label)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Color.white.opacity(0.62))
         }
     }
 }
