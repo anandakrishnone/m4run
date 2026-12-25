@@ -443,14 +443,149 @@
     .theme-dark .div-pill { background: #13151b; color: rgba(244, 245, 247, 0.48); }
     .theme-light .div-pill { background: #eaecf0; color: rgba(16, 18, 23, 0.48); }
 
-    .div-variant {
+    /* 5 Flat Input Variations for Locked Pure Center Sign-In */
+    .inp-variant {
       display: none;
       width: 100%;
+      animation: fadeRise 280ms var(--spring-glide);
+    }
+    .inp-variant.is-on { display: block; }
+
+    /* 01 Apple Grouped & 02 Inline Chevron Unified Container */
+    .grouped-stack {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+    .theme-dark .grouped-stack { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.06); }
+    .theme-dark .grouped-stack:focus-within { background: rgba(255, 255, 255, 0.075); border-color: rgba(255, 255, 255, 0.22); }
+    .theme-light .grouped-stack { background: rgba(16, 18, 23, 0.045); border-color: rgba(16, 18, 23, 0.06); }
+    .theme-light .grouped-stack:focus-within { background: #ffffff; border-color: rgba(16, 18, 23, 0.24); }
+
+    .grouped-field {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .theme-dark .grouped-field { color: #f4f5f7; }
+    .theme-dark .grouped-field::placeholder { color: rgba(244, 245, 247, 0.34); }
+    .theme-light .grouped-field { color: #101217; }
+    .theme-light .grouped-field::placeholder { color: rgba(16, 18, 23, 0.38); }
+
+    .grouped-sep {
+      height: 1px;
+      margin: 0 18px;
+    }
+    .theme-dark .grouped-sep { background: rgba(255, 255, 255, 0.08); }
+    .theme-light .grouped-sep { background: rgba(16, 18, 23, 0.08); }
+
+    /* 02 Inline Circular Chevron Submit Button (Pure >, lights up when typing) */
+    .inline-go-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      animation: fadeRise 260ms var(--spring-glide);
+      transition: transform 240ms var(--spring-tactile), background-color 240ms ease, color 240ms ease, opacity 220ms ease;
     }
-    .div-variant.is-on { display: flex; }
+    .theme-dark .inline-go-btn { background: rgba(255, 255, 255, 0.12); color: rgba(244, 245, 247, 0.72); }
+    .theme-dark .inline-go-btn.is-ready,
+    .theme-dark .inline-go-btn:hover { background: #f4f5f7; color: #0a0b0e; }
+    .theme-light .inline-go-btn { background: rgba(16, 18, 23, 0.10); color: rgba(16, 18, 23, 0.65); }
+    .theme-light .inline-go-btn.is-ready,
+    .theme-light .inline-go-btn:hover { background: #101217; color: #ffffff; }
+    .inline-go-btn:active { transform: scale(0.92); }
+
+    /* 03 Floating Label Borderless Hairlines (Center-out ink sweep) */
+    .fl-wrap {
+      position: relative;
+      padding-top: 14px;
+    }
+    .fl-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid;
+      padding: 8px 0 9px 0;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+    }
+    .theme-dark .fl-input { color: #f4f5f7; border-color: rgba(255, 255, 255, 0.14); }
+    .theme-light .fl-input { color: #101217; border-color: rgba(16, 18, 23, 0.15); }
+    .fl-label {
+      position: absolute;
+      left: 0;
+      top: 22px;
+      font-size: 15px;
+      font-weight: 500;
+      pointer-events: none;
+      transform-origin: left center;
+      transition: transform 260ms var(--spring-glide), opacity 220ms ease;
+    }
+    .theme-dark .fl-label { color: rgba(244, 245, 247, 0.36); }
+    .theme-light .fl-label { color: rgba(16, 18, 23, 0.40); }
+    .fl-input:focus ~ .fl-label,
+    .fl-input:not(:placeholder-shown) ~ .fl-label {
+      transform: translateY(-20px) scale(0.74);
+      opacity: 0.9;
+    }
+    .fl-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 340ms var(--spring-glide);
+    }
+    .theme-dark .fl-bar { background: #f4f5f7; }
+    .theme-light .fl-bar { background: #101217; }
+    .fl-input:focus ~ .fl-bar { transform: scaleX(1); }
+
+    /* 04 Stadium Full-Pill Inputs */
+    .sp-pill-input {
+      width: 100%;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      border: 1px solid transparent;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+    .theme-dark .sp-pill-input { background: rgba(255, 255, 255, 0.055); color: #f4f5f7; }
+    .theme-dark .sp-pill-input::placeholder { color: rgba(244, 245, 247, 0.34); }
+    .theme-dark .sp-pill-input:focus { background: rgba(255, 255, 255, 0.085); border-color: rgba(255, 255, 255, 0.24); }
+    .theme-light .sp-pill-input { background: rgba(16, 18, 23, 0.05); color: #101217; }
+    .theme-light .sp-pill-input::placeholder { color: rgba(16, 18, 23, 0.38); }
+    .theme-light .sp-pill-input:focus { background: #ffffff; border-color: rgba(16, 18, 23, 0.24); }
+
+    /* 05 Airy Zero-Fill Outline Capsules */
+    .sp-outline-input {
+      width: 100%;
+      background: transparent;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      border: 1px solid;
+      transition: border-color 220ms ease;
+    }
+    .theme-dark .sp-outline-input { color: #f4f5f7; border-color: rgba(255, 255, 255, 0.13); }
+    .theme-dark .sp-outline-input::placeholder { color: rgba(244, 245, 247, 0.34); }
+    .theme-dark .sp-outline-input:focus { border-color: rgba(244, 245, 247, 0.55); }
+    .theme-light .sp-outline-input { color: #101217; border-color: rgba(16, 18, 23, 0.14); }
+    .theme-light .sp-outline-input::placeholder { color: rgba(16, 18, 23, 0.38); }
+    .theme-light .sp-outline-input:focus { border-color: rgba(16, 18, 23, 0.55); }
 
     /* LOCKED SPATIAL TYPE + 3 REAL-TIMING SETUP FLOWS */
     .sp-substep {
@@ -1088,23 +1223,26 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat 100%-to-Tick Animation Switcher (top-left) -->
+      <!-- Floating Flat Account/Password Input Style Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectDoneAnim(0)" id="animBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Ring Draw
+          <button onclick="selectInputStyle(0)" id="inpBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Grouped
           </button>
-          <button onclick="selectDoneAnim(1)" id="animBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Inline Swap
+          <button onclick="selectInputStyle(1)" id="inpBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Inline &gt;
           </button>
-          <button onclick="selectDoneAnim(2)" id="animBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Capsule
+          <button onclick="selectInputStyle(2)" id="inpBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Hairlines
           </button>
-          <button onclick="selectDoneAnim(3)" id="animBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Mask Wipe
+          <button onclick="selectInputStyle(3)" id="inpBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            04 Pills
+          </button>
+          <button onclick="selectInputStyle(4)" id="inpBtn4" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            05 Outlines
           </button>
         </div>
-        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 82% -> 100% -> tick -> gone">
+        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Preview 100% -> tick -> gone">
           Test 100%
         </button>
         <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full 17s flow from Welcome (R)">
@@ -1158,20 +1296,102 @@
                   <div class="div-short !w-11"></div>
                 </div>
 
-                <!-- Stacked Credentials + Sign In -->
-                <div class="w-full space-y-3">
-                  <input id="si0User" type="text" placeholder="Account name" class="sp-tonal-input" autocomplete="off" />
-                  <div class="relative flex items-center">
-                    <input id="si0Pass" type="password" placeholder="Password" class="sp-tonal-input pr-16" autocomplete="off" />
-                    <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                      Show
+                <!-- 5 Account Name & Password Iterations -->
+                <div class="w-full">
+
+                  <!-- 01 APPLE GROUPED (Single Unified Rounded Stack + Solid Sign in Pill) -->
+                  <div id="inpVar0" class="inp-variant is-on space-y-4">
+                    <div class="grouped-stack">
+                      <input id="si0User" type="text" placeholder="Account name" class="grouped-field" autocomplete="off" />
+                      <div class="grouped-sep"></div>
+                      <div class="relative flex items-center">
+                        <input id="si0Pass" type="password" placeholder="Password" class="grouped-field pr-16" autocomplete="off" />
+                        <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                          Show
+                        </button>
+                      </div>
+                    </div>
+                    <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                      Sign in
                     </button>
                   </div>
-                </div>
 
-                <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 mt-4 rounded-full text-[15px] font-semibold cursor-pointer">
-                  Sign in
-                </button>
+                  <!-- 02 INLINE CHEVRON (macOS Apple ID Grouped Stack with Circular '>' Inside Password Row) -->
+                  <div id="inpVar1" class="inp-variant">
+                    <div class="grouped-stack">
+                      <input id="si1User" type="text" placeholder="Account name" oninput="syncInlineGo()" class="grouped-field" autocomplete="off" />
+                      <div class="grouped-sep"></div>
+                      <div class="relative flex items-center">
+                        <input id="si1Pass" type="password" placeholder="Password" oninput="syncInlineGo()" class="grouped-field pr-24" autocomplete="off" />
+                        <div class="absolute right-2.5 flex items-center gap-2">
+                          <button type="button" onclick="togglePassVis('si1Pass', this)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer px-1.5 py-1">
+                            Show
+                          </button>
+                          <button id="inlineGoBtn" onclick="handleSteamApproved()" class="inline-go-btn btn-chev cursor-pointer" title="Sign in">
+                            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                              <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 03 FLOATING HAIRLINES (Zero Boxes - Animated Floating Labels + Center Ink Sweep) -->
+                  <div id="inpVar2" class="inp-variant space-y-5">
+                    <div class="space-y-3">
+                      <div class="fl-wrap">
+                        <input id="si2User" type="text" placeholder=" " class="fl-input" autocomplete="off" />
+                        <label for="si2User" class="fl-label">Account name</label>
+                        <span class="fl-bar"></span>
+                      </div>
+                      <div class="fl-wrap">
+                        <input id="si2Pass" type="password" placeholder=" " class="fl-input pr-14" autocomplete="off" />
+                        <label for="si2Pass" class="fl-label">Password</label>
+                        <span class="fl-bar"></span>
+                        <button type="button" onclick="togglePassVis('si2Pass', this)" class="absolute right-0 bottom-2 text-xs font-medium muted hover:opacity-100 cursor-pointer py-1">
+                          Show
+                        </button>
+                      </div>
+                    </div>
+                    <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                      Sign in
+                    </button>
+                  </div>
+
+                  <!-- 04 STADIUM PILLS (3 Matching Full-Rounded Flat Tonal Capsules) -->
+                  <div id="inpVar3" class="inp-variant space-y-3">
+                    <input id="si3User" type="text" placeholder="Account name" class="sp-pill-input" autocomplete="off" />
+                    <div class="relative flex items-center">
+                      <input id="si3Pass" type="password" placeholder="Password" class="sp-pill-input pr-16" autocomplete="off" />
+                      <button type="button" onclick="togglePassVis('si3Pass', this)" class="absolute right-5 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                        Show
+                      </button>
+                    </div>
+                    <div class="pt-1">
+                      <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                        Sign in
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 05 AIRY OUTLINES (Zero Fill - Transparent Whisper 1px Rounded Capsules) -->
+                  <div id="inpVar4" class="inp-variant space-y-3">
+                    <input id="si4User" type="text" placeholder="Account name" class="sp-outline-input" autocomplete="off" />
+                    <div class="relative flex items-center">
+                      <input id="si4Pass" type="password" placeholder="Password" class="sp-outline-input pr-16" autocomplete="off" />
+                      <button type="button" onclick="togglePassVis('si4Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                        Show
+                      </button>
+                    </div>
+                    <div class="pt-1">
+                      <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                        Sign in
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
               </div>
             </div>
 
@@ -1468,6 +1688,7 @@
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
     let activeDoneAnim = 0; // 0: Ring Draw, 1: Inline Swap, 2: Capsule, 3: Mask Wipe
+    let activeInputStyle = 0; // 0: Grouped, 1: Inline >, 2: Hairlines, 3: Pills, 4: Outlines
     let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
@@ -2054,8 +2275,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectDoneAnim((activeDoneAnim + 1) % 4);
-        if (e.key === "ArrowLeft") selectDoneAnim((activeDoneAnim + 3) % 4);
+        if (e.key === "ArrowRight") selectInputStyle((activeInputStyle + 1) % 5);
+        if (e.key === "ArrowLeft") selectInputStyle((activeInputStyle + 4) % 5);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2124,20 +2345,26 @@
       btn.textContent = isPass ? "Hide" : "Show";
     }
 
-    function selectDoneAnim(idx) {
-      activeDoneAnim = idx;
-      const bgWrap = document.getElementById("c3BgBarWrap");
-      bgWrap.classList.remove("anim-0", "anim-1", "anim-2", "anim-3");
-      bgWrap.classList.add("anim-" + idx);
-      [0, 1, 2, 3].forEach(i => {
-        const btn = document.getElementById("animBtn" + i);
+    function selectInputStyle(idx) {
+      activeInputStyle = idx;
+      [0, 1, 2, 3, 4].forEach(i => {
+        document.getElementById("inpVar" + i).classList.toggle("is-on", i === idx);
+        const btn = document.getElementById("inpBtn" + i);
         btn.classList.toggle("is-on", i === idx);
         btn.classList.toggle("muted", i !== idx);
       });
-      previewDoneAnim();
+      if (c3CurrentPhase !== 2) {
+        startParallelSignIn();
+      }
     }
 
-    // Quick 1.3s preview (82% -> 100% -> tick -> gone) so you can compare all 4 animations instantly
+    function syncInlineGo() {
+      const u = document.getElementById("si1User").value.trim();
+      const p = document.getElementById("si1Pass").value.trim();
+      document.getElementById("inlineGoBtn").classList.toggle("is-ready", u.length > 0 || p.length > 0);
+    }
+
+    // Quick 1.3s preview (82% -> 100% -> tick -> gone)
     function previewDoneAnim() {
       startParallelSignIn(14200);
     }
