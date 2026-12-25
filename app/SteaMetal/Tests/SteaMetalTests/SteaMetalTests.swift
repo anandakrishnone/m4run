@@ -630,4 +630,62 @@ final class SteaMetalTests: XCTestCase {
         model.toggleHeroInfo()
         XCTAssertFalse(model.isHeroInfoExpanded)
     }
+
+    // MARK: - 11. Locked 0-Games Empty Library State (Crosshair + Satin Ribbon + Orbit Ring)
+
+    func testEmptyLibrarySpecGeometryAndSatinRibbonTokens() {
+        XCTAssertEqual(EmptyLibrarySpec.orbitDiameter, 148.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.orbitBorderWidth, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.orbitHoverScale, 1.05, accuracy: 1e-6)
+
+        XCTAssertEqual(EmptyLibrarySpec.bubbleDiameter, 112.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.bubbleBorderWidth, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.bubbleHoverScale, 1.035, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.bubblePressScale, 0.95, accuracy: 1e-6)
+
+        XCTAssertEqual(EmptyLibrarySpec.plusFrameSize, 42.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.plusBarThickness, 2.3625, accuracy: 1e-4)
+        XCTAssertEqual(EmptyLibrarySpec.plusBarLength, 31.5, accuracy: 1e-4)
+        XCTAssertEqual(EmptyLibrarySpec.plusHoverScale, 1.06, accuracy: 1e-6)
+
+        XCTAssertEqual(EmptyLibrarySpec.headingSpacingBelowVessel, 32.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.headingFontSize, 28.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.headingTracking, -0.9, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.syncSpacingBelowHeading, 24.0, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.syncFontSize, 12.5, accuracy: 1e-6)
+        XCTAssertEqual(EmptyLibrarySpec.syncBaseOpacity, 0.70, accuracy: 1e-6)
+
+        // Satin Ribbon Dark & Light 4-stop diagonal highlight bands
+        XCTAssertEqual(EmptyLibrarySpec.darkRibbonStops.count, 4)
+        XCTAssertEqual(EmptyLibrarySpec.darkRibbonStops[0].hex, 0xCFD7E4)
+        XCTAssertEqual(EmptyLibrarySpec.darkRibbonStops[1].hex, 0xFFFFFF)
+        XCTAssertEqual(EmptyLibrarySpec.darkRibbonStops[2].hex, 0xF5F7FB)
+        XCTAssertEqual(EmptyLibrarySpec.darkRibbonStops[3].hex, 0xA8B4C7)
+
+        XCTAssertEqual(EmptyLibrarySpec.lightRibbonStops.count, 4)
+        XCTAssertEqual(EmptyLibrarySpec.lightRibbonStops[0].hex, 0xE0E5F0)
+        XCTAssertEqual(EmptyLibrarySpec.lightRibbonStops[1].hex, 0xFFFFFF)
+        XCTAssertEqual(EmptyLibrarySpec.lightRibbonStops[2].hex, 0xF8F9FC)
+        XCTAssertEqual(EmptyLibrarySpec.lightRibbonStops[3].hex, 0xC9D2E2)
+
+        XCTAssertEqual(EmptyLibrarySpec.syncLabel(isSyncing: false), "Sync library")
+        XCTAssertEqual(EmptyLibrarySpec.syncLabel(isSyncing: true), "Syncing...")
+    }
+
+    @MainActor
+    func testEmptyLibrarySyncStateLifecycle() async {
+        let model = AppFlowModel(games: [], initialBeat: .home)
+        XCTAssertFalse(model.isLibrarySyncing)
+
+        model.triggerLibrarySync(durationMs: 40)
+        XCTAssertTrue(model.isLibrarySyncing)
+
+        try? await Task.sleep(for: .milliseconds(80))
+        XCTAssertFalse(model.isLibrarySyncing)
+
+        model.triggerLibrarySync(durationMs: 500)
+        XCTAssertTrue(model.isLibrarySyncing)
+        model.cancelLibrarySync()
+        XCTAssertFalse(model.isLibrarySyncing)
+    }
 }
