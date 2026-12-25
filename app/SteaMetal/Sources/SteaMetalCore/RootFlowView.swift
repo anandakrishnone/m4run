@@ -8,7 +8,7 @@ public enum AppFlowBeat: Sendable, Equatable {
     case signIn
     case earlyProgress
     case connected
-    case homePlaceholder
+    case home
 }
 
 @MainActor
@@ -21,6 +21,8 @@ public final class AppFlowModel {
     public var isPasswordVisible: Bool = false
     public var authState: SteamAuthState = .idle
     public var shakeProgress: CGFloat = 0
+    public var games: [GameLibraryItem]
+    public var activeGameIndex: Int = 0
 
     public let setup: SetupCoordinator
     private let authService: any SteamAuthServicing
@@ -30,6 +32,7 @@ public final class AppFlowModel {
     public init(
         setup: SetupCoordinator? = nil,
         authService: any SteamAuthServicing = PreviewSteamAuthService(),
+        games: [GameLibraryItem]? = nil,
         initialBeat: AppFlowBeat = .welcome,
         appearance: SteaMetalAppearance = .dark
     ) {
@@ -37,6 +40,7 @@ public final class AppFlowModel {
             executor: NativeM4RunExecutor.discoverExecutable().map { NativeM4RunExecutor(executableURL: $0) }
         )
         self.authService = authService
+        self.games = games ?? GameLibraryCatalog.defaultGames()
         self.beat = initialBeat
         self.appearance = appearance
     }
@@ -59,6 +63,14 @@ public final class AppFlowModel {
         shakeProgress = 0
         withAnimation(SteaMetalTheme.Motion.glide) {
             beat = .welcome
+        }
+    }
+
+    public func openHome() {
+        watchSetupTask?.cancel()
+        transitionTask?.cancel()
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            beat = .home
         }
     }
 
@@ -133,7 +145,7 @@ public final class AppFlowModel {
                 try? await Task.sleep(for: .milliseconds(780))
                 guard let self, !Task.isCancelled else { return }
                 withAnimation(SteaMetalTheme.Motion.glide) {
-                    self.beat = .homePlaceholder
+                    self.beat = .home
                 }
             }
         }
@@ -148,7 +160,7 @@ public final class AppFlowModel {
                     try? await Task.sleep(for: .milliseconds(580))
                     guard !Task.isCancelled else { return }
                     withAnimation(SteaMetalTheme.Motion.glide) {
-                        self.beat = .homePlaceholder
+                        self.beat = .home
                     }
                     return
                 }
@@ -225,10 +237,11 @@ public struct RootFlowView: View {
                 ConnectedBeatView()
                     .transition(.opacity)
 
-            case .homePlaceholder:
-                HomePlaceholderView(onReplay: {
-                    model.replayFromWelcome()
-                })
+            case .home:
+                HomeStageView(
+                    games: model.games,
+                    activeGameIndex: $model.activeGameIndex
+                )
                 .transition(.opacity)
             }
         }
@@ -289,54 +302,5 @@ private struct ConnectedCheckShape: Shape {
         path.addLine(to: CGPoint(x: 19.5 * sx, y: 28.5 * sy))
         path.addLine(to: CGPoint(x: 31.0 * sx, y: 16.5 * sy))
         return path
-    }
-}
-
-/// Clean flat placeholder Home view until the Home screen design is locked.
-public struct HomePlaceholderView: View {
-    @Environment(\.steametalTheme) private var theme
-    public let onReplay: () -> Void
-
-    public init(onReplay: @escaping () -> Void) {
-        self.onReplay = onReplay
-    }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HStack(spacing: 12) {
-                BrandIconView(size: 36)
-                Text("SteaMetal")
-                    .font(.system(size: 16, weight: .semibold))
-                    .tracking(-0.32)
-                    .foregroundStyle(theme.primaryInk)
-                Spacer()
-                Button(action: onReplay) {
-                    Text("Replay Flow")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(theme.primaryInk)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(theme.secondaryPillFill))
-                }
-                .buttonStyle(FlatTactileButtonStyle())
-            }
-
-            Spacer()
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Library ready.")
-                    .font(.system(size: 48, weight: .semibold))
-                    .tracking(-2.1)
-                    .foregroundStyle(theme.primaryInk)
-                Text("Apple Silicon Metal environment initialized.")
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(theme.mutedInk)
-            }
-
-            Spacer()
-        }
-        .frame(maxWidth: 1024, alignment: .leading)
-        .padding(.horizontal, 56)
-        .padding(.vertical, 36)
     }
 }
