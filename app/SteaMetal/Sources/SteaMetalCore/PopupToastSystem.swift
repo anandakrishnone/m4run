@@ -13,9 +13,16 @@ public enum SteamNavyPopupSpec {
     public static let primaryInk = Color.white
     public static let secondaryInk = Color.white.opacity(0.62)
     public static let warningAccent = Color(hex: warningAccentHex)
+    public static let lowBatteryTextHex: UInt32 = 0xFF9BA3
+    public static let lowBatteryTextInk = Color(hex: lowBatteryTextHex)
     public static let ringTrackStroke = Color.white.opacity(0.16)
     public static let actionPillFill = Color.white.opacity(0.13)
     public static let actionPillHoverFill = Color.white.opacity(0.22)
+    public static let setupCTAFill = Color.white
+    public static let setupCTAHoverFill = Color.white.opacity(0.90)
+    public static let setupCTAInk = Color(hex: surfaceHex)
+    public static let setupCTAHeight: CGFloat = 30.0
+    public static let setupCTAHorizontalPadding: CGFloat = 14.0
     public static let dismissIconBaseOpacity: Double = 0.42
 
     public static let cardWidth: CGFloat = 334.0
@@ -65,6 +72,8 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let duration: TimeInterval
     /// Optional explicit progress fraction (`0...1`) overriding the live countdown drain.
     public let progress: Double?
+    /// Optional Card 01 structured controller hardware payload (consumer-clean title, battery, transport symbol).
+    public let controllerMetadata: ControllerToastMetadata?
     public var isPaused: Bool
     public var remainingDuration: TimeInterval
     public var resumedAt: Date?
@@ -78,21 +87,53 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         isWarning: Bool = false,
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
+        controllerMetadata: ControllerToastMetadata? = nil,
         isPaused: Bool = false,
         remainingDuration: TimeInterval? = nil,
         resumedAt: Date? = Date()
     ) {
         self.id = id
         self.kind = kind
-        self.title = title
+        self.title = controllerMetadata?.displayTitle ?? title
         self.subtitle = subtitle
         self.actionLabel = actionLabel
-        self.isWarning = isWarning
+        self.isWarning = isWarning || (controllerMetadata?.isLowBattery ?? false)
         self.duration = max(0.1, duration)
         self.progress = progress
+        self.controllerMetadata = controllerMetadata
         self.isPaused = isPaused
         self.remainingDuration = max(0, remainingDuration ?? max(0.1, duration))
         self.resumedAt = isPaused ? nil : resumedAt
+    }
+
+    /// Convenience initializer for locked Card 01 (`Controller`) popups with sanitized hardware metadata.
+    public static func controllerConnected(
+        controller: HardwareControllerKind,
+        batteryPercent: Int,
+        connection: ControllerConnectionType,
+        separator: ControllerMetaSeparator = .cleanBreath,
+        actionLabel: String? = "Setup",
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = ControllerToastMetadata(
+            controller: controller,
+            batteryPercent: batteryPercent,
+            connection: connection,
+            separator: separator
+        )
+        return PopupToastItem(
+            kind: .controller,
+            title: meta.displayTitle,
+            subtitle: meta.batteryLabel,
+            actionLabel: actionLabel,
+            isWarning: meta.isLowBattery,
+            duration: duration,
+            progress: progress,
+            controllerMetadata: meta,
+            resumedAt: now
+        )
     }
 
     public func currentRemainingFraction(at now: Date = Date()) -> Double {
@@ -140,6 +181,7 @@ public final class PopupToastCenter {
         isWarning: Bool = false,
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
+        controllerMetadata: ControllerToastMetadata? = nil,
         now: Date = Date(),
         onAction: (@MainActor () -> Void)? = nil
     ) -> PopupToastItem {
@@ -160,6 +202,7 @@ public final class PopupToastCenter {
             isWarning: isWarning,
             duration: duration,
             progress: progress,
+            controllerMetadata: controllerMetadata,
             isPaused: false,
             remainingDuration: duration,
             resumedAt: now
@@ -178,6 +221,38 @@ public final class PopupToastCenter {
         }
 
         return item
+    }
+
+    @discardableResult
+    public func enqueueController(
+        controller: HardwareControllerKind,
+        batteryPercent: Int,
+        connection: ControllerConnectionType,
+        separator: ControllerMetaSeparator = .cleanBreath,
+        actionLabel: String? = "Setup",
+        duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
+        progress: Double? = nil,
+        now: Date = Date(),
+        onAction: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let meta = ControllerToastMetadata(
+            controller: controller,
+            batteryPercent: batteryPercent,
+            connection: connection,
+            separator: separator
+        )
+        return enqueue(
+            kind: .controller,
+            title: meta.displayTitle,
+            subtitle: meta.batteryLabel,
+            actionLabel: actionLabel,
+            isWarning: meta.isLowBattery,
+            duration: duration,
+            progress: progress,
+            controllerMetadata: meta,
+            now: now,
+            onAction: onAction
+        )
     }
 
     public func dismiss(id: UUID) {
@@ -362,8 +437,15 @@ public struct SteamNavyPopupCardView: View {
         self.onDismiss = onDismiss
     }
 
-    private var accentInk: Color {
+    private var ringStrokeColor: Color {
         item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
+    }
+
+    private var glyphColor: Color {
+        if item.controllerMetadata != nil {
+            return SteamNavyPopupSpec.primaryInk
+        }
+        return item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
     }
 
     public var body: some View {
@@ -372,20 +454,11 @@ public struct SteamNavyPopupCardView: View {
         HStack(spacing: SteamNavyPopupSpec.contentSpacing) {
             ringTimerVessel
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                    .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
-                    .tracking(SteamNavyPopupSpec.titleTracking)
-                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
-                    .lineLimit(1)
-
-                Text(item.subtitle)
-                    .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(SteamNavyPopupSpec.secondaryInk)
-                    .lineLimit(1)
+            if let meta = item.controllerMetadata {
+                controllerCopyColumn(meta)
+            } else {
+                standardCopyColumn
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
             trailingControl
         }
@@ -403,6 +476,100 @@ public struct SteamNavyPopupCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title), \(item.subtitle)")
+    }
+
+    private var standardCopyColumn: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.title)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(item.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(SteamNavyPopupSpec.secondaryInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func controllerCopyColumn(_ meta: ControllerToastMetadata) -> some View {
+        let percentInk = meta.isLowBattery
+            ? SteamNavyPopupSpec.lowBatteryTextInk
+            : SteamNavyPopupSpec.secondaryInk
+
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 7) {
+                Text(meta.displayTitle)
+                    .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                    .tracking(SteamNavyPopupSpec.titleTracking)
+                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                    .lineLimit(1)
+
+                if meta.separator == .besideTitle {
+                    ConnectionSymbolView(connection: meta.connection, scale: 0.88)
+                        .opacity(0.86)
+                }
+            }
+
+            controllerMetadataRow(meta, percentInk: percentInk)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func controllerMetadataRow(_ meta: ControllerToastMetadata, percentInk: Color) -> some View {
+        let batteryGroup = HStack(spacing: 5) {
+            BatteryGlyphView(percent: meta.batteryPercent, isCharging: meta.isCharging)
+            Text(meta.batteryLabel)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(percentInk)
+        }
+
+        switch meta.separator {
+        case .cleanBreath:
+            HStack(spacing: 10) {
+                batteryGroup
+                ConnectionSymbolView(connection: meta.connection)
+            }
+        case .hairlineTick:
+            HStack(spacing: 8) {
+                batteryGroup
+                Capsule()
+                    .fill(Color.white.opacity(0.24))
+                    .frame(width: 1, height: 10)
+                ConnectionSymbolView(connection: meta.connection)
+            }
+        case .transportChip:
+            HStack(spacing: 8) {
+                batteryGroup
+                ConnectionSymbolView(connection: meta.connection, scale: 0.90)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.white.opacity(0.11)))
+            }
+        case .microSlash:
+            HStack(spacing: 7) {
+                batteryGroup
+                PopupMicroSlashGlyph()
+                    .stroke(
+                        Color.white.opacity(0.28),
+                        style: StrokeStyle(lineWidth: 1.15, lineCap: .round)
+                    )
+                    .frame(width: 6, height: 10)
+                ConnectionSymbolView(connection: meta.connection)
+            }
+        case .besideTitle:
+            batteryGroup
+        case .symbolFirst:
+            HStack(spacing: 9) {
+                ConnectionSymbolView(connection: meta.connection)
+                batteryGroup
+            }
+        }
     }
 
     // MARK: - Leading 38x38 Live 360-Degree Ring Timer
@@ -432,7 +599,7 @@ public struct SteamNavyPopupCardView: View {
             Circle()
                 .trim(from: 0, to: CGFloat(fraction))
                 .stroke(
-                    accentInk,
+                    ringStrokeColor,
                     style: StrokeStyle(
                         lineWidth: SteamNavyPopupSpec.ringStrokeWidth,
                         lineCap: .round
@@ -442,7 +609,7 @@ public struct SteamNavyPopupCardView: View {
                 .frame(width: SteamNavyPopupSpec.ringDiameter, height: SteamNavyPopupSpec.ringDiameter)
 
             popupKindGlyph
-                .foregroundStyle(accentInk)
+                .foregroundStyle(glyphColor)
         }
         .frame(width: SteamNavyPopupSpec.ringVesselSize, height: SteamNavyPopupSpec.ringVesselSize)
     }
@@ -451,22 +618,27 @@ public struct SteamNavyPopupCardView: View {
     private var popupKindGlyph: some View {
         switch item.kind {
         case .controller:
-            BootstrapControllerIconView(size: 16)
+            if let meta = item.controllerMetadata {
+                HardwareControllerIconView(kind: meta.controller, baseWidth: 23.0)
+                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+            } else {
+                BootstrapControllerIconView(size: 16)
+            }
         case .sync:
             PopupCheckGlyph()
                 .stroke(
-                    accentInk,
+                    glyphColor,
                     style: StrokeStyle(lineWidth: 2.1, lineCap: .round, lineJoin: .round)
                 )
                 .frame(width: 15, height: 15)
         case .launch:
             PopupPlayGlyph()
-                .fill(accentInk)
+                .fill(glyphColor)
                 .frame(width: 13, height: 13)
         case .store:
             PopupPlusGlyph()
                 .stroke(
-                    accentInk,
+                    glyphColor,
                     style: StrokeStyle(lineWidth: 2.0, lineCap: .round)
                 )
                 .frame(width: 15, height: 15)
@@ -476,23 +648,29 @@ public struct SteamNavyPopupCardView: View {
         }
     }
 
-    // MARK: - Right Slot: Optional Action Pill or Subtle 24x24 Dismiss X
+    // MARK: - Right Slot: Crisp Solid White Setup CTA (Card 01) / Action Pill / Subtle Dismiss X
 
     @ViewBuilder
     private var trailingControl: some View {
         if let actionLabel = item.actionLabel, !actionLabel.isEmpty {
+            let isSolidWhiteCTA = item.controllerMetadata != nil
             Button(action: onAction) {
                 Text(actionLabel)
                     .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
-                    .foregroundStyle(SteamNavyPopupSpec.primaryInk)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
+                    .foregroundStyle(
+                        isSolidWhiteCTA
+                            ? SteamNavyPopupSpec.setupCTAInk
+                            : SteamNavyPopupSpec.primaryInk
+                    )
+                    .padding(.horizontal, isSolidWhiteCTA ? SteamNavyPopupSpec.setupCTAHorizontalPadding : 12)
+                    .frame(height: isSolidWhiteCTA ? SteamNavyPopupSpec.setupCTAHeight : nil)
+                    .padding(.vertical, isSolidWhiteCTA ? 0 : 6)
                     .background(
                         Capsule()
                             .fill(
-                                isActionHovered
-                                    ? SteamNavyPopupSpec.actionPillHoverFill
-                                    : SteamNavyPopupSpec.actionPillFill
+                                isSolidWhiteCTA
+                                    ? (isActionHovered ? SteamNavyPopupSpec.setupCTAHoverFill : SteamNavyPopupSpec.setupCTAFill)
+                                    : (isActionHovered ? SteamNavyPopupSpec.actionPillHoverFill : SteamNavyPopupSpec.actionPillFill)
                             )
                     )
             }
@@ -604,6 +782,15 @@ private struct PopupDismissXGlyph: Shape {
         path.addLine(to: CGPoint(x: 18.0 * sx, y: 18.0 * sy))
         path.move(to: CGPoint(x: 18.0 * sx, y: 6.0 * sy))
         path.addLine(to: CGPoint(x: 6.0 * sx, y: 18.0 * sy))
+        return path
+    }
+}
+
+private struct PopupMicroSlashGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + rect.width * 0.80, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.20, y: rect.maxY))
         return path
     }
 }
