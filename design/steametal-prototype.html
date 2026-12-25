@@ -978,16 +978,16 @@
 
       const piece1 = extendBottom
         ? (rounded
-            ? `M 24 116 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 116 Z`
-            : `M 24 116 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 116 Z`)
+            ? `M 24 122 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 122 Z`
+            : `M 24 122 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 122 Z`)
         : (rounded
             ? `M 24 86.2 L 24 33.8 C 24 30.8 26.2 29 29.2 29 L 38.4 29 C 40.7 29 42.6 30.2 43.7 32.3 L 61.5 67.5 L 50.5 82 L 40 57.5 L 40 86.2 C 40 89.0 37.8 91 35.2 91 L 28.8 91 C 26.2 91 24 89.0 24 86.2 Z`
             : `M 24 89.2 L 24 30.8 C 24 29.7 24.8 29 25.8 29 L 39.2 29 C 40.5 29 41.5 29.7 42.1 30.8 L 61.5 67.5 L 50.5 82 L 40 57 L 40 89.2 C 40 90.2 39.2 91 38.2 91 L 25.8 91 C 24.8 91 24 90.2 24 89.2 Z`);
 
       const piece3 = extendBottom
         ? (rounded
-            ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 116 L 80 116 L 80 58.5 L 67.6 37.6 Z`
-            : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 116 L 80 116 L 80 59 L 67.2 38.0 Z`)
+            ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 122 L 80 122 L 80 58.5 L 67.6 37.6 Z`
+            : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 122 L 80 122 L 80 59 L 67.2 38.0 Z`)
         : (rounded
             ? `M 67.6 37.6 L 71.8 30.8 C 72.7 29.6 74.0 29 75.5 29 L 91.2 29 C 94.0 29 96 31.0 96 33.8 L 96 86.2 C 96 89.0 93.8 91 91.2 91 L 84.8 91 C 82.2 91 80 89.0 80 86.2 L 80 58.5 L 67.6 37.6 Z`
             : `M 67.2 38.0 L 72.0 30.2 C 72.5 29.4 73.4 29 74.3 29 L 94.2 29 C 95.2 29 96 29.8 96 30.8 L 96 89.2 C 96 90.2 95.2 91 94.2 91 L 81.8 91 C 80.8 91 80 90.2 80 89.2 L 80 59 L 67.2 38.0 Z`);
@@ -997,19 +997,21 @@
       let ringOverlay = "";
       let clipAttr = "";
 
-      if (!isGlyph && mode !== "none") {
+      if (!isGlyph) {
         if (mode === "rimfill") {
-          innerTransform = `transform="translate(60 64.5) scale(0.94) translate(-60 -60)"`;
-          discLayer = `<circle cx="60" cy="60" r="46.5" fill="url(#disc_${uid})"/>`;
-          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
+          innerTransform = `transform="translate(60 65.5) scale(1.07) translate(-60 -60)"`;
+          discLayer = `<circle cx="60" cy="60" r="50" fill="url(#disc_${uid})"/>`;
+          ringOverlay = `<circle cx="60" cy="60" r="50" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
           clipAttr = `clip-path="url(#clip_${uid})"`;
         } else if (mode === "filled_disc") {
-          innerTransform = `transform="translate(60 60) scale(0.90) translate(-60 -60)"`;
-          discLayer = `<circle cx="60" cy="60" r="46.5" fill="url(#disc_${uid})"/>`;
-          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
+          innerTransform = `transform="translate(60 60) scale(1.00) translate(-60 -60)"`;
+          discLayer = `<circle cx="60" cy="60" r="50" fill="url(#disc_${uid})"/>`;
+          ringOverlay = `<circle cx="60" cy="60" r="50" fill="none" stroke="${logo.ringStroke}" stroke-width="1.8"/>`;
         } else if (mode === "quiet_ring") {
-          innerTransform = `transform="translate(60 60) scale(0.86) translate(-60 -60)"`;
-          ringOverlay = `<circle cx="60" cy="60" r="46.5" fill="none" stroke="${logo.ringStroke}" stroke-width="2.1"/>`;
+          innerTransform = `transform="translate(60 60) scale(0.96) translate(-60 -60)"`;
+          ringOverlay = `<circle cx="60" cy="60" r="50" fill="none" stroke="${logo.ringStroke}" stroke-width="2.1"/>`;
+        } else {
+          innerTransform = `transform="translate(60 60) scale(1.08) translate(-60 -60)"`;
         }
       }
 
@@ -1020,12 +1022,12 @@
       return `
         <defs>
           ${!isGlyph ? `
-          <linearGradient id="disc_${uid}" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="100" y2="106">
+          <linearGradient id="disc_${uid}" gradientUnits="userSpaceOnUse" x1="16" y1="10" x2="104" y2="110">
             <stop offset="0%" stop-color="${logo.disc1}"/>
             <stop offset="100%" stop-color="${logo.disc2}"/>
           </linearGradient>
           <clipPath id="clip_${uid}">
-            <circle cx="60" cy="60" r="46.5"/>
+            <circle cx="60" cy="60" r="50"/>
           </clipPath>` : ""}
           <mask id="cut_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
             <rect width="120" height="120" fill="white"/>
