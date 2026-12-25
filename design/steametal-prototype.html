@@ -587,24 +587,28 @@
     .theme-light .sp-outline-input::placeholder { color: rgba(16, 18, 23, 0.38); }
     .theme-light .sp-outline-input:focus { border-color: rgba(16, 18, 23, 0.55); }
 
-    /* Crisp Flat Eye Password Toggle Icon */
+    /* Crisp Apple SF-Symbols-Style Eye Password Toggle (Subtle at rest, crisp on type/hover) */
     .eye-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      opacity: 0.48;
-      transition: opacity 200ms ease, transform 220ms var(--spring-tactile);
+      opacity: 0.30;
+      transition: opacity 220ms ease, transform 220ms var(--spring-tactile);
     }
-    .eye-btn:hover { opacity: 0.92; }
-    .eye-btn:active { transform: scale(0.9); }
-    .eye-slash {
-      stroke-dasharray: 28;
-      stroke-dashoffset: 28;
-      transition: stroke-dashoffset 280ms var(--spring-glide);
+    .eye-btn.has-val { opacity: 0.64; }
+    .eye-btn:hover { opacity: 0.96; }
+    .eye-btn:active { transform: scale(0.90); }
+    .eye-open-svg, .eye-off-svg {
+      position: absolute;
+      transition: opacity 200ms ease, transform 260ms var(--spring-glide);
     }
-    .eye-btn.is-shown .eye-slash { stroke-dashoffset: 0; }
+    .eye-btn .eye-open-svg { opacity: 1; transform: scale(1); }
+    .eye-btn .eye-off-svg { opacity: 0; transform: scale(0.84); }
+    .eye-btn.is-shown .eye-open-svg { opacity: 0; transform: scale(0.84); }
+    .eye-btn.is-shown .eye-off-svg { opacity: 1; transform: scale(1); }
 
     /* LOCKED SPATIAL TYPE + 3 REAL-TIMING SETUP FLOWS */
     .sp-substep {
@@ -1215,16 +1219,22 @@
             </div>
           </div>
 
-          <!-- Right 5 cols: Live In-Context Sign-In Preview (See how QR feels with inputs) -->
+          <!-- Right 5 cols: Live In-Context Sign-In Preview (Locked Pure Center + Grouped) -->
           <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="w-full max-w-[300px] flex flex-col items-center space-y-4">
-              <p class="text-[20px] font-semibold tracking-[-0.03em] leading-none">Sign in with Steam.</p>
-              <div id="qrContextMount" class="w-[152px] h-[152px]"></div>
-              <div class="w-full space-y-2 pt-0.5 pointer-events-none opacity-85">
-                <div class="sp-tonal-input !py-2.5 !px-4 !text-xs muted">Account name</div>
-                <div class="sp-tonal-input !py-2.5 !px-4 !text-xs muted">Password</div>
+            <div class="w-full max-w-[290px] flex flex-col items-center">
+              <p class="text-[20px] font-semibold tracking-[-0.03em] leading-none mb-4">Sign in with Steam.</p>
+              <div id="qrContextMount" class="w-[148px] h-[148px]"></div>
+              <div class="w-full h-8 flex items-center justify-center gap-2.5 my-1">
+                <div class="div-short !w-9"></div>
+                <span class="text-[10px] font-medium muted opacity-70">or</span>
+                <div class="div-short !w-9"></div>
               </div>
-              <div class="cta-solid w-full py-2.5 rounded-full text-xs font-semibold text-center pointer-events-none">
+              <div class="grouped-stack w-full pointer-events-none opacity-90">
+                <div class="px-4 py-2.5 text-xs font-medium muted">Account name</div>
+                <div class="grouped-sep !mx-4"></div>
+                <div class="px-4 py-2.5 text-xs font-medium muted">Password</div>
+              </div>
+              <div class="cta-solid w-full py-2.5 mt-3 rounded-full text-xs font-semibold text-center pointer-events-none">
                 Sign in
               </div>
             </div>
@@ -1242,26 +1252,23 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat Account/Password Input Style Switcher (top-left) -->
+      <!-- Floating Flat 100%-to-Tick Animation Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectInputStyle(0)" id="inpBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Grouped
+          <button onclick="selectDoneAnim(0)" id="animBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Ring Draw
           </button>
-          <button onclick="selectInputStyle(1)" id="inpBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Inline &gt;
+          <button onclick="selectDoneAnim(1)" id="animBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Inline Swap
           </button>
-          <button onclick="selectInputStyle(2)" id="inpBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Hairlines
+          <button onclick="selectDoneAnim(2)" id="animBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Capsule
           </button>
-          <button onclick="selectInputStyle(3)" id="inpBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Pills
-          </button>
-          <button onclick="selectInputStyle(4)" id="inpBtn4" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            05 Outlines
+          <button onclick="selectDoneAnim(3)" id="animBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            04 Mask Wipe
           </button>
         </div>
-        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Preview 100% -> tick -> gone">
+        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 82% -> 100% -> tick -> gone">
           Test 100%
         </button>
         <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full 17s flow from Welcome (R)">
@@ -1315,91 +1322,19 @@
                   <div class="div-short !w-11"></div>
                 </div>
 
-                <!-- 5 Account Name & Password Iterations -->
-                <div class="w-full">
-
-                  <!-- 01 APPLE GROUPED (Single Unified Rounded Stack + Solid Sign in Pill) -->
-                  <div id="inpVar0" class="inp-variant is-on space-y-4">
-                    <div class="grouped-stack">
-                      <input id="si0User" type="text" placeholder="Account name" class="grouped-field" autocomplete="off" />
-                      <div class="grouped-sep"></div>
-                      <div class="relative flex items-center">
-                        <input id="si0Pass" type="password" placeholder="Password" class="grouped-field pr-12" autocomplete="off" />
-                        <button type="button" onclick="togglePassVis('si0Pass', this)" class="eye-btn absolute right-3 cursor-pointer" aria-label="Toggle password visibility"></button>
-                      </div>
-                    </div>
-                    <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                      Sign in
-                    </button>
-                  </div>
-
-                  <!-- 02 INLINE CHEVRON (macOS Apple ID Grouped Stack with Circular '>' Inside Password Row) -->
-                  <div id="inpVar1" class="inp-variant">
-                    <div class="grouped-stack">
-                      <input id="si1User" type="text" placeholder="Account name" oninput="syncInlineGo()" class="grouped-field" autocomplete="off" />
-                      <div class="grouped-sep"></div>
-                      <div class="relative flex items-center">
-                        <input id="si1Pass" type="password" placeholder="Password" oninput="syncInlineGo()" class="grouped-field pr-20" autocomplete="off" />
-                        <div class="absolute right-2.5 flex items-center gap-1.5">
-                          <button type="button" onclick="togglePassVis('si1Pass', this)" class="eye-btn cursor-pointer" aria-label="Toggle password visibility"></button>
-                          <button id="inlineGoBtn" onclick="handleSteamApproved()" class="inline-go-btn btn-chev cursor-pointer" title="Sign in">
-                            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                              <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 03 FLOATING HAIRLINES (Zero Boxes - Animated Floating Labels + Center Ink Sweep) -->
-                  <div id="inpVar2" class="inp-variant space-y-5">
-                    <div class="space-y-3">
-                      <div class="fl-wrap">
-                        <input id="si2User" type="text" placeholder=" " class="fl-input" autocomplete="off" />
-                        <label for="si2User" class="fl-label">Account name</label>
-                        <span class="fl-bar"></span>
-                      </div>
-                      <div class="fl-wrap">
-                        <input id="si2Pass" type="password" placeholder=" " class="fl-input pr-10" autocomplete="off" />
-                        <label for="si2Pass" class="fl-label">Password</label>
-                        <span class="fl-bar"></span>
-                        <button type="button" onclick="togglePassVis('si2Pass', this)" class="eye-btn absolute right-0 bottom-1.5 cursor-pointer" aria-label="Toggle password visibility"></button>
-                      </div>
-                    </div>
-                    <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                      Sign in
-                    </button>
-                  </div>
-
-                  <!-- 04 STADIUM PILLS (3 Matching Full-Rounded Flat Tonal Capsules) -->
-                  <div id="inpVar3" class="inp-variant space-y-3">
-                    <input id="si3User" type="text" placeholder="Account name" class="sp-pill-input" autocomplete="off" />
+                <!-- Locked 01 Apple Grouped Credentials + Refined SF-Symbols Eye Icon -->
+                <div class="w-full space-y-4">
+                  <div class="grouped-stack">
+                    <input id="si0User" type="text" placeholder="Account name" class="grouped-field" autocomplete="off" />
+                    <div class="grouped-sep"></div>
                     <div class="relative flex items-center">
-                      <input id="si3Pass" type="password" placeholder="Password" class="sp-pill-input pr-12" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si3Pass', this)" class="eye-btn absolute right-3.5 cursor-pointer" aria-label="Toggle password visibility"></button>
-                    </div>
-                    <div class="pt-1">
-                      <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                        Sign in
-                      </button>
+                      <input id="si0Pass" type="password" placeholder="Password" oninput="syncEyeState(this, 'si0Eye')" class="grouped-field pr-12" autocomplete="off" />
+                      <button id="si0Eye" type="button" onclick="togglePassVis('si0Pass', this)" class="eye-btn absolute right-3.5 cursor-pointer" aria-label="Toggle password visibility"></button>
                     </div>
                   </div>
-
-                  <!-- 05 AIRY OUTLINES (Zero Fill - Transparent Whisper 1px Rounded Capsules) -->
-                  <div id="inpVar4" class="inp-variant space-y-3">
-                    <input id="si4User" type="text" placeholder="Account name" class="sp-outline-input" autocomplete="off" />
-                    <div class="relative flex items-center">
-                      <input id="si4Pass" type="password" placeholder="Password" class="sp-outline-input pr-12" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si4Pass', this)" class="eye-btn absolute right-3 cursor-pointer" aria-label="Toggle password visibility"></button>
-                    </div>
-                    <div class="pt-1">
-                      <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                        Sign in
-                      </button>
-                    </div>
-                  </div>
-
+                  <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                    Sign in
+                  </button>
                 </div>
               </div>
             </div>
@@ -2284,8 +2219,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectInputStyle((activeInputStyle + 1) % 5);
-        if (e.key === "ArrowLeft") selectInputStyle((activeInputStyle + 4) % 5);
+        if (e.key === "ArrowRight") selectDoneAnim((activeDoneAnim + 1) % 4);
+        if (e.key === "ArrowLeft") selectDoneAnim((activeDoneAnim + 3) % 4);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2347,12 +2282,29 @@
       bgWrap.classList.toggle("is-visible", p === 2 && !bgDone);
     }
 
-    const EYE_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-      <path d="M2.2 12C4.2 7.8 7.8 5.5 12 5.5C16.2 5.5 19.8 7.8 21.8 12C19.8 16.2 16.2 18.5 12 18.5C7.8 18.5 4.2 16.2 2.2 12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
-      <circle cx="12" cy="12" r="2.75" stroke="currentColor" stroke-width="1.75"/>
-      <path class="eye-slash" d="M4 4L20 20" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-    </svg>`;
+    const EYE_ICON_SVG = `
+      <svg class="eye-open-svg" width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+      <svg class="eye-off-svg" width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <mask id="eyeSlashMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+            <rect width="24" height="24" fill="white"/>
+            <line x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="black" stroke-width="4.4" stroke-linecap="round"/>
+          </mask>
+        </defs>
+        <g mask="url(#eyeSlashMask)">
+          <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+        </g>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+      </svg>`;
     document.querySelectorAll(".eye-btn").forEach(btn => { btn.innerHTML = EYE_ICON_SVG; });
+
+    function syncEyeState(input, eyeId) {
+      document.getElementById(eyeId).classList.toggle("has-val", input.value.length > 0);
+    }
 
     function togglePassVis(inputId, btn) {
       const el = document.getElementById(inputId);
@@ -2361,23 +2313,17 @@
       btn.classList.toggle("is-shown", isPass);
     }
 
-    function selectInputStyle(idx) {
-      activeInputStyle = idx;
-      [0, 1, 2, 3, 4].forEach(i => {
-        document.getElementById("inpVar" + i).classList.toggle("is-on", i === idx);
-        const btn = document.getElementById("inpBtn" + i);
+    function selectDoneAnim(idx) {
+      activeDoneAnim = idx;
+      const bgWrap = document.getElementById("c3BgBarWrap");
+      bgWrap.classList.remove("anim-0", "anim-1", "anim-2", "anim-3");
+      bgWrap.classList.add("anim-" + idx);
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById("animBtn" + i);
         btn.classList.toggle("is-on", i === idx);
         btn.classList.toggle("muted", i !== idx);
       });
-      if (c3CurrentPhase !== 2) {
-        startParallelSignIn();
-      }
-    }
-
-    function syncInlineGo() {
-      const u = document.getElementById("si1User").value.trim();
-      const p = document.getElementById("si1Pass").value.trim();
-      document.getElementById("inlineGoBtn").classList.toggle("is-ready", u.length > 0 || p.length > 0);
+      previewDoneAnim();
     }
 
     // Quick 1.3s preview (82% -> 100% -> tick -> gone)
