@@ -4762,50 +4762,50 @@
     }
 
     // =========================================================================
-    // ELEMENT 04B-1: EMPTY CONTROLLERS SIDE DRAWER (6 Infinite-Scroller Studios)
+    // ELEMENT 04B-1: EMPTY CONTROLLERS DRAWER (6 Steam Navy x Dual Stream Hybrids)
     // =========================================================================
     const EMPTY_DRAWER_DIRS = [
       {
-        id: "silk-marquee",
+        id: "navy-dual",
         index: "01",
-        name: "Silk Marquee",
-        short: "Silk Marquee",
-        desc: "Full-bleed infinite horizontal glide of all 6 authentic MIT hardware silhouettes feathered smoothly into the drawer edges, paired with quiet Apple typography and Bluetooth or USB-C symbols."
+        name: "Navy Dual Stream",
+        short: "Navy Dual",
+        desc: "Direct best-of-both hybrid: our locked opaque Steam Navy (#162A45) hero card housing both counter-flowing pure-white controller streams with Bluetooth and USB-C below."
       },
       {
-        id: "navy-ribbon",
+        id: "full-navy",
         index: "02",
-        name: "Steam Navy Ribbon",
-        short: "Navy Ribbon",
-        desc: "Opaque Steam Navy (#162A45) hero stage card carrying a pure white infinite controller stream, matching the exact physical material of our locked 8-card popup system."
+        name: "Full Navy Canvas",
+        short: "Full Navy",
+        desc: "Zero box-inside-a-box. The entire empty drawer becomes solid Steam Navy (#162A45) with edge-to-edge pure-white Dual Streams and our locked solid white CTA pill."
       },
       {
-        id: "spotlight-lens",
+        id: "staggered-weave",
         index: "03",
-        name: "Spotlight Lens",
-        short: "Spotlight Lens",
-        desc: "Infinite controller carousel gliding through a quiet center Orbit Ring spotlight: the active silhouette brightens at full scale and whispers its name while neighbors fade gently behind."
+        name: "Staggered Weave",
+        short: "Navy Weave",
+        desc: "Inside the Steam Navy hero card, a crisp 44px foreground stream glides left tightly paired with a 32px whisper stream drifting right so both lanes read as one sculpted weave."
       },
       {
-        id: "dual-stream",
+        id: "triple-parallax",
         index: "04",
-        name: "Dual Stream",
-        short: "Dual Stream",
-        desc: "Two meditative counter-flowing hardware ribbons drifting in opposite directions behind calm editorial copy, showing full console compatibility with zero list clutter."
+        name: "Triple Parallax",
+        short: "Navy Parallax",
+        desc: "Three-lane depth parallax inside Steam Navy: a bold 46px hero row gliding left framed above and below by quiet 30px counter-flowing rows at 28% opacity."
       },
       {
-        id: "aperture-glide",
+        id: "native-dual",
         index: "05",
-        name: "Aperture Glide",
-        short: "Aperture Glide",
-        desc: "A sleek vertical pill aperture feathered top and bottom where each controller floats smoothly upward like a Swiss watch dial, giving generous vertical calm."
+        name: "Native Dual Stream",
+        short: "Native Dual",
+        desc: "Pure polished Dual Stream directly on native Obsidian Dark and Ceramic Light with no inner card, letting the two counter-flowing hardware ribbons bleed edge-to-edge."
       },
       {
-        id: "hairline-track",
+        id: "atmospheric-navy",
         index: "06",
-        name: "Hairline Track",
-        short: "Hairline Track",
-        desc: "Maximum Zen restraint: two whisper-thin 1px hairlines frame a compact single-line parade of 32px hardware silhouettes beneath quiet centered copy."
+        name: "Atmospheric Navy",
+        short: "Atmos Navy",
+        desc: "Soft low-opacity counter-flowing Dual Streams gliding gently behind a crisp centered Bluetooth and USB-C capsule inside the Steam Navy card."
       }
     ];
 
@@ -4859,8 +4859,9 @@
       const pausedCls = emptyDrawerSpeed === 2 ? "ctrl-mq-paused" : "";
       const all6 = [0, 1, 2, 3, 4, 5];
       const alt6 = [3, 5, 1, 4, 0, 2];
+      const third6 = [2, 4, 0, 5, 3, 1];
 
-      const headerHtml = `
+      const headerNative = `
         <div class="flex items-center justify-between shrink-0">
           <h3 class="text-[17px] font-semibold tracking-[-0.025em] leading-none">Controllers</h3>
           <button onclick="${closeAction}" class="tactile cta-soft w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer" aria-label="Close">
@@ -4868,111 +4869,167 @@
           </button>
         </div>`;
 
-      const connPairHtml = `
+      const connPairNative = `
         <div class="inline-flex items-center justify-center gap-3 text-[11.5px] font-medium muted">
           <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, false, 0.88)}<span>Bluetooth</span></span>
           <span class="w-[1px] h-3 bg-current opacity-20"></span>
           <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, false, 0.88)}<span>USB-C</span></span>
         </div>`;
 
-      const bottomBtBtn = `
-        <div class="shrink-0 space-y-2.5 text-center">
+      const connPairNavy = `
+        <div class="inline-flex items-center justify-center gap-3 text-[11px] font-medium text-white/72">
+          <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, true, 0.85)}<span>Bluetooth</span></span>
+          <span class="w-[1px] h-2.5 bg-white/20"></span>
+          <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, true, 0.85)}<span>USB-C</span></span>
+        </div>`;
+
+      const bottomBtNative = `
+        <div class="shrink-0">
           <button onclick="showSlidePopup({kind:'sync',customInnerHTML:buildCtrlCardInnerHTML(0,4400,4),duration:4400})" class="tactile cta-solid w-full py-2.5 rounded-full text-xs font-semibold cursor-pointer">
             Open Bluetooth Settings
           </button>
         </div>`;
 
-      // 01 Silk Marquee (Full-bleed horizontal edge-feathered ribbon)
+      // 01 Navy Dual Stream (Steam Navy Hero Card + Twin Counter-Flowing Streams)
       if (dirIdx === 0) {
         return `
-          ${headerHtml}
-          <div class="my-auto flex flex-col items-center text-center gap-7 ${pausedCls}">
-            <div class="ctrl-mq-mask -mx-6 w-[calc(100%+3rem)] py-4">
-              <div class="ctrl-mq-track" style="--mq-dur:${+(20 * durFactor).toFixed(1)}s">
-                ${buildMarqueeSetHTML(all6, 48, 34, false, "var(--drawer-bg-cut)", "opacity-85")}
-              </div>
-            </div>
-            <div class="space-y-2 px-3">
-              <p class="text-[20px] font-semibold tracking-[-0.028em] leading-tight">No controller yet.</p>
-              <p class="text-[13px] muted leading-relaxed">Pair over Bluetooth or plug in a USB-C cable to start playing.</p>
-            </div>
-            ${connPairHtml}
-          </div>
-          ${bottomBtBtn}`;
-      }
-
-      // 02 Steam Navy Ribbon (Signature opaque #162a45 hero stage card + pure white stream)
-      if (dirIdx === 1) {
-        return `
-          ${headerHtml}
-          <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
-            <div class="w-full rounded-[24px] bg-[#162a45] text-white py-8 overflow-hidden flex flex-col items-center gap-4" style="--pop-cut:#162a45">
-              <div class="ctrl-mq-mask w-full py-1">
-                <div class="ctrl-mq-track" style="--mq-dur:${+(19 * durFactor).toFixed(1)}s">
-                  ${buildMarqueeSetHTML(all6, 46, 32, true, "#162a45", "opacity-95")}
+          ${headerNative}
+          <div class="my-auto flex flex-col items-center text-center gap-5 ${pausedCls}">
+            <div class="w-full rounded-[24px] bg-[#162a45] text-white py-6 overflow-hidden flex flex-col items-center gap-4" style="--pop-cut:#162a45">
+              <div class="w-full space-y-4">
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track" style="--mq-dur:${+(21 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(all6, 42, 30, true, "#162a45", "opacity-95")}
+                  </div>
+                </div>
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(27 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(alt6, 36, 34, true, "#162a45", "opacity-40")}
+                  </div>
                 </div>
               </div>
-              <div class="inline-flex items-center gap-3 text-[11px] font-medium text-white/70">
-                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, true, 0.85)}<span>Bluetooth</span></span>
-                <span class="w-[1px] h-2.5 bg-white/20"></span>
-                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, true, 0.85)}<span>USB-C</span></span>
-              </div>
+              <div class="pt-1">${connPairNavy}</div>
             </div>
             <div class="space-y-1.5 px-3">
               <p class="text-[18px] font-semibold tracking-[-0.025em] leading-tight">Connect a controller</p>
               <p class="text-[12.5px] muted leading-relaxed">Xbox, PlayStation, Nintendo, and USB-C gamepads work automatically.</p>
             </div>
           </div>
-          ${bottomBtBtn}`;
+          ${bottomBtNative}`;
       }
 
-      // 03 Spotlight Lens (Center hairline Orbit Ring focus + seamless endless forward glide)
-      if (dirIdx === 2) {
-        const cur = HW_CONTROLLERS[spotIdx % 6];
-        const ringIds = [4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3];
-        const centerSlot = 2 + (spotIdx % 6);
-        const offsetPx = 186 - (centerSlot * 96 + 48);
-        const trackItems = ringIds.map((cIdx, pos) => {
-          const isCenter = pos === centerSlot;
-          return `
-            <div class="ctrl-spot-item" style="opacity:${isCenter ? "1" : "0.24"};transform:scale(${isCenter ? "1.08" : "0.82"})">
-              ${renderDrawerHwSVG(cIdx, 48, false, "var(--drawer-bg-cut)")}
-            </div>`;
-        }).join("");
-
+      // 02 Full Navy Canvas (Entire Empty Drawer is Solid Steam Navy #162a45, Zero Box-in-Box!)
+      if (dirIdx === 1) {
         return `
-          ${headerHtml}
-          <div class="my-auto flex flex-col items-center text-center gap-6">
-            <div class="relative -mx-6 w-[calc(100%+3rem)] h-[112px] flex items-center ctrl-mq-mask-tight">
-              <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[96px] h-[96px] rounded-full border border-[var(--drawer-hairline)]"></div>
-              <div class="js-spot-track ctrl-spot-track" style="transform:translate3d(${offsetPx}px,0,0)">
-                ${trackItems}
+          <div class="-m-6 p-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] bg-[#162a45] text-white flex flex-col justify-between ${pausedCls}" style="--pop-cut:#162a45">
+            <div class="flex items-center justify-between shrink-0">
+              <h3 class="text-[17px] font-semibold tracking-[-0.025em] leading-none text-white">Controllers</h3>
+              <button onclick="${closeAction}" class="tactile w-8 h-8 rounded-full bg-white/[0.12] hover:bg-white/[0.20] text-white inline-flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="my-auto flex flex-col items-center text-center gap-6">
+              <div class="w-[calc(100%+3rem)] -mx-6 space-y-5 py-1">
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track" style="--mq-dur:${+(22 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(all6, 44, 32, true, "#162a45", "opacity-95")}
+                  </div>
+                </div>
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(29 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(alt6, 36, 36, true, "#162a45", "opacity-35")}
+                  </div>
+                </div>
               </div>
+              <div class="space-y-1.5 px-3">
+                <p class="text-[19px] font-semibold tracking-[-0.026em] leading-tight text-white">Connect a controller</p>
+                <p class="text-[12.5px] text-white/70 leading-relaxed">Pair over Bluetooth or plug in via USB-C to start playing.</p>
+              </div>
+              ${connPairNavy}
             </div>
-            <div class="space-y-2 px-3">
-              <p class="js-spot-name text-[11.5px] font-medium uppercase tracking-[0.14em] muted">${cur.name}</p>
-              <p class="text-[20px] font-semibold tracking-[-0.028em] leading-tight">Ready when you are.</p>
-              <p class="text-[12.5px] muted leading-relaxed">Turn on a paired controller or connect via USB-C.</p>
+            <div class="shrink-0">
+              <button onclick="showSlidePopup({kind:'sync',customInnerHTML:buildCtrlCardInnerHTML(0,4400,4),duration:4400})" class="tactile w-full py-2.5 rounded-full bg-white text-[#162a45] text-xs font-semibold cursor-pointer">
+                Open Bluetooth Settings
+              </button>
             </div>
-            ${connPairHtml}
-          </div>
-          ${bottomBtBtn}`;
+          </div>`;
       }
 
-      // 04 Dual Stream (Two slow counter-flowing ribbons)
+      // 03 Staggered Weave (Tightly Interleaved 44px / 32px Counter-Flow in Steam Navy Card)
+      if (dirIdx === 2) {
+        return `
+          ${headerNative}
+          <div class="my-auto flex flex-col items-center text-center gap-5 ${pausedCls}">
+            <div class="w-full rounded-[24px] bg-[#162a45] text-white py-6 overflow-hidden flex flex-col items-center gap-3.5" style="--pop-cut:#162a45">
+              <div class="w-full space-y-2.5">
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track" style="--mq-dur:${+(20 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(all6, 44, 36, true, "#162a45", "opacity-95")}
+                  </div>
+                </div>
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(25 * durFactor).toFixed(1)}s;animation-delay:-4s">
+                    ${buildMarqueeSetHTML(alt6, 31, 40, true, "#162a45", "opacity-38")}
+                  </div>
+                </div>
+              </div>
+              <div class="pt-1.5">${connPairNavy}</div>
+            </div>
+            <div class="space-y-1.5 px-3">
+              <p class="text-[18px] font-semibold tracking-[-0.025em] leading-tight">No controller yet.</p>
+              <p class="text-[12.5px] muted leading-relaxed">Turn on any Bluetooth controller or connect with USB-C.</p>
+            </div>
+          </div>
+          ${bottomBtNative}`;
+      }
+
+      // 04 Triple Parallax (3-Lane Depth Parallax inside Steam Navy Card)
       if (dirIdx === 3) {
         return `
-          ${headerHtml}
+          ${headerNative}
+          <div class="my-auto flex flex-col items-center text-center gap-5 ${pausedCls}">
+            <div class="w-full rounded-[24px] bg-[#162a45] text-white py-5 overflow-hidden flex flex-col items-center gap-3.5" style="--pop-cut:#162a45">
+              <div class="w-full space-y-3">
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(30 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(third6, 28, 34, true, "#162a45", "opacity-28")}
+                  </div>
+                </div>
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track" style="--mq-dur:${+(19 * durFactor).toFixed(1)}s">
+                    ${buildMarqueeSetHTML(all6, 46, 32, true, "#162a45", "opacity-95")}
+                  </div>
+                </div>
+                <div class="ctrl-mq-mask w-full">
+                  <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(27 * durFactor).toFixed(1)}s;animation-delay:-7s">
+                    ${buildMarqueeSetHTML(alt6, 28, 34, true, "#162a45", "opacity-28")}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1.5 px-3">
+              <p class="text-[18px] font-semibold tracking-[-0.025em] leading-tight">Connect a controller</p>
+              <p class="text-[12.5px] muted leading-relaxed">Supports Xbox, PlayStation, Switch, and USB-C out of the box.</p>
+            </div>
+            ${connPairNative}
+          </div>
+          ${bottomBtNative}`;
+      }
+
+      // 05 Native Dual Stream (Polished Direct Baseline on Obsidian Dark / Ceramic Light)
+      if (dirIdx === 4) {
+        return `
+          ${headerNative}
           <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
             <div class="w-[calc(100%+3rem)] -mx-6 space-y-5 py-2">
               <div class="ctrl-mq-mask w-full">
-                <div class="ctrl-mq-track" style="--mq-dur:${+(24 * durFactor).toFixed(1)}s">
-                  ${buildMarqueeSetHTML(all6, 40, 30, false, "var(--drawer-bg-cut)", "opacity-80")}
+                <div class="ctrl-mq-track" style="--mq-dur:${+(22 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(all6, 44, 32, false, "var(--drawer-bg-cut)", "opacity-88")}
                 </div>
               </div>
               <div class="ctrl-mq-mask w-full">
-                <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(30 * durFactor).toFixed(1)}s">
-                  ${buildMarqueeSetHTML(alt6, 36, 34, false, "var(--drawer-bg-cut)", "opacity-35")}
+                <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(29 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(alt6, 34, 34, false, "var(--drawer-bg-cut)", "opacity-34")}
                 </div>
               </div>
             </div>
@@ -4980,67 +5037,61 @@
               <p class="text-[19px] font-semibold tracking-[-0.026em] leading-tight">No controller connected</p>
               <p class="text-[12.5px] muted leading-relaxed">Supports wireless Bluetooth and wired USB-C controllers natively.</p>
             </div>
-            ${connPairHtml}
+            ${connPairNative}
           </div>
-          ${bottomBtBtn}`;
+          ${bottomBtNative}`;
       }
 
-      // 05 Aperture Glide (Vertical feathered Swiss-dial capsule aperture)
-      if (dirIdx === 4) {
-        return `
-          ${headerHtml}
-          <div class="my-auto flex flex-col items-center text-center gap-6 ${pausedCls}">
-            <div class="w-[126px] h-[168px] rounded-[63px] bg-[var(--drawer-soft-bg)] border border-[var(--drawer-hairline)] flex justify-center ctrl-mq-mask-v">
-              <div class="ctrl-mq-track-v" style="--mq-dur:${+(16 * durFactor).toFixed(1)}s">
-                ${buildVerticalMarqueeSetHTML(all6, 52, 26, "var(--drawer-stage-cut)")}
-              </div>
-            </div>
-            <div class="space-y-1.5 px-3">
-              <p class="text-[19px] font-semibold tracking-[-0.026em] leading-tight">Connect a controller</p>
-              <p class="text-[12.5px] muted leading-relaxed">Pair over Bluetooth or plug in USB-C to configure.</p>
-            </div>
-            ${connPairHtml}
-          </div>
-          ${bottomBtBtn}`;
-      }
-
-      // 06 Hairline Track (Ultra-minimal two-hairline channel)
+      // 06 Atmospheric Navy (Soft Dual Streams Behind Crisp Centered Hardware Pill in Steam Navy Card)
       return `
-        ${headerHtml}
-        <div class="my-auto flex flex-col items-center text-center gap-7 ${pausedCls}">
-          <div class="space-y-2 px-3">
-            <p class="text-[21px] font-semibold tracking-[-0.03em] leading-tight">No controllers.</p>
-            <p class="text-[13px] muted leading-relaxed">Hold pairing on any controller or connect over USB-C.</p>
-          </div>
-          <div class="-mx-6 w-[calc(100%+3rem)] border-y border-[var(--drawer-hairline)] py-4">
-            <div class="ctrl-mq-mask w-full">
-              <div class="ctrl-mq-track" style="--mq-dur:${+(22 * durFactor).toFixed(1)}s">
-                ${buildMarqueeSetHTML(all6, 32, 30, false, "var(--drawer-bg-cut)", "opacity-70")}
+        ${headerNative}
+        <div class="my-auto flex flex-col items-center text-center gap-5 ${pausedCls}">
+          <div class="relative w-full rounded-[24px] bg-[#162a45] text-white py-7 overflow-hidden flex flex-col items-center justify-center" style="--pop-cut:#162a45">
+            <div class="w-full space-y-5">
+              <div class="ctrl-mq-mask w-full">
+                <div class="ctrl-mq-track" style="--mq-dur:${+(25 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(all6, 40, 32, true, "#162a45", "opacity-40")}
+                </div>
+              </div>
+              <div class="ctrl-mq-mask w-full">
+                <div class="ctrl-mq-track is-rev" style="--mq-dur:${+(31 * durFactor).toFixed(1)}s">
+                  ${buildMarqueeSetHTML(alt6, 40, 32, true, "#162a45", "opacity-40")}
+                </div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="px-4 py-2 rounded-full bg-[#162a45] border border-white/15 inline-flex items-center gap-3 text-[11.5px] font-medium text-white">
+                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, true, 0.88)}<span>Bluetooth</span></span>
+                <span class="w-[1px] h-3 bg-white/25"></span>
+                <span class="inline-flex items-center gap-1.5">${renderDrawerConnSVG(true, true, 0.88)}<span>USB-C</span></span>
               </div>
             </div>
           </div>
-          ${connPairHtml}
+          <div class="space-y-1.5 px-3">
+            <p class="text-[18px] font-semibold tracking-[-0.025em] leading-tight">Connect a controller</p>
+            <p class="text-[12.5px] muted leading-relaxed">Hold pair on any wireless controller or plug in via USB-C.</p>
+          </div>
         </div>
-        ${bottomBtBtn}`;
+        ${bottomBtNative}`;
     }
 
     function renderEmptyMiniThumb(idx) {
       if (idx === 0) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center gap-2 px-2 overflow-hidden ctrl-mq-mask">${renderDrawerHwSVG(0, 20, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 20, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 20, false, "var(--drawer-stage-cut)")}</div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-center gap-1.5 px-2 overflow-hidden" style="--pop-cut:#162a45"><div class="flex gap-2 opacity-95">${renderDrawerHwSVG(0, 16, true)}${renderDrawerHwSVG(1, 16, true)}${renderDrawerHwSVG(3, 16, true)}</div><div class="flex gap-2 opacity-40">${renderDrawerHwSVG(2, 14, true)}${renderDrawerHwSVG(4, 14, true)}${renderDrawerHwSVG(5, 14, true)}</div></div>`;
       }
       if (idx === 1) {
-        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex items-center justify-center gap-2 px-2 overflow-hidden" style="--pop-cut:#162a45">${renderDrawerHwSVG(0, 20, true)}${renderDrawerHwSVG(1, 20, true)}${renderDrawerHwSVG(3, 20, true)}</div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-between py-2 px-2 overflow-hidden" style="--pop-cut:#162a45"><div class="flex gap-2 opacity-90">${renderDrawerHwSVG(0, 15, true)}${renderDrawerHwSVG(1, 15, true)}${renderDrawerHwSVG(3, 15, true)}</div><div class="w-12 h-2 rounded-full bg-white"></div></div>`;
       }
       if (idx === 2) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center gap-1.5 px-2"><span class="opacity-30">${renderDrawerHwSVG(0, 14, false, "var(--drawer-stage-cut)")}</span><span class="w-9 h-9 rounded-full border border-[var(--drawer-hairline)] flex items-center justify-center">${renderDrawerHwSVG(1, 20, false, "var(--drawer-stage-cut)")}</span><span class="opacity-30">${renderDrawerHwSVG(3, 14, false, "var(--drawer-stage-cut)")}</span></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-center gap-1 px-2 overflow-hidden" style="--pop-cut:#162a45"><div class="flex gap-2.5 opacity-95">${renderDrawerHwSVG(0, 17, true)}${renderDrawerHwSVG(1, 17, true)}</div><div class="flex gap-2.5 opacity-38 pl-3">${renderDrawerHwSVG(3, 13, true)}${renderDrawerHwSVG(5, 13, true)}</div></div>`;
       }
       if (idx === 3) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center gap-1.5 px-2 overflow-hidden"><div class="flex gap-2 opacity-80">${renderDrawerHwSVG(0, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 16, false, "var(--drawer-stage-cut)")}</div><div class="flex gap-2 opacity-35">${renderDrawerHwSVG(2, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(4, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(5, 15, false, "var(--drawer-stage-cut)")}</div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-center gap-1 px-2 overflow-hidden" style="--pop-cut:#162a45"><div class="flex gap-2 opacity-30">${renderDrawerHwSVG(2, 11, true)}${renderDrawerHwSVG(4, 11, true)}${renderDrawerHwSVG(5, 11, true)}</div><div class="flex gap-2 opacity-95">${renderDrawerHwSVG(0, 17, true)}${renderDrawerHwSVG(1, 17, true)}${renderDrawerHwSVG(3, 17, true)}</div><div class="flex gap-2 opacity-30">${renderDrawerHwSVG(3, 11, true)}${renderDrawerHwSVG(0, 11, true)}${renderDrawerHwSVG(2, 11, true)}</div></div>`;
       }
       if (idx === 4) {
-        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><div class="w-9 h-12 rounded-full border border-[var(--drawer-hairline)] flex flex-col items-center justify-center gap-1 overflow-hidden">${renderDrawerHwSVG(1, 18, false, "var(--drawer-stage-cut)")}</div></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center gap-1.5 px-2 overflow-hidden"><div class="flex gap-2 opacity-85">${renderDrawerHwSVG(0, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 16, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 16, false, "var(--drawer-stage-cut)")}</div><div class="flex gap-2 opacity-35">${renderDrawerHwSVG(2, 14, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(4, 14, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(5, 14, false, "var(--drawer-stage-cut)")}</div></div>`;
       }
-      return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex flex-col items-center justify-center px-2"><div class="w-full border-y border-[var(--drawer-hairline)] py-1.5 flex items-center justify-center gap-2 opacity-75">${renderDrawerHwSVG(0, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(1, 15, false, "var(--drawer-stage-cut)")}${renderDrawerHwSVG(3, 15, false, "var(--drawer-stage-cut)")}</div></div>`;
+      return `<div class="relative w-full h-14 rounded-xl bg-[#162a45] text-white flex flex-col items-center justify-center gap-1.5 px-2 overflow-hidden" style="--pop-cut:#162a45"><div class="flex gap-2 opacity-35">${renderDrawerHwSVG(0, 15, true)}${renderDrawerHwSVG(1, 15, true)}${renderDrawerHwSVG(3, 15, true)}</div><div class="absolute px-2 py-0.5 rounded-full bg-[#162a45] border border-white/20 inline-flex items-center gap-1.5">${renderDrawerConnSVG(false, true, 0.65)}${renderDrawerConnSVG(true, true, 0.65)}</div></div>`;
     }
 
     function buildDrawerStudioStrip() {
