@@ -2799,7 +2799,7 @@
           <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Popup Studio · Card 01 of 06: Controller</span>
+            <span class="text-xs muted">Popup Studio · Card 01: Controller · Metadata Separator</span>
           </div>
         </div>
 
@@ -2807,7 +2807,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
           <!-- Left 6 cols: Magnified Hero Card + Live Controls -->
-          <div class="lg:col-span-6 flex flex-col items-center gap-8">
+          <div class="lg:col-span-6 flex flex-col items-center gap-6">
             <div class="w-full min-h-[168px] flex items-center justify-center px-2">
               <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
             </div>
@@ -2833,13 +2833,16 @@
                 Test Slide-In
               </button>
             </div>
+
+            <!-- Locked Hardware Controller Switcher (verify separator with any controller) -->
+            <div id="psCtrlPicker" class="glass p-1 rounded-full flex flex-wrap items-center justify-center gap-0.5 text-[11px] font-medium"></div>
           </div>
 
           <!-- Right 6 cols: Variant Title, Craft Notes, Exact 1:1 Size & Preview in Home -->
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
-              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45)</p>
-              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Inline Badge</h1>
+              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Separator 01 of 06 · All Other Elements Locked</p>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Clean Breath</h1>
               <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
@@ -2961,7 +2964,8 @@
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
     let activePopupCard = 0; // 0: Controller, 1: Progress, 2: Launch, 3: Synced, 4: Battery, 5: Error
-    let activeCtrlPopVar = 0; // Hardware controller type 0..5 in Popup Studio Card 01
+    let activeCtrlPopVar = 0; // Locked hardware controller type 0..5 in Popup Studio Card 01
+    let activeCtrlSepVar = 0; // Separator iteration 0..5 replacing the middot between battery and connection symbol
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery %
     let popAllPinned = false;
@@ -3655,14 +3659,14 @@
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
       } else if (activeStage === 5) {
-        if (e.key === "ArrowRight") selectCtrlPopVar((activeCtrlPopVar + 1) % 6);
-        if (e.key === "ArrowLeft") selectCtrlPopVar((activeCtrlPopVar + 5) % 6);
-        if (e.key === "1") selectCtrlPopVar(0);
-        if (e.key === "2") selectCtrlPopVar(1);
-        if (e.key === "3") selectCtrlPopVar(2);
-        if (e.key === "4") selectCtrlPopVar(3);
-        if (e.key === "5") selectCtrlPopVar(4);
-        if (e.key === "6") selectCtrlPopVar(5);
+        if (e.key === "ArrowRight") selectCtrlSepVar((activeCtrlSepVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectCtrlSepVar((activeCtrlSepVar + 5) % 6);
+        if (e.key === "1") selectCtrlSepVar(0);
+        if (e.key === "2") selectCtrlSepVar(1);
+        if (e.key === "3") selectCtrlSepVar(2);
+        if (e.key === "4") selectCtrlSepVar(3);
+        if (e.key === "5") selectCtrlSepVar(4);
+        if (e.key === "6") selectCtrlSepVar(5);
         if (e.key === " " || e.key === "t" || e.key === "T") {
           e.preventDefault();
           testPopStudioSlideIn();
@@ -4373,26 +4377,135 @@
       </svg>`;
     }
 
-    function renderConnSymbolSVG(isWired) {
+    const CTRL_META_SEPS = [
+      {
+        id: "breath",
+        index: "01",
+        name: "Clean Breath",
+        short: "Clean Breath",
+        desc: "Zero divider punctuation. Pure 10px optical air separates the battery readout from the connection symbol, just like macOS Control Center."
+      },
+      {
+        id: "hairline",
+        index: "02",
+        name: "Hairline Tick",
+        short: "Hairline Tick",
+        desc: "A crisp 1px by 10px vertical rounded hairline at 24% white. Calm, architectural, and free of stray floating dots."
+      },
+      {
+        id: "chip",
+        index: "03",
+        name: "Transport Chip",
+        short: "Transport Chip",
+        desc: "No divider needed. The Bluetooth or USB-C glyph rests inside a soft flat translucent capsule right beside the battery level."
+      },
+      {
+        id: "slash",
+        index: "04",
+        name: "Micro Slash",
+        short: "Micro Slash",
+        desc: "A delicate 1.15px slanted vector slash that echoes the exact diagonal angle of the percent sign right before it."
+      },
+      {
+        id: "title",
+        index: "05",
+        name: "Beside Title",
+        short: "Beside Title",
+        desc: "Moves the subtle connection symbol up beside the controller name on line one, leaving line two completely pure with just battery and percent."
+      },
+      {
+        id: "lead",
+        index: "06",
+        name: "Symbol First",
+        short: "Symbol First",
+        desc: "Leads with the Bluetooth or USB-C symbol followed by clean 9px air and the battery readout, removing any visual collision after the percent sign."
+      }
+    ];
+
+    function renderConnSymbolSVG(isWired, scale = 1) {
       if (isWired) {
-        // Polished USB-C Port Capsule (optically matched 10.5px height & stroke weight to Battery)
-        return `<svg width="19" height="10.5" viewBox="0 0 24 13" fill="none" class="inline-block shrink-0" aria-label="USB-C" title="USB-C">
-          <rect x="1" y="1.4" width="22" height="10.2" rx="5.1" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.78"/>
-          <rect x="6.2" y="5.35" width="11.6" height="2.3" rx="1.15" fill="#ffffff" fill-opacity="0.88"/>
+        const w = +(19 * scale).toFixed(2);
+        const h = +(10.5 * scale).toFixed(2);
+        return `<svg width="${w}" height="${h}" viewBox="0 0 24 13" fill="none" class="inline-block shrink-0" aria-label="USB-C" title="USB-C">
+          <rect x="1" y="1.4" width="22" height="10.2" rx="5.1" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.80"/>
+          <rect x="6.2" y="5.35" width="11.6" height="2.3" rx="1.15" fill="#ffffff" fill-opacity="0.90"/>
         </svg>`;
       }
-      // Polished Bluetooth Bind-Rune (smooth rounded caps/joins, balanced 13px optical cap-height)
-      return `<svg width="11.5" height="13" viewBox="0 0 18 20" fill="none" class="inline-block shrink-0" aria-label="Bluetooth" title="Bluetooth">
-        <path d="M4.2 5.9L13.8 14.1L9 18.2V1.8L13.8 5.9L4.2 14.1" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82"/>
+      const w = +(11.5 * scale).toFixed(2);
+      const h = +(13 * scale).toFixed(2);
+      return `<svg width="${w}" height="${h}" viewBox="0 0 18 20" fill="none" class="inline-block shrink-0" aria-label="Bluetooth" title="Bluetooth">
+        <path d="M4.2 5.9L13.8 14.1L9 18.2V1.8L13.8 5.9L4.2 14.1" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.84"/>
       </svg>`;
     }
 
-    function buildCtrlCardInnerHTML(ctrlIdx, durationMs = 4400) {
+    function renderCtrlMetaBlock(ctrlName, pct, isWired, sepIdx) {
+      const battSvg = renderPolishedBatterySVG(pct, isWired);
+      const isLow = pct < 20 && !isWired;
+      const pctCls = isLow ? "text-[#ff9ba3]" : "";
+      const battGroup = `<span class="inline-flex items-center gap-[5px]">${battSvg}<span class="${pctCls}">${pct}%</span></span>`;
+
+      if (sepIdx === 0) {
+        // 01 Clean Breath (pure 10px air, zero dot)
+        return `
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[10px]">
+            ${battGroup}
+            ${renderConnSymbolSVG(isWired, 1)}
+          </p>`;
+      }
+      if (sepIdx === 1) {
+        // 02 Hairline Tick (1px x 10px rounded vertical rule)
+        return `
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-2">
+            ${battGroup}
+            <span class="w-[1px] h-[10px] rounded-full bg-white/[0.24] inline-block shrink-0" aria-hidden="true"></span>
+            ${renderConnSymbolSVG(isWired, 1)}
+          </p>`;
+      }
+      if (sepIdx === 2) {
+        // 03 Transport Chip (flat translucent capsule)
+        return `
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-2">
+            ${battGroup}
+            <span class="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-white/[0.12]">${renderConnSymbolSVG(isWired, 0.84)}</span>
+          </p>`;
+      }
+      if (sepIdx === 3) {
+        // 04 Micro Slash (crisp diagonal echoing %)
+        return `
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[7px]">
+            ${battGroup}
+            <svg width="6" height="10" viewBox="0 0 6 10" fill="none" class="inline-block shrink-0" aria-hidden="true"><path d="M4.6 1.1L1.4 8.9" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.28"/></svg>
+            ${renderConnSymbolSVG(isWired, 1)}
+          </p>`;
+      }
+      if (sepIdx === 4) {
+        // 05 Beside Title (connection symbol beside title, pure battery line 2)
+        return `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+            <span class="opacity-70 inline-flex items-center shrink-0">${renderConnSymbolSVG(isWired, 0.88)}</span>
+          </div>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center">
+            ${battGroup}
+          </p>`;
+      }
+      // 06 Symbol First (transport icon leads cleanly into battery + %)
+      return `
+        <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+        <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[9px]">
+          ${renderConnSymbolSVG(isWired, 1)}
+          ${battGroup}
+        </p>`;
+    }
+
+    function buildCtrlCardInnerHTML(ctrlIdx, durationMs = 4400, sepIdx = activeCtrlSepVar) {
       const ctrl = HW_CONTROLLERS[ctrlIdx] || HW_CONTROLLERS[0];
       const iconSvg = renderHwControllerSVG(ctrl, 23);
       const isWired = popStudioConn === "USB-C";
-      const battSvg = renderPolishedBatterySVG(popStudioBatt, isWired);
-      const connSvg = renderConnSymbolSVG(isWired);
       const isLow = popStudioBatt < 20 && !isWired;
 
       return `
@@ -4404,64 +4517,75 @@
           <span class="pop-ring-glyph flex items-center justify-center">${iconSvg}</span>
         </span>
         <div class="min-w-0 flex-1">
-          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrl.name}</p>
-          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-1.5">
-            ${battSvg}
-            <span class="${isLow ? "text-[#ff9ba3]" : ""}">${popStudioBatt}%</span>
-            <span class="opacity-45">·</span>
-            ${connSvg}
-          </p>
+          ${renderCtrlMetaBlock(ctrl.name, popStudioBatt, isWired, sepIdx)}
         </div>
         <button class="pop-act pop-act-solid">Setup</button>`;
     }
 
     function buildPopStudioStrip() {
       const strip = document.getElementById("popStudioStrip");
-      if (!strip) return;
-      strip.innerHTML = HW_CONTROLLERS.map((c, idx) => `
-        <button id="popVarCard-${idx}" onclick="selectCtrlPopVar(${idx})" class="concept-card ${idx === activeCtrlPopVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
-          <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center overflow-hidden" style="--pop-cut:#162a45"></div>
-          <div class="min-w-0 w-full">
-            <p class="text-[11px] muted leading-none mb-1">${c.index}</p>
-            <p class="text-xs font-semibold tracking-tight truncate">${c.short}</p>
-          </div>
-        </button>
-      `).join("");
+      if (strip) {
+        strip.innerHTML = CTRL_META_SEPS.map((s, idx) => `
+          <button id="popVarCard-${idx}" onclick="selectCtrlSepVar(${idx})" class="concept-card ${idx === activeCtrlSepVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+            <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center px-2.5 overflow-hidden" style="--pop-cut:#162a45"></div>
+            <div class="min-w-0 w-full">
+              <p class="text-[11px] muted leading-none mb-1">${s.index}</p>
+              <p class="text-xs font-semibold tracking-tight truncate">${s.short}</p>
+            </div>
+          </button>
+        `).join("");
+      }
+      const ctrlPicker = document.getElementById("psCtrlPicker");
+      if (ctrlPicker) {
+        ctrlPicker.innerHTML = HW_CONTROLLERS.map((c, idx) => `
+          <button id="psCtrlBtn-${idx}" onclick="selectCtrlPopVar(${idx})" class="pill-toggle ${idx === activeCtrlPopVar ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${c.short}</button>
+        `).join("");
+      }
     }
 
     function syncPopStudioRender(animate = false) {
-      const c = HW_CONTROLLERS[activeCtrlPopVar] || HW_CONTROLLERS[0];
+      const sep = CTRL_META_SEPS[activeCtrlSepVar] || CTRL_META_SEPS[0];
+      const ctrl = HW_CONTROLLERS[activeCtrlPopVar] || HW_CONTROLLERS[0];
+      const isWired = popStudioConn === "USB-C";
       const heroMount = document.getElementById("popStudioHeroMount");
       const actualMount = document.getElementById("popStudioActualMount");
 
       const apply = () => {
         if (heroMount) {
-          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400)}</div>`;
+          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400, activeCtrlSepVar)}</div>`;
         }
         if (actualMount) {
-          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400)}</div>`;
+          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400, activeCtrlSepVar)}</div>`;
         }
 
         const idxEl = document.getElementById("popStudioIndex");
-        if (idxEl) idxEl.textContent = `Controller ${c.index} of 06 · MIT Hardware Vector`;
+        if (idxEl) idxEl.textContent = `Separator ${sep.index} of 06 · All Other Elements Locked`;
         const titleEl = document.getElementById("popStudioTitle");
-        if (titleEl) titleEl.textContent = c.name;
+        if (titleEl) titleEl.textContent = sep.name;
         const descEl = document.getElementById("popStudioDesc");
-        if (descEl) descEl.textContent = c.desc;
+        if (descEl) descEl.textContent = sep.desc;
 
-        HW_CONTROLLERS.forEach((item, idx) => {
+        HW_CONTROLLERS.forEach((_, idx) => {
+          const btn = document.getElementById("psCtrlBtn-" + idx);
+          if (btn) {
+            btn.classList.toggle("is-on", idx === activeCtrlPopVar);
+            btn.classList.toggle("muted", idx !== activeCtrlPopVar);
+          }
+        });
+
+        CTRL_META_SEPS.forEach((_, idx) => {
           const card = document.getElementById("popVarCard-" + idx);
-          if (card) card.classList.toggle("is-active", idx === activeCtrlPopVar);
+          if (card) card.classList.toggle("is-active", idx === activeCtrlSepVar);
           const mini = document.getElementById("popVarMini-" + idx);
           if (!mini) return;
-          mini.innerHTML = `
-            <span class="pop-ring-wrap">
-              <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
-                <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
-                <circle cx="19" cy="19" r="16.5" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="76 104"/>
-              </svg>
-              <span class="flex items-center justify-center">${renderHwControllerSVG(item, 22)}</span>
-            </span>`;
+          if (idx === 4) {
+            mini.innerHTML = `<div class="text-left leading-tight scale-[0.95] origin-center">${renderCtrlMetaBlock(ctrl.short, popStudioBatt, isWired, 4)}</div>`;
+          } else {
+            // Zoomed pure metadata row preview for crystal-clear comparison
+            const full = renderCtrlMetaBlock(ctrl.short, popStudioBatt, isWired, idx);
+            const rowOnly = full.slice(full.indexOf("<p class=\"pop-sub"));
+            mini.innerHTML = `<div class="scale-[1.06] origin-center">${rowOnly.replace("mt-0.5", "")}</div>`;
+          }
         });
       };
 
@@ -4476,6 +4600,11 @@
       }, 120);
     }
 
+    function selectCtrlSepVar(idx) {
+      activeCtrlSepVar = idx;
+      syncPopStudioRender(true);
+    }
+
     function selectCtrlPopVar(idx) {
       activeCtrlPopVar = idx;
       const c = HW_CONTROLLERS[idx];
@@ -4488,7 +4617,7 @@
         if (rdo) rdo.textContent = c.batt + "%";
         syncPopStudioConnPills();
       }
-      syncPopStudioRender(true);
+      syncPopStudioRender(false);
     }
 
     function syncPopStudioConnPills() {
