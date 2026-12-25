@@ -1,12 +1,12 @@
 import SwiftUI
 
-// MARK: - Home Stage Shell (Locked Elements 01, 02, 03 + Pure Hairline Bottom Bar + All Games Flow)
+// MARK: - Home Stage Shell (Locked Adaptive Count Physics, Deep Cast, Hero Bar, Editorial Header & All Games)
 
 /// Home stage hosting all locked elements:
-/// - Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
-/// - Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill
-/// - Element 03 (LOCKED): Open Editorial Top Header (`Left Back` flow) + Single `All Games` pill
-/// - Bottom Bar (LOCKED): Pure centered hairline progress segments ONLY (zero side text)
+/// - Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel (adaptive 1 / 2..4 linear / 5+ circular)
+/// - Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill (collapses `<`/`>` for <= 1)
+/// - Element 03 (LOCKED): Open Editorial Top Header (`Left Back` flow) + `Bootstrap Sculpt` Controller Icon Circle
+/// - Bottom Bar (LOCKED): Pure centered hairline progress segments ONLY (hidden cleanly when count <= 1)
 /// - All Games View (LOCKED): Scrollable & searchable 4-column grid with `Left Back` pill beside Search
 public struct HomeStageView: View {
     @Environment(\.steametalTheme) private var theme
@@ -23,6 +23,8 @@ public struct HomeStageView: View {
     public var onTuneGame: ((GameLibraryItem) -> Void)?
 
     @State private var activeTab: HomeNavTab = .library
+    @State private var stageBounceOffset: CGFloat = 0
+    @State private var stageBounceResetTask: Task<Void, Never>?
 
     public init(
         games: [GameLibraryItem],
@@ -46,9 +48,18 @@ public struct HomeStageView: View {
         self.onTuneGame = onTuneGame
     }
 
+    private var clampedActiveIndex: Int {
+        guard !games.isEmpty else { return 0 }
+        return max(0, min(games.count - 1, activeGameIndex))
+    }
+
     private var activeGame: GameLibraryItem? {
-        guard games.indices.contains(activeGameIndex) else { return games.first }
-        return games[activeGameIndex]
+        guard games.indices.contains(clampedActiveIndex) else { return nil }
+        return games[clampedActiveIndex]
+    }
+
+    private var effectiveAllGamesOpen: Bool {
+        isAllGamesOpen && !games.isEmpty
     }
 
     public var body: some View {
@@ -61,8 +72,9 @@ public struct HomeStageView: View {
                     // Element 03 (LOCKED): Open Editorial Top Header Bar + Bootstrap Sculpt Controller Circle
                     HomeHeaderView(
                         activeTab: $activeTab,
-                        isAllGamesOpen: isAllGamesOpen,
+                        isAllGamesOpen: effectiveAllGamesOpen,
                         isControllersPanelOpen: isControllersPanelOpen,
+                        gameCount: games.count,
                         onSelectLibraryCarousel: { setAllGamesOpen(false) },
                         onToggleControllers: { toggleControllersPanel() },
                         onOpenAllGames: { setAllGamesOpen(true) }
@@ -73,13 +85,13 @@ public struct HomeStageView: View {
 
                     // Main Viewport Stage: Center Carousel <-> Scrollable All Games Grid
                     ZStack {
-                        if !isAllGamesOpen {
+                        if !effectiveAllGamesOpen {
                             carouselStage(windowWidth: windowProxy.size.width)
                                 .transition(.opacity)
                         } else {
                             AllGamesLibraryView(
                                 games: games,
-                                activeGameIndex: activeGameIndex,
+                                activeGameIndex: clampedActiveIndex,
                                 filter: $libraryFilter,
                                 searchQuery: $librarySearchQuery,
                                 onBack: { setAllGamesOpen(false) },
@@ -94,7 +106,7 @@ public struct HomeStageView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: isAllGamesOpen)
+                    .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: effectiveAllGamesOpen)
                 }
             }
         }
@@ -106,19 +118,19 @@ public struct HomeStageView: View {
                     setControllersPanelOpen(false)
                     return .handled
                 }
-                if isAllGamesOpen {
+                if effectiveAllGamesOpen {
                     setAllGamesOpen(false)
                     return .handled
                 }
                 return .ignored
             }
 
-            if press.characters.lowercased() == "c" && press.modifiers.isEmpty && !isAllGamesOpen {
+            if press.characters.lowercased() == "c" && press.modifiers.isEmpty && !effectiveAllGamesOpen {
                 toggleControllersPanel()
                 return .handled
             }
 
-            guard !isAllGamesOpen else { return .ignored }
+            guard !effectiveAllGamesOpen, !games.isEmpty else { return .ignored }
 
             if press.key == .leftArrow {
                 stepGame(-1)
@@ -142,28 +154,36 @@ public struct HomeStageView: View {
         }
     }
 
-    // MARK: - View A: Locked Center Stage Carousel + Symmetric Hero Bar + Pure Hairline Bottom Bar
+    // MARK: - View A: Locked Center Stage Carousel + Symmetric Hero Bar + Adaptive Bottom Hairline
 
     private func carouselStage(windowWidth: CGFloat) -> some View {
-        VStack(spacing: 0) {
+        let stepState = CarouselLayoutEngine.stepButtonState(
+            activeIndex: clampedActiveIndex,
+            count: games.count
+        )
+
+        return VStack(spacing: 0) {
             Spacer(minLength: 8)
 
-            VStack(spacing: 0) {
-                // Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
-                CenterStageCarouselView(
-                    games: games,
-                    activeIndex: $activeGameIndex,
-                    referenceWindowWidth: windowWidth,
-                    onSelectActiveCard: { game in
-                        onPlayGame?(game)
-                    }
-                )
-                .padding(.horizontal, 44)
+            if let game = activeGame {
+                VStack(spacing: 0) {
+                    // Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
+                    CenterStageCarouselView(
+                        games: games,
+                        activeIndex: $activeGameIndex,
+                        referenceWindowWidth: windowWidth,
+                        boundaryBounceOffset: stageBounceOffset,
+                        onSelectActiveCard: { selected in
+                            onPlayGame?(selected)
+                        }
+                    )
+                    .padding(.horizontal, 44)
 
-                // Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill
-                if let game = activeGame {
+                    // Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill
                     MinimalSymmetricHeroBarView(
                         game: game,
+                        activeIndex: clampedActiveIndex,
+                        gameCount: games.count,
                         isInfoExpanded: $isInfoExpanded,
                         onStepPrevious: { stepGame(-1) },
                         onStepNext: { stepGame(1) },
@@ -172,46 +192,66 @@ public struct HomeStageView: View {
                     )
                     .padding(.top, -8)
                 }
+            } else {
+                // Provisional minimal 0-game branch until 0-game state design is locked
+                VStack(spacing: 10) {
+                    Text("Your library is empty.")
+                        .font(.system(size: 40, weight: .semibold))
+                        .tracking(-1.70)
+                        .foregroundStyle(theme.primaryInk)
+                    Text("Games you own on Steam appear here automatically.")
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(theme.mutedInk)
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 44)
             }
 
             Spacer(minLength: 10)
 
-            // Locked Bottom Bar Cleanup: ONLY centered hairline progress segments (zero side text)
-            bottomHairlineIndex
+            // Locked Bottom Bar: ONLY centered hairline progress segments (hidden cleanly for 0 and 1 games)
+            bottomHairlineIndex(visible: stepState.showProgressSegments)
                 .padding(.bottom, 26)
         }
     }
 
-    private var bottomHairlineIndex: some View {
+    private func bottomHairlineIndex(visible: Bool) -> some View {
         HStack(spacing: 6) {
-            ForEach(Array(games.enumerated()), id: \.element.id) { idx, game in
-                let isSelected = idx == activeGameIndex
-                Button {
-                    if isSnapshot {
-                        activeGameIndex = idx
-                    } else {
-                        withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+            if visible {
+                ForEach(Array(games.enumerated()), id: \.element.id) { idx, game in
+                    let isSelected = idx == clampedActiveIndex
+                    Button {
+                        if isSnapshot {
                             activeGameIndex = idx
+                        } else {
+                            withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+                                activeGameIndex = idx
+                            }
                         }
+                    } label: {
+                        Capsule()
+                            .fill(isSelected ? theme.primaryInk : theme.segmentInactive)
+                            .frame(width: isSelected ? 34 : 14, height: 2.5)
+                            .padding(.vertical, 6)
+                            .contentShape(Rectangle())
                     }
-                } label: {
-                    Capsule()
-                        .fill(isSelected ? theme.primaryInk : theme.segmentInactive)
-                        .frame(width: isSelected ? 34 : 14, height: 2.5)
-                        .padding(.vertical, 6)
-                        .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(game.title)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(game.title)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .center)
-        .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: activeGameIndex)
+        .frame(maxWidth: .infinity, minHeight: 18, alignment: .center)
+        .opacity(visible ? 1 : 0)
+        .allowsHitTesting(visible)
+        .accessibilityHidden(!visible)
+        .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: clampedActiveIndex)
+        .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: visible)
     }
 
-    // MARK: - Navigation Actions
+    // MARK: - Navigation & Bounded Rubber-Band Actions
 
     private func setAllGamesOpen(_ open: Bool) {
+        if open && games.isEmpty { return }
         if isSnapshot {
             isAllGamesOpen = open
         } else {
@@ -250,9 +290,34 @@ public struct HomeStageView: View {
 
     private func stepGame(_ delta: Int) {
         guard !games.isEmpty else { return }
-        let next = CarouselLayoutEngine.stepIndex(current: activeGameIndex, delta: delta, count: games.count)
+        let outcome = CarouselLayoutEngine.resolveStep(
+            current: clampedActiveIndex,
+            delta: delta,
+            count: games.count
+        )
+        if outcome.hitBoundary {
+            triggerStageBounce(outcome.bounceOffsetX)
+            return
+        }
+        if outcome.nextIndex != activeGameIndex {
+            withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+                activeGameIndex = outcome.nextIndex
+            }
+        }
+    }
+
+    private func triggerStageBounce(_ offsetX: CGFloat) {
+        guard !isSnapshot else { return }
+        stageBounceResetTask?.cancel()
         withAnimation(SteaMetalTheme.Motion.carouselGlide) {
-            activeGameIndex = next
+            stageBounceOffset = offsetX
+        }
+        stageBounceResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            withAnimation(SteaMetalTheme.Motion.carouselGlide) {
+                stageBounceOffset = 0
+            }
         }
     }
 }
