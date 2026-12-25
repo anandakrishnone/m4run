@@ -714,10 +714,10 @@
         <button onclick="enterLogoStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           Logo
         </button>
-        <button onclick="enterQRStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
+        <button onclick="enterQRStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           QR
         </button>
-        <button onclick="enterOnboarding()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
+        <button onclick="enterOnboarding()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity">
           First Launch
         </button>
         <button onclick="enterHome()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
@@ -903,7 +903,7 @@
     <!-- ================================================================ -->
     <!-- SCENE 1: QR DESIGN STUDIO (6 FLAT STEAM QR VARIATIONS + CONTROLS)-->
     <!-- ================================================================ -->
-    <div id="sceneQR" class="scene is-live overflow-y-auto">
+    <div id="sceneQR" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-8 gap-7">
 
         <!-- Minimal Top Header -->
@@ -1009,7 +1009,7 @@
     <!-- ================================================================ -->
     <!-- SCENE 2: FIRST-TIME LAUNCH (LOCKED WELCOME + PARALLEL SIGN-IN)   -->
     <!-- ================================================================ -->
-    <div id="sceneOnboarding" class="scene">
+    <div id="sceneOnboarding" class="scene is-live">
 
       <!-- Floating Flat Sign-In Variation Switcher (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
@@ -1445,7 +1445,7 @@
       }
     ];
 
-    let activeStage = 1; // 0: Logo, 1: QR Studio (Active!), 2: First Launch, 3: Home
+    let activeStage = 2; // 0: Logo (Locked), 1: QR (Locked: Liquid Ceramic), 2: First Launch (Active), 3: Home
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
@@ -2350,11 +2350,12 @@
       syncAllQRs(false);
     }
 
-    // Boot Prototype (Opens directly on QR Design Studio!)
+    // Boot Prototype (Opens directly on Sign in with Steam using locked Liquid Ceramic QR!)
     buildConceptStrip();
     buildQrPresetStrip();
     syncAllLogos(false);
     syncAllQRs(false);
+    resetActiveOnb();
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
