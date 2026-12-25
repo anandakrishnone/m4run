@@ -458,6 +458,7 @@ public enum BatteryGlyphMath {
 public struct BatteryGlyphView: View {
     public let percent: Int
     public let isCharging: Bool
+    public let forceLow: Bool
     public let knockoutColor: Color
 
     private static let boltPath: Path = SVGPathParser.parse(
@@ -471,11 +472,23 @@ public struct BatteryGlyphView: View {
     ) {
         self.percent = percent
         self.isCharging = isCharging
+        self.forceLow = false
+        self.knockoutColor = knockoutColor
+    }
+
+    public init(
+        percent: Int,
+        isLow: Bool,
+        knockoutColor: Color = SteamNavyPopupSpec.surfaceFill
+    ) {
+        self.percent = percent
+        self.isCharging = false
+        self.forceLow = isLow
         self.knockoutColor = knockoutColor
     }
 
     public var body: some View {
-        let low = BatteryGlyphMath.isLowBattery(percent: percent, isCharging: isCharging)
+        let low = forceLow || BatteryGlyphMath.isLowBattery(percent: percent, isCharging: isCharging)
         let fillW = BatteryGlyphMath.fillWidth(for: percent)
 
         Canvas { context, size in
