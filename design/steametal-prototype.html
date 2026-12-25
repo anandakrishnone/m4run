@@ -1031,67 +1031,111 @@
     .theme-dark .hdr-line-thumb { background: #f4f5f7; }
     .theme-light .hdr-line-thumb { background: #101217; }
 
-    /* Single Right Action Slot: Smooth Crossfade Between 'All Games' and '< Back' */
-    .hdr-act-slot {
-      position: relative;
+    /* Right Header Actions: Controller Button + Single All Games Button */
+    .hdr-right-group {
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
+      gap: 8px;
       height: 36px;
-      min-width: 118px;
     }
-    .hdr-act-btn {
-      position: absolute;
-      right: 0;
+    .hdr-ctrl-btn {
+      height: 36px;
+      min-width: 36px;
+      border-radius: 9999px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 9999px;
-      font-size: 12.5px;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 500;
-      white-space: nowrap;
       cursor: pointer;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateX(6px) scale(0.96);
-      transition: opacity 240ms var(--spring-expand), transform 320ms var(--spring-glide), background-color 200ms ease, border-color 200ms ease, visibility 0s linear 240ms;
+      transition: background-color 200ms ease, border-color 200ms ease, transform 240ms var(--spring-tactile), padding 260ms var(--spring-glide);
     }
-    .hdr-act-btn.is-on {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateX(0) scale(1);
-      transition: opacity 240ms var(--spring-expand), transform 320ms var(--spring-glide), background-color 200ms ease, border-color 200ms ease, visibility 0s linear 0s;
-    }
-    .hdr-act-btn:active { transform: scale(0.95); }
-    .hdr-act-btn.is-ghost {
-      background: transparent !important;
-      border-color: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    .theme-dark .hdr-act-btn.is-ghost:hover { background: rgba(255, 255, 255, 0.07) !important; }
-    .theme-light .hdr-act-btn.is-ghost:hover { background: rgba(16, 18, 23, 0.06) !important; }
+    .hdr-ctrl-btn:active { transform: scale(0.93); }
+    .theme-dark .hdr-ctrl-btn.is-open { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.24); }
+    .theme-light .hdr-ctrl-btn.is-open { background: rgba(16, 18, 23, 0.12); border-color: rgba(16, 18, 23, 0.22); }
 
-    /* Optional Left Back Pill inside All Games Toolbar (Active in Left Back & Ghost + Left Back presets) */
-    .lib-back-wrap {
+    .hdr-all-wrap {
       display: inline-flex;
       align-items: center;
       overflow: hidden;
+      max-width: 140px;
+      opacity: 1;
+      transition: max-width 320ms var(--spring-glide), opacity 220ms ease, margin-left 320ms var(--spring-glide);
+    }
+    .hdr-all-wrap.is-hidden {
       max-width: 0;
       opacity: 0;
-      margin-right: 0;
+      margin-left: -8px;
       pointer-events: none;
-      transition: max-width 320ms var(--spring-glide), opacity 220ms ease, margin-right 320ms var(--spring-glide);
     }
-    .lib-back-wrap.is-on {
-      max-width: 112px;
+
+    /* Joined Right Capsule Variant (Preset 03: [Gamepad | All Games] in one pill) */
+    .hdr-joined-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 2px;
+      border-radius: 9999px;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+    .hdr-joined-sep {
+      width: 1px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: opacity 200ms ease, width 260ms var(--spring-glide), margin 260ms var(--spring-glide);
+    }
+    .theme-dark .hdr-joined-sep { background: rgba(255, 255, 255, 0.13); }
+    .theme-light .hdr-joined-sep { background: rgba(16, 18, 23, 0.13); }
+    .hdr-joined-sep.is-hidden { width: 0; opacity: 0; margin: 0 !important; }
+
+    /* Quick Controller Popover Preview (Flat 2D, Zero Status Dots) */
+    .ctrl-popover {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 300px;
+      border-radius: 24px;
+      padding: 16px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.97);
+      transform-origin: top right;
+      transition: opacity 240ms var(--spring-expand), transform 320ms var(--spring-glide), visibility 0s linear 240ms;
+    }
+    .ctrl-popover.is-open {
       opacity: 1;
-      margin-right: 10px;
+      visibility: visible;
       pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity 240ms var(--spring-expand), transform 320ms var(--spring-glide), visibility 0s linear 0s;
+    }
+    .theme-dark .ctrl-popover {
+      background: #14161c;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #f4f5f7;
+    }
+    .theme-light .ctrl-popover {
+      background: #ffffff;
+      border: 1px solid rgba(16, 18, 23, 0.10);
+      color: #101217;
+    }
+    .ctrl-row {
+      border-radius: 16px;
+      padding: 11px 13px;
+      transition: background-color 200ms ease;
+    }
+    .theme-dark .ctrl-row { background: rgba(255, 255, 255, 0.045); }
+    .theme-light .ctrl-row { background: rgba(16, 18, 23, 0.04); }
+
+    /* Locked Left Back Pill inside All Games Toolbar */
+    .lib-back-wrap {
+      display: inline-flex;
+      align-items: center;
+      margin-right: 10px;
     }
 
     /* Locked Element 02: Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill */
@@ -1747,20 +1791,20 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Home Element 03: Open Editorial Header + Single All Games / Back Flow (keys 1-3) -->
+      <!-- Home Element 03b: Controller Button Style near All Games (Open Editorial + Left Back + Pure Bottom Index Locked) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Header Morph</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Left Back</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Ghost + Left Back</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Icon Circle</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">With Count</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Joined Pill</button>
         </div>
       </div>
 
       <!-- Crisp Pure Flat Obsidian / Ceramic App Shell (Zero Blurry Backdrop) -->
       <div class="relative z-10 w-full h-full flex flex-col px-7 sm:px-11 pt-16 pb-7">
 
-        <!-- Element 03: Open Editorial Top Header (Brand Left | Borderless Underline Nav Dead-Center | Single All Games / Back Right) -->
-        <header class="bloom d1 shrink-0 z-30 max-w-6xl w-full mx-auto hdr-editorial">
+        <!-- Element 03: Open Editorial Top Header (Brand Left | Borderless Underline Nav Center | Controller + All Games Right) -->
+        <header class="bloom d1 shrink-0 z-30 max-w-6xl w-full mx-auto hdr-editorial relative">
 
           <!-- Left: Pure Round SteaMetal Mark + Wordmark -->
           <div class="justify-self-start">
@@ -1778,24 +1822,101 @@
             <button onclick="selectNav(2)" class="nav-item-0 relative z-10 py-1 text-[13.5px] font-medium cursor-pointer transition-opacity opacity-55">System</button>
           </div>
 
-          <!-- Right: Single All Games Button with Symbol (Morphs into < Back in Header Morph preset) -->
-          <div class="justify-self-end hdr-act-slot">
-            <button id="hdrAllGamesBtn" onclick="setHomeBrowse(true, true)" class="hdr-act-btn is-on home-pill-surface" title="Open All Games (/)">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
-                <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
-                <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
-                <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.75"/>
-                <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-              </svg>
-              <span>All Games</span>
-            </button>
-            <button id="hdrBackBtn" onclick="setHomeBrowse(false)" class="hdr-act-btn home-pill-surface" title="Back to Carousel (Esc)">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
-                <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Back</span>
-            </button>
+          <!-- Right: Controller Button + Single All Games Button (3 variations via keys 1-3) -->
+          <div class="justify-self-end relative">
+
+            <!-- Mode A (Presets 0 & 1): Separate Controller Pill/Circle + All Games Pill -->
+            <div id="hdrRightSplit" class="hdr-right-group">
+              <button id="ctrlBtnSplit" onclick="toggleControllerPanel()" class="hdr-ctrl-btn home-pill-surface px-0" aria-label="Controllers" title="Controllers (C)">
+                <svg width="15.5" height="15.5" viewBox="0 0 24 24" fill="none">
+                  <path d="M6.8 8.2H17.2C19.6 8.2 21.2 10.1 21.5 12.6L21.9 16C22.1 17.6 20.9 19 19.3 19C18.3 19 17.4 18.4 16.9 17.5L15.7 15.4H8.3L7.1 17.5C6.6 18.4 5.7 19 4.7 19C3.1 19 1.9 17.6 2.1 16L2.5 12.6C2.8 10.1 4.4 8.2 6.8 8.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  <path d="M8 10.7V13.7M6.5 12.2H9.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                  <circle cx="15.4" cy="11.5" r="0.9" fill="currentColor"/>
+                  <circle cx="17.4" cy="13.0" r="0.9" fill="currentColor"/>
+                </svg>
+                <span id="ctrlCountBadge" class="hidden text-[12px] font-medium tabular-nums pr-0.5">1</span>
+              </button>
+
+              <div id="hdrAllWrapSplit" class="hdr-all-wrap">
+                <button onclick="setHomeBrowse(true, true)" class="tactile home-pill-surface h-9 px-3.5 rounded-full text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap" title="Open All Games (/)">
+                  <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                    <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                    <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                  <span>All Games</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mode B (Preset 2): Single Joined Capsule Housing [Controller | All Games] -->
+            <div id="hdrRightJoined" class="hidden">
+              <div class="hdr-joined-pill home-pill-surface">
+                <button id="ctrlBtnJoined" onclick="toggleControllerPanel()" class="tactile h-8 w-9 rounded-full inline-flex items-center justify-center cursor-pointer transition-colors" aria-label="Controllers" title="Controllers (C)">
+                  <svg width="15.5" height="15.5" viewBox="0 0 24 24" fill="none">
+                    <path d="M6.8 8.2H17.2C19.6 8.2 21.2 10.1 21.5 12.6L21.9 16C22.1 17.6 20.9 19 19.3 19C18.3 19 17.4 18.4 16.9 17.5L15.7 15.4H8.3L7.1 17.5C6.6 18.4 5.7 19 4.7 19C3.1 19 1.9 17.6 2.1 16L2.5 12.6C2.8 10.1 4.4 8.2 6.8 8.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M8 10.7V13.7M6.5 12.2H9.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                    <circle cx="15.4" cy="11.5" r="0.9" fill="currentColor"/>
+                    <circle cx="17.4" cy="13.0" r="0.9" fill="currentColor"/>
+                  </svg>
+                </button>
+                <div id="hdrJoinedSep" class="hdr-joined-sep mx-0.5"></div>
+                <div id="hdrAllWrapJoined" class="hdr-all-wrap">
+                  <button onclick="setHomeBrowse(true, true)" class="tactile h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="Open All Games (/)">
+                    <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none">
+                      <rect x="3" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                      <rect x="13.8" y="3" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                      <rect x="3" y="13.8" width="7.2" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                      <circle cx="17.2" cy="17.2" r="3.2" stroke="currentColor" stroke-width="1.75"/>
+                      <path d="M19.8 19.8L21.5 21.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    </svg>
+                    <span>All Games</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Quick Controller Popover (Pure Flat 2D, Zero Status Dots) -->
+            <div id="ctrlPopover" class="ctrl-popover space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold tracking-[-0.015em]">Controllers</span>
+                <span class="text-[11px] font-medium muted">Bluetooth · HID</span>
+              </div>
+
+              <div class="space-y-2">
+                <div class="ctrl-row flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-semibold truncate">Xbox Wireless</p>
+                    <p class="text-[11px] muted">Player 1 · 84% · XInput</p>
+                  </div>
+                  <button onclick="swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0">
+                    <span id="ctrlSlot1Label">P1</span>
+                  </button>
+                </div>
+
+                <div class="ctrl-row flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-semibold truncate">Keyboard & Mouse</p>
+                    <p class="text-[11px] muted">Player 2 · Co-op Ready</p>
+                  </div>
+                  <button onclick="swapControllerSlot()" class="tactile cta-soft px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0">
+                    <span id="ctrlSlot2Label">P2</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <button onclick="toggleControllerPanel(false)" class="tactile cta-soft flex-1 py-2 rounded-full text-xs font-medium cursor-pointer">
+                  Test Input
+                </button>
+                <button onclick="toggleControllerPanel(false)" class="tactile cta-solid flex-1 py-2 rounded-full text-xs font-semibold cursor-pointer">
+                  Configure
+                </button>
+              </div>
+            </div>
+
           </div>
 
         </header>
@@ -1855,13 +1976,9 @@
               </div>
             </div>
 
-            <!-- Quiet Bottom Hairline Index + Hardware Whisper -->
-            <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-3">
-              <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
+            <!-- LOCKED Pure Centered Hairline Progress Index (Zero Bottom Text Clutter) -->
+            <div class="shrink-0 w-full max-w-6xl flex items-center justify-center pt-3">
               <div id="ccSegBar0" class="flex items-center gap-1.5"></div>
-              <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
-                <span id="cc0Count">1 / 12</span> · Search /
-              </button>
             </div>
           </div>
 
@@ -2008,8 +2125,10 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Home Element 03 Open Editorial + All Games/Back: 0 Header Morph, 1 Left Back, 2 Ghost + Left Back
+    let activeHomeDir = 0; // Home Element 03b Controller Button: 0 Icon Circle, 1 With Count, 2 Joined Pill
     let heroInfoOpen = false;
+    let ctrlPopoverOpen = false;
+    let ctrlSwapped = false;
     let c3RafId = null;
     let bgRafId = null;
     let bgProgress = 0; // 0..100 for 17.1s background parallel setup
@@ -2649,14 +2768,21 @@
           setHomeBrowse(true, true);
           return;
         }
-        if (e.key === "Escape" && homeBrowseOpen) {
-          setHomeBrowse(false);
-          return;
+        if (e.key === "Escape") {
+          if (ctrlPopoverOpen) {
+            toggleControllerPanel(false);
+            return;
+          }
+          if (homeBrowseOpen) {
+            setHomeBrowse(false);
+            return;
+          }
         }
         if (e.key === "1") selectHomeDir(0);
         if (e.key === "2") selectHomeDir(1);
         if (e.key === "3") selectHomeDir(2);
         if (e.key === "i" || e.key === "I") toggleHeroInfo();
+        if (e.key === "c" || e.key === "C") toggleControllerPanel();
         if (!homeBrowseOpen) {
           if (e.key === "ArrowRight") selectGame((activeGame + 1) % GAMES.length);
           if (e.key === "ArrowLeft") selectGame((activeGame - 1 + GAMES.length) % GAMES.length);
@@ -3382,10 +3508,24 @@
       document.getElementById("heroInfoBtn")?.classList.toggle("is-on", heroInfoOpen);
     }
 
+    function toggleControllerPanel(forceState) {
+      ctrlPopoverOpen = typeof forceState === "boolean" ? forceState : !ctrlPopoverOpen;
+      document.getElementById("ctrlPopover")?.classList.toggle("is-open", ctrlPopoverOpen);
+      document.getElementById("ctrlBtnSplit")?.classList.toggle("is-open", ctrlPopoverOpen);
+      document.getElementById("ctrlBtnJoined")?.classList.toggle("is-open", ctrlPopoverOpen);
+    }
+
+    function swapControllerSlot() {
+      ctrlSwapped = !ctrlSwapped;
+      const s1 = document.getElementById("ctrlSlot1Label");
+      const s2 = document.getElementById("ctrlSlot2Label");
+      if (s1) s1.textContent = ctrlSwapped ? "P2" : "P1";
+      if (s2) s2.textContent = ctrlSwapped ? "P1" : "P2";
+    }
+
     function syncHomeGameData(animate = false) {
       const g = GAMES[activeGame];
       const ctaWord = g.installed ? "Play" : "Install";
-      const countText = `${activeGame + 1} / ${GAMES.length}`;
 
       layoutCenterCarousels();
 
@@ -3399,7 +3539,6 @@
         if (pEl) pEl.textContent = ctaWord;
         const infoEl = document.getElementById("heroInfoText");
         if (infoEl) infoEl.textContent = infoLine;
-        document.getElementById("cc0Count").textContent = countText;
       };
 
       if (!animate) {
@@ -3462,23 +3601,25 @@
     }
 
     function updateViewSwitchThumb() {
-      const allBtn = document.getElementById("hdrAllGamesBtn");
-      const backBtn = document.getElementById("hdrBackBtn");
-      const libBack = document.getElementById("libBackWrap");
-      const isGhost = activeHomeDir === 2;
-      const useHeaderBack = activeHomeDir === 0;
+      const isJoined = activeHomeDir === 2;
+      const showCount = activeHomeDir === 1;
 
-      if (allBtn) {
-        allBtn.classList.toggle("is-on", !homeBrowseOpen);
-        allBtn.classList.toggle("is-ghost", isGhost);
+      const split = document.getElementById("hdrRightSplit");
+      const joined = document.getElementById("hdrRightJoined");
+      if (split) split.classList.toggle("hidden", isJoined);
+      if (joined) joined.classList.toggle("hidden", !isJoined);
+
+      const ctrlBtn = document.getElementById("ctrlBtnSplit");
+      const badge = document.getElementById("ctrlCountBadge");
+      if (badge) badge.classList.toggle("hidden", !showCount);
+      if (ctrlBtn) {
+        ctrlBtn.classList.toggle("px-3", showCount);
+        ctrlBtn.classList.toggle("px-0", !showCount);
       }
-      if (backBtn) {
-        backBtn.classList.toggle("is-on", homeBrowseOpen && useHeaderBack);
-        backBtn.classList.toggle("is-ghost", isGhost);
-      }
-      if (libBack) {
-        libBack.classList.toggle("is-on", homeBrowseOpen && !useHeaderBack);
-      }
+
+      document.getElementById("hdrAllWrapSplit")?.classList.toggle("is-hidden", homeBrowseOpen);
+      document.getElementById("hdrAllWrapJoined")?.classList.toggle("is-hidden", homeBrowseOpen);
+      document.getElementById("hdrJoinedSep")?.classList.toggle("is-hidden", homeBrowseOpen);
     }
 
     function selectNav(idx) {
@@ -3502,6 +3643,15 @@
       syncAllQRs(false);
       layoutCenterCarousels();
     }
+
+    document.addEventListener("click", (e) => {
+      if (!ctrlPopoverOpen) return;
+      const pop = document.getElementById("ctrlPopover");
+      const b1 = document.getElementById("ctrlBtnSplit");
+      const b2 = document.getElementById("ctrlBtnJoined");
+      if (pop?.contains(e.target) || b1?.contains(e.target) || b2?.contains(e.target)) return;
+      toggleControllerPanel(false);
+    });
 
     // Boot Prototype (Opens directly on Center-Locked PS Carousel + Scrollable Searchable Library Switch!)
     buildConceptStrip();
