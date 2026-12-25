@@ -540,6 +540,49 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "popup_battery_low_gallery_light.png"
         )
+
+        // Card 06 Steam Offline (Solid Cut + Soft Retry) Gallery: Check your connection & Cloud saves paused
+        let offlineGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.steamOffline(
+                    reason: .connection,
+                    progress: 0.78
+                ),
+                PopupToastItem.steamOffline(
+                    reason: .cloudSavesPaused,
+                    progress: 0.56
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: offlineGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_offline_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: offlineGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_offline_gallery_light.png"
+        )
+
+        // Card 06 3x Zoomed Ring Cutout Fidelity Check (pure white Solid Cut cloud + coral ring on Steam Navy & Hover Navy)
+        try render(
+            OfflineVectorContactSheet(),
+            theme: .dark,
+            filename: "popup_offline_vectors_dark.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
@@ -804,6 +847,83 @@ private struct MagnifiedCheckGlyph: Shape {
         path.addLine(to: CGPoint(x: 10.0 * sx, y: 17.0 * sy))
         path.addLine(to: CGPoint(x: 18.8 * sx, y: 7.8 * sy))
         return path
+    }
+}
+
+private struct OfflineVectorContactSheet: View {
+    @Environment(\.steametalTheme) private var theme
+
+    var body: some View {
+        ZStack {
+            theme.canvasBackground
+                .ignoresSafeArea()
+
+            VStack(spacing: 40) {
+                VStack(spacing: 6) {
+                    Text("Card 06 · Steam Offline Solid Cut Cloud")
+                        .font(.system(size: 24, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundStyle(theme.primaryInk)
+                    Text("Pure White Sculpted Cloud + Transparent Knockout Moat + Coral Ring + Soft Retry")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(theme.mutedInk)
+                }
+
+                HStack(spacing: 20) {
+                    SteamNavyPopupCardView(
+                        item: PopupToastItem.steamOffline(reason: .connection, progress: 0.78)
+                    )
+                    SteamNavyPopupCardView(
+                        item: PopupToastItem.steamOffline(reason: .cloudSavesPaused, progress: 0.56)
+                    )
+                }
+
+                // 3x Magnified Knockout Fidelity Check across base Steam Navy (#162A45) and hover Navy (#1A3150)
+                HStack(spacing: 32) {
+                    magnifiedRingTile(
+                        label: "3x Base Steam Navy (#162A45)",
+                        fillColor: SteamNavyPopupSpec.surfaceFill,
+                        fraction: 0.78
+                    )
+                    magnifiedRingTile(
+                        label: "3x Hover Steam Navy (#1A3150)",
+                        fillColor: Color(hex: 0x1A3150),
+                        fraction: 0.56
+                    )
+                }
+            }
+            .padding(48)
+        }
+    }
+
+    private func magnifiedRingTile(label: String, fillColor: Color, fraction: Double) -> some View {
+        VStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .stroke(SteamNavyPopupSpec.ringTrackStroke, lineWidth: 5.25)
+                    .frame(width: 99, height: 99)
+
+                Circle()
+                    .trim(from: 0, to: CGFloat(fraction))
+                    .stroke(
+                        SteamNavyPopupSpec.warningAccent,
+                        style: StrokeStyle(lineWidth: 5.25, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 99, height: 99)
+
+                SolidCutCloudIconView(size: 64.5)
+            }
+            .frame(width: 140, height: 140)
+            .background(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(fillColor)
+            )
+
+            Text(label)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(theme.mutedInk)
+        }
     }
 }
 
