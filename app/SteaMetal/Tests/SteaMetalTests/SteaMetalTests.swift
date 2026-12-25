@@ -817,8 +817,10 @@ final class SteaMetalTests: XCTestCase {
 
         model.launchGame(games[0])
         XCTAssertEqual(center.items.last?.kind, .launch)
-        XCTAssertEqual(center.items.last?.title, "Launching It Takes Two")
+        XCTAssertEqual(center.items.last?.title, "It Takes Two")
+        XCTAssertEqual(center.items.last?.subtitle, "Starting game")
         XCTAssertEqual(center.items.last?.actionLabel, "Stop")
+        XCTAssertEqual(center.items.last?.launchMetadata?.phase, .starting)
 
         model.triggerLibrarySync(durationMs: 30)
         try? await Task.sleep(for: .milliseconds(70))
@@ -938,5 +940,349 @@ final class SteaMetalTests: XCTestCase {
             center.triggerAction(for: id)
         }
         XCTAssertTrue(model.isControllersPanelOpen)
+    }
+
+    // MARK: - 14. Locked Card 02: Progress & Shaders (Artwork Ring + Play / Restart CTA)
+
+    func testCard02ProgressClampingTitlesAndSanitization() {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let itTakesTwo = games[0]
+        let hollowKnight = games[2]
+
+        // Clamping below 0
+        let under = ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: -0.35)
+        XCTAssertEqual(under.progress, 0.0, accuracy: 1e-6)
+        XCTAssertFalse(under.isComplete)
+        XCTAssertEqual(under.percentText, "0%")
+        XCTAssertEqual(under.displayTitle, "Preparing shaders")
+        XCTAssertEqual(under.doneActionLabel, "Play")
+        XCTAssertTrue(under.usesGameArtwork)
+
+        // Mid-progress (68%)
+        let mid = ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 0.68)
+        XCTAssertEqual(mid.progress, 0.68, accuracy: 1e-6)
+        XCTAssertFalse(mid.isComplete)
+        XCTAssertEqual(mid.percentText, "68%")
+        XCTAssertEqual(mid.displayTitle, "Preparing shaders")
+
+        // Near-completion never falsely prints 100% before completion
+        let almost = ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 0.996)
+        XCTAssertFalse(almost.isComplete)
+        XCTAssertEqual(almost.percentText, "99%")
+
+        // Over 1.0 clamps cleanly to 1.0 and marks complete
+        let overShaders = ProgressToastMetadata(task: .shaders, game: itTakesTwo, progress: 1.45)
+        XCTAssertEqual(overShaders.progress, 1.0, accuracy: 1e-6)
+        XCTAssertTrue(overShaders.isComplete)
+        XCTAssertEqual(overShaders.percentText, "100%")
+        XCTAssertEqual(overShaders.displayTitle, "Shaders ready")
+        XCTAssertEqual(overShaders.doneActionLabel, "Play")
+
+        // Install task titles & Play action
+        let installActive = ProgressToastMetadata(task: .install, game: hollowKnight, progress: 0.42)
+        XCTAssertEqual(installActive.displayTitle, "Installing")
+        XCTAssertEqual(installActive.subject, "Hollow Knight")
+        XCTAssertEqual(installActive.percentText, "42%")
+        XCTAssertTrue(installActive.usesGameArtwork)
+
+        let installDone = ProgressToastMetadata(task: .install, game: hollowKnight, progress: 1.0)
+        XCTAssertEqual(installDone.displayTitle, "Installed")
+        XCTAssertEqual(installDone.doneActionLabel, "Play")
+
+        // Update task uses BrandIconView (gameCover forced nil) and Restart action
+        let updateActive = ProgressToastMetadata(
+            task: .update,
+            subject: "Version 1.2",
+            progress: 0.74,
+            gameCover: itTakesTwo.cover
+        )
+        XCTAssertEqual(updateActive.displayTitle, "Updating SteaMetal")
+        XCTAssertEqual(updateActive.subject, "Version 1.2")
+        XCTAssertNil(updateActive.gameCover)
+        XCTAssertFalse(updateActive.usesGameArtwork)
+        XCTAssertEqual(updateActive.doneActionLabel, "Restart")
+
+        let updateDone = ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 1.0)
+        XCTAssertEqual(updateDone.displayTitle, "Up to date")
+        XCTAssertEqual(updateDone.doneActionLabel, "Restart")
+
+        // Zero telemetry jargon or middots survive subject sanitization
+        let dirty = ProgressToastMetadata(
+            task: .shaders,
+            subject: "It Takes Two · DXMT · Metal cache · 412/640",
+            progress: 0.50,
+            gameCover: itTakesTwo.cover
+        )
+        XCTAssertEqual(dirty.subject, "It Takes Two")
+        let forbidden = ["DXMT", "Metal cache", "412/640", "·"]
+        for token in forbidden {
+            XCTAssertFalse(dirty.subject.contains(token))
+            XCTAssertFalse(dirty.displayTitle.contains(token))
+            XCTAssertFalse(overShaders.displayTitle.contains(token))
+            XCTAssertFalse(installDone.displayTitle.contains(token))
+            XCTAssertFalse(updateDone.displayTitle.contains(token))
+        }
+    }
+
+    @MainActor
+    func testCard02UpsertProgressInPlaceAndActionLifecycle() {
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: games, toastCenter: center, initialBeat: .home)
+
+        let progressID = UUID()
+        var restarted = false
+
+        // 1. Initial push at 20%: creates one slot, pauses auto-dismiss, no CTA yet
+        let first = center.upsertProgressToast(
+            id: progressID,
+            metadata: ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 0.20)
+        ) {
+            restarted = true
+        }
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(first.id, progressID)
+        XCTAssertEqual(first.title, "Updating SteaMetal")
+        XCTAssertEqual(first.subtitle, "Version 1.2")
+        XCTAssertNil(first.actionLabel)
+        XCTAssertTrue(first.isPaused)
+        XCTAssertFalse(first.shouldAutoDismiss)
+
+        // 2. Incremental push at 68%: updates same slot in place with zero duplication
+        let mid = center.upsertProgressToast(
+            id: progressID,
+            metadata: ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 0.68)
+        )
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(mid.id, progressID)
+        XCTAssertEqual(mid.progressMetadata?.percentText, "68%")
+        XCTAssertNil(mid.actionLabel)
+        XCTAssertFalse(mid.shouldAutoDismiss)
+
+        // 3. Completion push at 100%: flips title to Up to date, reveals Restart CTA, enables auto-dismiss
+        let done = center.upsertProgressToast(
+            id: progressID,
+            metadata: ProgressToastMetadata(task: .update, subject: "Version 1.2", progress: 1.0)
+        )
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(done.id, progressID)
+        XCTAssertEqual(done.title, "Up to date")
+        XCTAssertEqual(done.actionLabel, "Restart")
+        XCTAssertTrue(done.shouldAutoDismiss)
+        XCTAssertFalse(done.isPaused)
+
+        // 4. Tapping Restart fires previously registered callback and dismisses card immediately
+        center.triggerAction(for: progressID)
+        XCTAssertTrue(restarted)
+        XCTAssertTrue(center.items.isEmpty)
+
+        // 5. RootFlowView helper notifies game shader progress and wires default Play launch action
+        let shaderID = UUID()
+        model.notifyProgress(id: shaderID, task: .shaders, game: games[0], progress: 0.68)
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(center.items.first?.title, "Preparing shaders")
+        model.notifyProgress(id: shaderID, task: .shaders, game: games[0], progress: 1.0)
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(center.items.first?.title, "Shaders ready")
+        XCTAssertEqual(center.items.first?.actionLabel, "Play")
+    }
+
+    // MARK: - 15. Locked Card 03: Game Launch (Coral Stop + Artwork Sweep)
+
+    @MainActor
+    func testCard03LaunchInPlaceTransitionConsumerCopyAndCoralStopTokens() {
+        // Verify exact Coral Stop styling tokens
+        XCTAssertEqual(SteamNavyPopupSpec.warningAccentHex, 0xF26D78)
+        XCTAssertEqual(SteamNavyPopupSpec.coralStopFillOpacity, 0.18, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.coralStopHoverOpacity, 0.28, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.coralStopInkHex, 0xFF9BA3)
+        XCTAssertEqual(SteamNavyPopupSpec.launchCTAHeight, 30.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.launchCTAHorizontalPadding, 14.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.launchOrbitArcFraction, 0.33, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.launchOrbitDuration, 1.35, accuracy: 1e-6)
+
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: games, toastCenter: center, initialBeat: .home)
+
+        let launchID = UUID()
+        var stopped = false
+
+        // 1. Starting phase: orbiting arc, auto-dismiss paused, Coral Stop button visible
+        let starting = model.notifyGameLaunching(id: launchID, game: games[0], phase: .starting) {
+            stopped = true
+        }
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(starting.id, launchID)
+        XCTAssertEqual(starting.kind, .launch)
+        XCTAssertEqual(starting.title, "It Takes Two")
+        XCTAssertEqual(starting.subtitle, "Starting game")
+        XCTAssertEqual(starting.actionLabel, "Stop")
+        XCTAssertEqual(starting.launchMetadata?.phase, .starting)
+        XCTAssertEqual(starting.launchMetadata?.gameID, 1426210)
+        XCTAssertFalse(starting.shouldAutoDismiss)
+
+        // 2. Transition in-place to running: no duplicate slot, subtitle flips to Now playing, settled 100% ring
+        let running = model.notifyGameLaunching(id: launchID, game: games[0], phase: .running)
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(running.id, launchID)
+        XCTAssertEqual(running.title, "It Takes Two")
+        XCTAssertEqual(running.subtitle, "Now playing")
+        XCTAssertEqual(running.actionLabel, "Stop")
+        XCTAssertEqual(running.launchMetadata?.phase, .running)
+        XCTAssertEqual(running.progress ?? 0, 1.0, accuracy: 1e-6)
+        XCTAssertTrue(running.shouldAutoDismiss)
+
+        // 3. Consumer-clean copy check: zero telemetry jargon or middots
+        let sanitized = LaunchToastMetadata(
+            gameTitle: "Hades II · DXMT + MSync · 120 FPS · 1440p",
+            gameID: 1145350,
+            phase: .starting
+        )
+        XCTAssertEqual(sanitized.gameTitle, "Hades II")
+        XCTAssertEqual(sanitized.gameCover.motif, .hades2)
+        let forbidden = ["DXMT", "MSync", "FPS", "1080p", "1440p", "·"]
+        for token in forbidden {
+            XCTAssertFalse(sanitized.gameTitle.contains(token))
+            XCTAssertFalse(sanitized.subtitle.contains(token))
+            XCTAssertFalse(running.title.contains(token))
+            XCTAssertFalse(running.subtitle.contains(token))
+        }
+
+        // 4. Tapping Coral Stop fires callback and dismisses immediately
+        center.triggerAction(for: launchID)
+        XCTAssertTrue(stopped)
+        XCTAssertTrue(center.items.isEmpty)
+    }
+
+    // MARK: - 16. Locked Card 04: Library Synced (Steam Crest, No Tick, Quiet X)
+
+    @MainActor
+    func testCard04SyncEventsSingularPluralNoMiddotAndSteamCrestBounds() {
+        // 1. Official Valve 64x64 Steam Crest geometry bounds and tokens
+        XCTAssertEqual(SteamNavyPopupSpec.syncCrestSize, 20.0, accuracy: 1e-6)
+        XCTAssertEqual(SteamNavyPopupSpec.syncDismissBaseOpacity, 0.56, accuracy: 1e-6)
+
+        let discRect = OfficialSteamLogoGeometry.discPath.boundingRect
+        let armRect = OfficialSteamLogoGeometry.armPath.boundingRect
+        XCTAssertEqual(discRect.width, 64.0, accuracy: 0.5)
+        XCTAssertEqual(discRect.height, 64.0, accuracy: 0.5)
+        XCTAssertGreaterThan(armRect.width, 50.0)
+        XCTAssertGreaterThan(armRect.height, 40.0)
+        XCTAssertGreaterThanOrEqual(armRect.minX, -0.5)
+        XCTAssertLessThanOrEqual(armRect.maxX, 64.5)
+        XCTAssertGreaterThanOrEqual(armRect.minY, 0.0)
+        XCTAssertLessThanOrEqual(armRect.maxY, 64.0)
+
+        // 2. All 3 SyncToastEvent copy rules (including singular vs plural)
+        let singular = SyncToastMetadata(event: .library(gameCount: 1))
+        XCTAssertEqual(singular.title, "Library synced")
+        XCTAssertEqual(singular.subtitle, "1 Steam game up to date")
+
+        let plural = SyncToastMetadata(event: .library(gameCount: 12))
+        XCTAssertEqual(plural.title, "Library synced")
+        XCTAssertEqual(plural.subtitle, "12 Steam games up to date")
+
+        let zero = SyncToastMetadata(event: .library(gameCount: 0))
+        XCTAssertEqual(zero.subtitle, "0 Steam games up to date")
+
+        let newGame = SyncToastMetadata(event: .newGame(title: "Hades II"))
+        XCTAssertEqual(newGame.title, "New game found")
+        XCTAssertEqual(newGame.subtitle, "Hades II added to library")
+
+        let cloudSaves = SyncToastMetadata(event: .cloudSaves(gameTitle: "It Takes Two"))
+        XCTAssertEqual(cloudSaves.title, "Cloud saves synced")
+        XCTAssertEqual(cloudSaves.subtitle, "It Takes Two up to date")
+
+        // 3. Zero middots survive copy sanitization and zero CTA button replaces quiet X
+        let sanitizedNew = SyncToastMetadata(event: .newGame(title: "Hollow Knight · 9.2 GB"))
+        XCTAssertEqual(sanitizedNew.subtitle, "Hollow Knight added to library")
+
+        for meta in [singular, plural, zero, newGame, cloudSaves, sanitizedNew] {
+            XCTAssertFalse(meta.title.contains("·"))
+            XCTAssertFalse(meta.subtitle.contains("·"))
+        }
+
+        // 4. RootFlowView notifyLibrarySynced helper enqueues Card 04 cleanly with nil actionLabel (quiet X)
+        let games = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: games, toastCenter: center, initialBeat: .home)
+
+        let item = model.notifyLibrarySynced()
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(item.kind, .sync)
+        XCTAssertEqual(item.title, "Library synced")
+        XCTAssertEqual(item.subtitle, "12 Steam games up to date")
+        XCTAssertNil(item.actionLabel)
+        XCTAssertNotNil(item.syncMetadata)
+        XCTAssertTrue(item.shouldAutoDismiss)
+
+        let cloudItem = model.notifyLibrarySynced(event: .cloudSaves(gameTitle: "It Takes Two"))
+        XCTAssertEqual(cloudItem.title, "Cloud saves synced")
+        XCTAssertEqual(cloudItem.subtitle, "It Takes Two up to date")
+        XCTAssertNil(cloudItem.actionLabel)
+    }
+
+    // MARK: - 17. Locked Card 05: Battery Low (Coral Controller + Quiet X)
+
+    @MainActor
+    func testCard05BatteryLowClampingCriticalCopyWarningAndZeroSetupCTA() {
+        XCTAssertEqual(SteamNavyPopupSpec.batteryLowDuration, 4.8, accuracy: 1e-6)
+
+        // Clamping lower bound (<= 0 -> 1%, critical)
+        let under = BatteryLowToastMetadata(controller: .joycon, batteryPercent: -4)
+        XCTAssertEqual(under.batteryPercent, 1)
+        XCTAssertTrue(under.isCritical)
+        XCTAssertEqual(under.displayTitle, "Switch Joy-Con")
+        XCTAssertEqual(under.remainingLabel, "1% left")
+
+        // Critical threshold boundary: 5% -> left, 6% -> remaining
+        let atFive = BatteryLowToastMetadata(controller: .dualsense, batteryPercent: 5)
+        XCTAssertTrue(atFive.isCritical)
+        XCTAssertEqual(atFive.remainingLabel, "5% left")
+
+        let atSix = BatteryLowToastMetadata(controller: .dualsense, batteryPercent: 6)
+        XCTAssertFalse(atSix.isCritical)
+        XCTAssertEqual(atSix.remainingLabel, "6% remaining")
+
+        // Standard low battery (15%) and upper clamp (>= 20 -> 19%)
+        let standard = BatteryLowToastMetadata(controller: .xbox, batteryPercent: 15)
+        XCTAssertFalse(standard.isCritical)
+        XCTAssertEqual(standard.displayTitle, "Xbox Wireless")
+        XCTAssertEqual(standard.remainingLabel, "15% remaining")
+
+        let over = BatteryLowToastMetadata(controller: .switchPro, batteryPercent: 64)
+        XCTAssertEqual(over.batteryPercent, 19)
+        XCTAssertFalse(over.isCritical)
+        XCTAssertEqual(over.remainingLabel, "19% remaining")
+
+        // RootFlowView helper + PopupToastCenter presentBatteryLowToast: coral warning, 4.8s, zero Setup CTA, zero middot/jargon
+        let center = PopupToastCenter(autoScheduleTimers: false)
+        let model = AppFlowModel(games: [], toastCenter: center, initialBeat: .home)
+
+        let lowToast = model.notifyControllerBatteryLow(controller: .xbox, batteryPercent: 15)
+        XCTAssertEqual(center.items.count, 1)
+        XCTAssertEqual(lowToast.kind, .warning)
+        XCTAssertTrue(lowToast.isWarning)
+        XCTAssertEqual(lowToast.duration, 4.8, accuracy: 1e-6)
+        XCTAssertEqual(lowToast.title, "Xbox Wireless")
+        XCTAssertEqual(lowToast.subtitle, "15% remaining")
+        XCTAssertNil(lowToast.actionLabel)
+        XCTAssertNotNil(lowToast.batteryLowMetadata)
+        XCTAssertTrue(lowToast.shouldAutoDismiss)
+
+        let critToast = model.notifyControllerBatteryLow(controller: .joycon, batteryPercent: 4)
+        XCTAssertEqual(critToast.title, "Switch Joy-Con")
+        XCTAssertEqual(critToast.subtitle, "4% left")
+        XCTAssertNil(critToast.actionLabel)
+        XCTAssertTrue(critToast.isWarning)
+
+        let forbidden = ["Setup", "XInput", "P1", "P2", "·"]
+        for toast in [lowToast, critToast] {
+            for token in forbidden {
+                XCTAssertFalse(toast.title.contains(token))
+                XCTAssertFalse(toast.subtitle.contains(token))
+            }
+        }
     }
 }
