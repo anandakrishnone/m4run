@@ -113,6 +113,24 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "08_early_progress_light.png"
         )
+
+        // 09, 10 & 11: Locked Home Center Stage + Soft Focus + Deep Cast Carousel (Dark, Light & Flank Step)
+        let snapshotGames = GameLibraryCatalog.defaultGames(resolveLocalArt: false)
+        try render(
+            HomeStageView(games: snapshotGames, activeGameIndex: .constant(0)),
+            theme: .dark,
+            filename: "09_home_carousel_deep_cast_dark.png"
+        )
+        try render(
+            HomeStageView(games: snapshotGames, activeGameIndex: .constant(0)),
+            theme: .light,
+            filename: "10_home_carousel_deep_cast_light.png"
+        )
+        try render(
+            HomeStageView(games: snapshotGames, activeGameIndex: .constant(2)),
+            theme: .dark,
+            filename: "11_home_carousel_deep_cast_step2_dark.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
