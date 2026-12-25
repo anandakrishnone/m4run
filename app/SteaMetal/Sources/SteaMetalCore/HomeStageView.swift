@@ -20,6 +20,7 @@ public struct HomeStageView: View {
     @Binding public var libraryFilter: GameLibraryFilter
     @Binding public var librarySearchQuery: String
     public let isLibrarySyncing: Bool
+    public let toastCenter: PopupToastCenter?
     public var onPlayGame: ((GameLibraryItem) -> Void)?
     public var onTuneGame: ((GameLibraryItem) -> Void)?
     public var onBrowseSteam: (() -> Void)?
@@ -38,6 +39,7 @@ public struct HomeStageView: View {
         libraryFilter: Binding<GameLibraryFilter> = .constant(.all),
         librarySearchQuery: Binding<String> = .constant(""),
         isLibrarySyncing: Bool = false,
+        toastCenter: PopupToastCenter? = nil,
         onPlayGame: ((GameLibraryItem) -> Void)? = nil,
         onTuneGame: ((GameLibraryItem) -> Void)? = nil,
         onBrowseSteam: (() -> Void)? = nil,
@@ -51,6 +53,7 @@ public struct HomeStageView: View {
         self._libraryFilter = libraryFilter
         self._librarySearchQuery = librarySearchQuery
         self.isLibrarySyncing = isLibrarySyncing
+        self.toastCenter = toastCenter
         self.onPlayGame = onPlayGame
         self.onTuneGame = onTuneGame
         self.onBrowseSteam = onBrowseSteam
@@ -116,6 +119,10 @@ public struct HomeStageView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: effectiveAllGamesOpen)
+                }
+
+                if let toastCenter {
+                    PopupToastOverlay(center: toastCenter)
                 }
             }
         }
