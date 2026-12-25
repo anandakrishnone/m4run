@@ -410,13 +410,47 @@
     .theme-dark .tonal-surface { background: rgba(255, 255, 255, 0.045); }
     .theme-light .tonal-surface { background: #ffffff; border: 1px solid rgba(16, 18, 23, 0.07); }
 
-    /* Crisp 1px Horizontal Architectural Rule (Composition 03 Swiss Hairline) */
+    /* Crisp 1px Horizontal Architectural Rule & Divider Variants */
     .h-hairline {
       height: 1px;
       width: 100%;
     }
-    .theme-dark .h-hairline { background: rgba(255, 255, 255, 0.11); }
-    .theme-light .h-hairline { background: rgba(16, 18, 23, 0.11); }
+    .theme-dark .h-hairline { background: rgba(255, 255, 255, 0.10); }
+    .theme-light .h-hairline { background: rgba(16, 18, 23, 0.10); }
+
+    .div-taper {
+      height: 1px;
+      width: 100%;
+    }
+    .theme-dark .div-taper { background: linear-gradient(90deg, transparent, rgba(244, 245, 247, 0.22), transparent); }
+    .theme-light .div-taper { background: linear-gradient(90deg, transparent, rgba(16, 18, 23, 0.20), transparent); }
+
+    .div-short {
+      height: 1px;
+      width: 56px;
+      border-radius: 999px;
+    }
+    .theme-dark .div-short { background: rgba(244, 245, 247, 0.22); }
+    .theme-light .div-short { background: rgba(16, 18, 23, 0.20); }
+
+    .div-pill {
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .theme-dark .div-pill { background: #13151b; color: rgba(244, 245, 247, 0.48); }
+    .theme-light .div-pill { background: #eaecf0; color: rgba(16, 18, 23, 0.48); }
+
+    .div-variant {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      animation: fadeRise 260ms var(--spring-glide);
+    }
+    .div-variant.is-on { display: flex; }
 
     /* LOCKED SPATIAL TYPE + 3 REAL-TIMING SETUP FLOWS */
     .sp-substep {
@@ -1011,20 +1045,23 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat Sign-In Variation Switcher (top-left) -->
+      <!-- Floating Flat Divider Switcher for Locked Pure Center Sign-In (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectSignInLayout(0)" id="siBtn0" class="dir-pill is-on px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Pure Center
+          <button onclick="selectDivider(0)" id="divBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Hairline · or
           </button>
-          <button onclick="selectSignInLayout(1)" id="siBtn1" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Spatial Left
+          <button onclick="selectDivider(1)" id="divBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Tapered Fade
           </button>
-          <button onclick="selectSignInLayout(2)" id="siBtn2" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Concentric Pillar
+          <button onclick="selectDivider(2)" id="divBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Short Rule
           </button>
-          <button onclick="selectSignInLayout(3)" id="siBtn3" class="dir-pill px-3.5 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Swiss Inline
+          <button onclick="selectDivider(3)" id="divBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            04 Pure Type
+          </button>
+          <button onclick="selectDivider(4)" id="divBtn4" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            05 Soft Pill
           </button>
         </div>
         <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full flow from Welcome (R)">
@@ -1059,129 +1096,64 @@
               </div>
             </div>
 
-            <!-- Beat 1: VERTICAL QR-FIRST STEAM SIGN-IN (4 CLEAN VARIATIONS) -->
-            <div id="c3Phase2" class="phase-pane is-on flex items-center">
+            <!-- Beat 1: PURE CENTER SIGN IN WITH STEAM + 5 DIVIDER ITERATIONS -->
+            <div id="c3Phase2" class="phase-pane is-on flex items-center justify-center">
+              <div class="w-full max-w-[344px] mx-auto flex flex-col items-center">
+                <h2 class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none text-center mb-6">
+                  Sign in with Steam
+                </h2>
 
-              <!-- ============================================================ -->
-              <!-- 01 PURE CENTER (Apple Optical Vertical Symmetry - Zero Box)  -->
-              <!-- ============================================================ -->
-              <div id="siLayout0" class="signin-layout is-on">
-                <div class="max-w-[340px] mx-auto flex flex-col items-center space-y-6">
-                  <h2 class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none text-center">
-                    Sign in with Steam
-                  </h2>
+                <!-- Locked 01 Liquid Ceramic QR (Click simulates Steam Mobile scan) -->
+                <button onclick="handleSteamApproved()" class="qr-tile w-[176px] h-[176px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
+                  <div class="qr-mount w-full h-full"></div>
+                </button>
 
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[174px] h-[174px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
-                    <div class="qr-mount w-full h-full"></div>
-                  </button>
-
-                  <div class="w-full space-y-3 pt-1">
-                    <input id="si0User" type="text" placeholder="Account name" class="sp-tonal-input" autocomplete="off" />
-                    <div class="relative flex items-center">
-                      <input id="si0Pass" type="password" placeholder="Password" class="sp-tonal-input pr-16" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
-                    </div>
+                <!-- 5 Flat Divider Iterations Between QR & Credentials -->
+                <div class="w-full h-11 flex items-center justify-center my-1.5">
+                  <!-- 01 Hairline + or -->
+                  <div id="divVar0" class="div-variant is-on gap-3.5">
+                    <div class="h-hairline flex-1"></div>
+                    <span class="text-[11px] font-medium muted opacity-75 tracking-[0.04em]">or</span>
+                    <div class="h-hairline flex-1"></div>
                   </div>
 
-                  <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                    Sign in
-                  </button>
+                  <!-- 02 Tapered Fade (Silk Center Gradient, Zero Text) -->
+                  <div id="divVar1" class="div-variant">
+                    <div class="div-taper"></div>
+                  </div>
+
+                  <!-- 03 Short Rule (Dieter Rams Centered Architectural Hairline) -->
+                  <div id="divVar2" class="div-variant">
+                    <div class="div-short"></div>
+                  </div>
+
+                  <!-- 04 Pure Type (Zero Line, Whisper Editorial Copy) -->
+                  <div id="divVar3" class="div-variant">
+                    <span class="text-xs font-medium muted opacity-70 tracking-[0.01em]">or sign in with password</span>
+                  </div>
+
+                  <!-- 05 Soft Pill (Hairline + Rounded Tonal Capsule) -->
+                  <div id="divVar4" class="div-variant relative">
+                    <div class="h-hairline absolute inset-x-0"></div>
+                    <span class="div-pill relative z-10">or</span>
+                  </div>
                 </div>
-              </div>
 
-              <!-- ============================================================ -->
-              <!-- 02 SPATIAL LEFT (Exact Twin of Locked Beat 0 Left Margin)    -->
-              <!-- ============================================================ -->
-              <div id="siLayout1" class="signin-layout">
-                <div class="max-w-[380px] flex flex-col items-start space-y-6">
-                  <h2 class="text-[38px] sm:text-[46px] font-semibold tracking-[-0.042em] leading-[1.0]">
-                    Sign in <span class="muted">with Steam.</span>
-                  </h2>
-
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[158px] h-[158px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
-                    <div class="qr-mount w-full h-full"></div>
-                  </button>
-
-                  <div class="w-full space-y-4">
-                    <input id="si1User" type="text" placeholder="Account name" class="sp-input" autocomplete="off" />
-                    <div class="relative flex items-center">
-                      <input id="si1Pass" type="password" placeholder="Password" class="sp-input pr-14" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si1Pass', this)" class="absolute right-0 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="pt-1">
-                    <button onclick="handleSteamApproved()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                      Sign in
+                <!-- Stacked Credentials + Sign In -->
+                <div class="w-full space-y-3">
+                  <input id="si0User" type="text" placeholder="Account name" class="sp-tonal-input" autocomplete="off" />
+                  <div class="relative flex items-center">
+                    <input id="si0Pass" type="password" placeholder="Password" class="sp-tonal-input pr-16" autocomplete="off" />
+                    <button type="button" onclick="togglePassVis('si0Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
+                      Show
                     </button>
                   </div>
                 </div>
+
+                <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 mt-4 rounded-full text-[15px] font-semibold cursor-pointer">
+                  Sign in
+                </button>
               </div>
-
-              <!-- ============================================================ -->
-              <!-- 03 CONCENTRIC PILLAR (Single Soft Rounded Flat Sheet)        -->
-              <!-- ============================================================ -->
-              <div id="siLayout2" class="signin-layout">
-                <div class="tonal-surface max-w-[392px] mx-auto rounded-[36px] p-8 flex flex-col items-center space-y-6">
-                  <h2 class="text-[24px] sm:text-[26px] font-semibold tracking-[-0.032em] leading-none text-center">
-                    Sign in with Steam
-                  </h2>
-
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[166px] h-[166px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
-                    <div class="qr-mount w-full h-full"></div>
-                  </button>
-
-                  <div class="h-hairline"></div>
-
-                  <div class="w-full space-y-2.5">
-                    <input id="si2User" type="text" placeholder="Account name" class="sp-tonal-input !rounded-[16px]" autocomplete="off" />
-                    <div class="relative flex items-center">
-                      <input id="si2Pass" type="password" placeholder="Password" class="sp-tonal-input !rounded-[16px] pr-16" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si2Pass', this)" class="absolute right-4 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
-                    </div>
-                  </div>
-
-                  <button onclick="handleSteamApproved()" class="tactile cta-solid w-full py-3.5 rounded-[18px] text-[15px] font-semibold cursor-pointer">
-                    Sign in
-                  </button>
-                </div>
-              </div>
-
-              <!-- ============================================================ -->
-              <!-- 04 SWISS INLINE (Hero QR + Side-by-Side Hairline Fields)     -->
-              <!-- ============================================================ -->
-              <div id="siLayout3" class="signin-layout">
-                <div class="max-w-[480px] mx-auto flex flex-col items-center space-y-7">
-                  <h2 class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] leading-none text-center">
-                    Sign in with Steam
-                  </h2>
-
-                  <button onclick="handleSteamApproved()" class="qr-tile w-[184px] h-[184px] cursor-pointer block" title="Scan with Steam Mobile (click to simulate)">
-                    <div class="qr-mount w-full h-full"></div>
-                  </button>
-
-                  <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
-                    <input id="si3User" type="text" placeholder="Account name" class="sp-input" autocomplete="off" />
-                    <div class="relative flex items-center">
-                      <input id="si3Pass" type="password" placeholder="Password" class="sp-input pr-12" autocomplete="off" />
-                      <button type="button" onclick="togglePassVis('si3Pass', this)" class="absolute right-0 text-xs font-medium muted hover:opacity-100 cursor-pointer py-2">
-                        Show
-                      </button>
-                    </div>
-                  </div>
-
-                  <button onclick="handleSteamApproved()" class="tactile cta-solid px-10 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                    Sign in
-                  </button>
-                </div>
-              </div>
-
             </div>
 
             <!-- Beat 2 (Parallel Catch-Up): Shown ONLY if user signs in faster than 17.1s background setup -->
@@ -1449,7 +1421,7 @@
     let activeLogoIdx = 1; // Locked: Subtle Two-Tone
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
-    let activeSignInLayout = 0; // 0: Pure Center, 1: Spatial Left, 2: Concentric Pillar, 3: Swiss Inline
+    let activeDivider = 0; // 0: Hairline · or, 1: Tapered Fade, 2: Short Rule, 3: Pure Type, 4: Soft Pill
     let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
     let c3RafId = null;
     let bgRafId = null;
@@ -2036,8 +2008,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectSignInLayout((activeSignInLayout + 1) % 4);
-        if (e.key === "ArrowLeft") selectSignInLayout((activeSignInLayout + 3) % 4);
+        if (e.key === "ArrowRight") selectDivider((activeDivider + 1) % 5);
+        if (e.key === "ArrowLeft") selectDivider((activeDivider + 4) % 5);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2106,11 +2078,11 @@
       btn.textContent = isPass ? "Hide" : "Show";
     }
 
-    function selectSignInLayout(idx) {
-      activeSignInLayout = idx;
-      [0, 1, 2, 3].forEach(i => {
-        document.getElementById("siLayout" + i).classList.toggle("is-on", i === idx);
-        const btn = document.getElementById("siBtn" + i);
+    function selectDivider(idx) {
+      activeDivider = idx;
+      [0, 1, 2, 3, 4].forEach(i => {
+        document.getElementById("divVar" + i).classList.toggle("is-on", i === idx);
+        const btn = document.getElementById("divBtn" + i);
         btn.classList.toggle("is-on", i === idx);
         btn.classList.toggle("muted", i !== idx);
       });
