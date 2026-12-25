@@ -731,6 +731,93 @@
       pointer-events: none;
     }
 
+    /* Early Sign-In Progress (4 Pure Flat 2D Layout Iterations) */
+    .catch-layout {
+      display: none;
+      width: 100%;
+      animation: fadeRise 380ms var(--spring-glide);
+    }
+    .catch-layout.is-on { display: block; }
+
+    /* 02 Centered Orbit: Pure Flat Thin Progress Ring Around Round SteaMetal Icon */
+    .orbit-track { stroke: currentColor; opacity: 0.12; }
+    .orbit-arc {
+      stroke: currentColor;
+      stroke-linecap: round;
+      transition: opacity 260ms ease;
+    }
+    .orbit-icon-wrap {
+      transition: transform 520ms var(--spring-glide);
+    }
+    .orbit-stage.is-complete .orbit-icon-wrap {
+      transform: scale(1.045);
+    }
+
+    /* 04 Editorial Steps: Quiet Vertical Checklist with Active Inline Hairline */
+    .ed-step-row {
+      transition: opacity 340ms ease, transform 420ms var(--spring-glide);
+    }
+    .ed-step-row.is-pending { opacity: 0.30; }
+    .ed-step-row.is-active { opacity: 1; }
+    .ed-step-row.is-done { opacity: 0.72; }
+
+    .ed-step-icon {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ed-ring-idle {
+      opacity: 0.28;
+      transition: opacity 260ms ease;
+    }
+    .ed-step-row.is-active .ed-ring-idle,
+    .ed-step-row.is-done .ed-ring-idle { opacity: 0; }
+
+    .ed-ring-spin {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+    .ed-step-row.is-active .ed-ring-spin {
+      opacity: 1;
+      animation: edSpin 1.35s linear infinite;
+    }
+    @keyframes edSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ed-check-svg {
+      position: absolute;
+      inset: 0;
+    }
+    .ed-step-row .sp-check-path {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      transition: stroke-dashoffset 440ms var(--spring-glide);
+    }
+    .ed-step-row.is-done .sp-check-path {
+      stroke-dashoffset: 0;
+    }
+
+    .ed-inline-track {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transition: max-height 380ms var(--spring-glide), opacity 280ms ease, margin-top 380ms var(--spring-glide);
+    }
+    .ed-step-row.is-active .ed-inline-track {
+      max-height: 12px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
     /* Bottom Flat Hairline Step Indicator (Zero dots, zero boxes) */
     .sp-seg {
       height: 2px;
@@ -1190,11 +1277,8 @@
               </div>
 
               <div class="pt-2">
-                <button onclick="enterOnboarding()" class="tactile btn-chev cta-solid pl-6 pr-5 py-3 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                <button onclick="enterSignInPreview()" class="tactile cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center">
                   <span>Test in Sign In</span>
-                  <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
                 </button>
               </div>
             </div>
@@ -1233,13 +1317,19 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Clean Preview Controls (top-left) -->
+      <!-- Early Sign-In Progress Switcher + Flow Preview Controls (top-left) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
-        <button onclick="previewDoneAnim()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 89% -> 100% -> Ring Draw -> Thugalgal dissolve">
-          Test 100%
+        <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+          <button id="catBtn0" onclick="selectCatchLayout(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">01 Spatial</button>
+          <button id="catBtn1" onclick="selectCatchLayout(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">02 Orbit</button>
+          <button id="catBtn2" onclick="selectCatchLayout(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">03 Horizon</button>
+          <button id="catBtn3" onclick="selectCatchLayout(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">04 Steps</button>
+        </div>
+        <button onclick="previewCatchupScreen()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Replay Early Sign-In Progress (38% to 100%)">
+          Replay
         </button>
-        <button onclick="replayFromWelcome()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full locked flow from Welcome (R)">
-          From Welcome
+        <button onclick="replayFromWelcome()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play complete flow from Welcome">
+          Full Flow
         </button>
       </div>
 
@@ -1271,7 +1361,7 @@
             </div>
 
             <!-- Beat 1: LOCKED PURE CENTER SIGN IN WITH STEAM (Short Rule + Hairline 'or') -->
-            <div id="c3Phase2" class="phase-pane is-on flex items-center justify-center">
+            <div id="c3Phase2" class="phase-pane flex items-center justify-center">
               <div class="w-full max-w-[344px] mx-auto flex flex-col items-center">
                 <h2 class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none text-center mb-6">
                   Sign in with Steam.
@@ -1307,53 +1397,232 @@
             </div>
 
             <!-- Beat 2 (Parallel Catch-Up): Shown ONLY if user signs in faster than 17.1s background setup -->
-            <div id="c3PhaseCatchup" class="phase-pane flex flex-col justify-center space-y-8">
-              <div class="inline-flex items-center gap-2 text-xs font-medium muted is-checked">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                  <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>Signed in to Steam</span>
+            <div id="c3PhaseCatchup" class="phase-pane is-on flex flex-col justify-center">
+
+              <!-- ============================================================ -->
+              <!-- LAYOUT 01: SPATIAL NUMERAL (Hero Tabular Numeral + 3-Step)    -->
+              <!-- ============================================================ -->
+              <div id="catchLayout0" class="catch-layout is-on">
+                <div class="space-y-8">
+                  <div class="inline-flex items-center gap-2 text-xs font-medium muted is-checked">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Signed in to Steam</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="flex items-baseline gap-1.5">
+                      <span id="c3CatchPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">38</span>
+                      <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
+                    </div>
+                    <div class="text-right space-y-1 pb-2">
+                      <p id="c3CatchStatus" class="text-[17px] sm:text-[19px] font-medium">Finishing Metal setup</p>
+                      <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~8s remaining</p>
+                    </div>
+                  </div>
+
+                  <div class="hair-track w-full">
+                    <div id="c3CatchBar" class="hair-fill is-live-raf is-working"></div>
+                  </div>
+
+                  <!-- Borderless 3-Step Horizontal Typographic Index -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
+                    <div id="c3CatchStep0" class="sp-substep">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="muted tabular-nums text-xs">01</span>
+                      <span>Metal runtime</span>
+                    </div>
+                    <div id="c3CatchStep1" class="sp-substep">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="muted tabular-nums text-xs">02</span>
+                      <span>Controller input</span>
+                    </div>
+                    <div id="c3CatchStep2" class="sp-substep">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                        <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="muted tabular-nums text-xs">03</span>
+                      <span>Steam library</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div class="flex flex-wrap items-end justify-between gap-6">
-                <div class="flex items-baseline gap-1.5">
-                  <span id="c3CatchPct" class="text-[84px] sm:text-[116px] font-semibold tracking-[-0.055em] tabular-nums leading-none">00</span>
-                  <span class="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] muted leading-none pb-2">%</span>
-                </div>
-                <div class="text-right space-y-1 pb-2">
-                  <p id="c3CatchStatus" class="text-[17px] sm:text-[19px] font-medium">Finishing Metal setup</p>
-                  <p id="c3CatchMeta" class="text-xs font-medium muted tabular-nums">~12s remaining</p>
+              <!-- ============================================================ -->
+              <!-- LAYOUT 02: CENTERED ORBIT (Round SteaMetal Mark + Thin Ring)  -->
+              <!-- ============================================================ -->
+              <div id="catchLayout1" class="catch-layout">
+                <div id="catOrbitStage" class="orbit-stage w-full max-w-[344px] mx-auto flex flex-col items-center text-center">
+                  <div class="relative w-[132px] h-[132px] flex items-center justify-center mb-7">
+                    <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 132 132" fill="none">
+                      <circle class="orbit-track" cx="66" cy="66" r="61" stroke-width="1.8"/>
+                      <circle id="catOrbitArc" class="orbit-arc" cx="66" cy="66" r="61" stroke-width="2" stroke-dasharray="383.27" stroke-dashoffset="383.27"/>
+                    </svg>
+                    <div class="orbit-icon-wrap w-[84px] h-[84px] rounded-full overflow-hidden">
+                      <div id="catOrbitIcon" class="w-full h-full"></div>
+                    </div>
+                  </div>
+
+                  <h2 id="catOrbitTitle" class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none mb-2.5">
+                    Finishing setup.
+                  </h2>
+                  <p id="catOrbitMeta" class="text-[14px] font-medium muted tabular-nums">
+                    Preparing Metal · 38% · ~8s left
+                  </p>
+
+                  <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-70 mt-7 is-checked">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Signed in to Steam</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="hair-track w-full">
-                <div id="c3CatchBar" class="hair-fill is-live-raf is-working"></div>
+              <!-- ============================================================ -->
+              <!-- LAYOUT 03: PURE HORIZON (Gallery-Quiet Single Hairline)       -->
+              <!-- ============================================================ -->
+              <div id="catchLayout2" class="catch-layout">
+                <div class="w-full max-w-[384px] mx-auto flex flex-col">
+                  <div class="inline-flex items-center gap-1.5 text-xs font-medium muted opacity-75 mb-4 is-checked">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Signed in to Steam</span>
+                  </div>
+
+                  <h2 id="catHorizTitle" class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] leading-tight mb-6">
+                    Preparing Metal.
+                  </h2>
+
+                  <div class="hair-track w-full">
+                    <div id="catHorizBar" class="hair-fill is-live-raf is-working"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-xs font-medium muted mt-3 tabular-nums">
+                    <span id="catHorizSub">~8s remaining</span>
+                    <span id="catHorizPct">38%</span>
+                  </div>
+                </div>
               </div>
 
-              <!-- Borderless 3-Step Horizontal Typographic Index -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1 text-sm font-medium">
-                <div id="c3CatchStep0" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span class="muted tabular-nums text-xs">01</span>
-                  <span>Metal runtime</span>
-                </div>
-                <div id="c3CatchStep1" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span class="muted tabular-nums text-xs">02</span>
-                  <span>Controller input</span>
-                </div>
-                <div id="c3CatchStep2" class="sp-substep">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="shrink-0">
-                    <path class="sp-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span class="muted tabular-nums text-xs">03</span>
-                  <span>Steam library</span>
+              <!-- ============================================================ -->
+              <!-- LAYOUT 04: EDITORIAL STEPS (Checked Steam + Inline Hairline)  -->
+              <!-- ============================================================ -->
+              <div id="catchLayout3" class="catch-layout">
+                <div class="w-full max-w-[368px] mx-auto">
+                  <div class="flex items-baseline justify-between gap-4 mb-8">
+                    <h2 id="catStepsTitle" class="text-[30px] sm:text-[34px] font-semibold tracking-[-0.038em] leading-none">
+                      Almost ready.
+                    </h2>
+                    <span id="catStepsEta" class="text-xs font-medium muted tabular-nums">~8s left</span>
+                  </div>
+
+                  <div class="space-y-5">
+                    <!-- Step 0: Steam Account (Already Done on Entry!) -->
+                    <div class="ed-step-row is-done">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                          <span class="ed-step-icon">
+                            <svg class="ed-check-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path class="sp-check-path" d="M5 12.8l4.5 4.5L19 7.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </span>
+                          <span class="text-[15px] font-medium">Steam account</span>
+                        </div>
+                        <span class="text-xs font-medium muted">Signed in</span>
+                      </div>
+                    </div>
+
+                    <!-- Step 1: Metal runtime -->
+                    <div id="edStep0" class="ed-step-row is-active">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                          <span class="ed-step-icon">
+                            <svg class="ed-ring-idle" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            <svg class="ed-ring-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.6"/>
+                              <path d="M12 4a8 8 0 0 1 7.6 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            <svg class="ed-check-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path class="sp-check-path" d="M5 12.8l4.5 4.5L19 7.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </span>
+                          <span class="text-[15px] font-medium">Metal runtime</span>
+                        </div>
+                        <span id="edStepPct0" class="text-xs font-medium muted tabular-nums">38%</span>
+                      </div>
+                      <div class="ed-inline-track pl-[32px]">
+                        <div class="hair-track w-full">
+                          <div id="edStepBar0" class="hair-fill is-live-raf is-working"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Step 2: Controller input -->
+                    <div id="edStep1" class="ed-step-row is-pending">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                          <span class="ed-step-icon">
+                            <svg class="ed-ring-idle" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            <svg class="ed-ring-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.6"/>
+                              <path d="M12 4a8 8 0 0 1 7.6 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            <svg class="ed-check-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path class="sp-check-path" d="M5 12.8l4.5 4.5L19 7.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </span>
+                          <span class="text-[15px] font-medium">Controller input</span>
+                        </div>
+                        <span id="edStepPct1" class="text-xs font-medium muted tabular-nums"></span>
+                      </div>
+                      <div class="ed-inline-track pl-[32px]">
+                        <div class="hair-track w-full">
+                          <div id="edStepBar1" class="hair-fill is-live-raf is-working"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Step 3: Steam library -->
+                    <div id="edStep2" class="ed-step-row is-pending">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                          <span class="ed-step-icon">
+                            <svg class="ed-ring-idle" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            <svg class="ed-ring-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.6"/>
+                              <path d="M12 4a8 8 0 0 1 7.6 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            <svg class="ed-check-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path class="sp-check-path" d="M5 12.8l4.5 4.5L19 7.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </span>
+                          <span class="text-[15px] font-medium">Steam library</span>
+                        </div>
+                        <span id="edStepPct2" class="text-xs font-medium muted tabular-nums"></span>
+                      </div>
+                      <div class="ed-inline-track pl-[32px]">
+                        <div class="hair-track w-full">
+                          <div id="edStepBar2" class="hair-fill is-live-raf is-working"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
+
             </div>
 
             <!-- Beat 3: Serene Flat Connected Confirmation Micro-Beat -->
@@ -1377,8 +1646,8 @@
               <button onclick="startParallelSignIn()" id="c3Seg2" class="sp-seg is-current" aria-label="Sign in"></button>
             </div>
 
-            <!-- Quiet Background Setup Bar (Locked: 100% -> Ring Draw -> Thugalgal Micro-Particle Dissolve) -->
-            <div id="c3BgBarWrap" class="bg-rail is-visible w-full sm:w-64 h-[30px] flex items-center">
+            <!-- Quiet Background Setup Bar (Locked: 100% to Ring Draw to Thugalgal Micro-Particle Dissolve) -->
+            <div id="c3BgBarWrap" class="bg-rail w-full sm:w-64 h-[30px] flex items-center">
               <div class="bg-rail-progress w-full space-y-1.5">
                 <div class="flex items-center justify-between text-xs font-medium muted">
                   <span id="c3BgText">Preparing Metal</span>
@@ -1578,7 +1847,9 @@
     let zoomScale = 1.07; // Locked: 1.07x pure round
     let useDiscFill = true; // Locked: Filled Disc
     let thugalRafId = null;
-    let c3CurrentPhase = 2; // 0: Welcome, 2: Unified Sign In, 2.5: Catch-Up, 3: Connected
+    let c3CurrentPhase = 2.5; // 0: Welcome, 2: Unified Sign In, 2.5: Early Sign-In Catch-Up, 3: Connected
+    let activeCatchLayout = 0; // 0: Spatial Numeral, 1: Centered Orbit, 2: Pure Horizon, 3: Editorial Steps
+    let catchPreviewMode = true; // True during isolated preview so 100% stays visible instead of snapping to Home
     let c3RafId = null;
     let bgRafId = null;
     let bgProgress = 0; // 0..100 for 17.1s background parallel setup
@@ -2086,6 +2357,8 @@
         document.getElementById("scale18").innerHTML = renderGlyphSVG("s18");
         document.getElementById("dockLiveSteaMetal").innerHTML = renderIconSVG(l, "dock", false);
         document.getElementById("c3Icon").innerHTML = renderIconSVG(l, "c3i", true);
+        const orbitEl = document.getElementById("catOrbitIcon");
+        if (orbitEl) orbitEl.innerHTML = renderIconSVG(l, "catorb", true);
         document.getElementById("homeTopIcon").innerHTML = renderIconSVG(l, "home", false);
 
         document.getElementById("logoIndexLabel").textContent = `Palette ${l.index} of 05 · Detached Vector Mark`;
@@ -2164,7 +2437,14 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "r" || e.key === "R") replayFromWelcome();
+        if (e.key === "1") selectCatchLayout(0);
+        if (e.key === "2") selectCatchLayout(1);
+        if (e.key === "3") selectCatchLayout(2);
+        if (e.key === "4") selectCatchLayout(3);
+        if (e.key === "r" || e.key === "R") {
+          if (c3CurrentPhase === 2.5 && catchPreviewMode) previewCatchupScreen();
+          else replayFromWelcome();
+        }
         if (e.key === "t" || e.key === "T") previewDoneAnim();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2420,7 +2700,166 @@
     }
 
     function previewDoneAnim() {
+      catchPreviewMode = false;
       startParallelSignIn(15700);
+    }
+
+    // =========================================================================
+    // EARLY SIGN-IN PROGRESS SCREEN (4 PURE FLAT 2D ITERATIONS)
+    // =========================================================================
+    const ORBIT_CIRC = 2 * Math.PI * 61; // 383.274
+
+    function syncCatchLayoutButtons() {
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById("catBtn" + i);
+        const pane = document.getElementById("catchLayout" + i);
+        const on = i === activeCatchLayout;
+        if (btn) {
+          btn.classList.toggle("is-on", on);
+          btn.classList.toggle("muted", !on);
+        }
+        if (pane) pane.classList.toggle("is-on", on);
+      });
+    }
+
+    function selectCatchLayout(idx) {
+      activeCatchLayout = idx;
+      syncCatchLayoutButtons();
+      if (c3CurrentPhase === 2.5 && !catchPreviewMode) {
+        // Already inside live Full Flow catch-up: just hot-swap the layout live without resetting timer!
+        return;
+      }
+      previewCatchupScreen();
+    }
+
+    function updateCatchUpUI(pct, stage, label, remSec, done) {
+      const pInt = Math.round(pct);
+      const pctStr = String(pInt).padStart(2, "0");
+
+      // Layout 01: Spatial Numeral
+      const catchPct = document.getElementById("c3CatchPct");
+      const catchBar = document.getElementById("c3CatchBar");
+      const catchStatus = document.getElementById("c3CatchStatus");
+      const catchMeta = document.getElementById("c3CatchMeta");
+      const cs0 = document.getElementById("c3CatchStep0");
+      const cs1 = document.getElementById("c3CatchStep1");
+      const cs2 = document.getElementById("c3CatchStep2");
+
+      if (catchPct) catchPct.textContent = pctStr;
+      if (catchBar) {
+        catchBar.style.width = pct.toFixed(2) + "%";
+        catchBar.classList.toggle("is-working", !done);
+      }
+      if (catchStatus) catchStatus.textContent = done ? "Ready." : (stage === 0 ? "Finishing Metal setup" : label);
+      if (catchMeta) catchMeta.textContent = done ? "Complete" : `~${remSec}s remaining`;
+
+      if (cs0 && cs1 && cs2) {
+        [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
+        if (stage >= 0) cs0.classList.add("is-active");
+        if (stage >= 1) { cs0.classList.add("is-done"); cs1.classList.add("is-active"); }
+        if (stage >= 2) { cs1.classList.add("is-done"); cs2.classList.add("is-active"); }
+        if (stage >= 3 || done) { cs0.classList.add("is-done"); cs1.classList.add("is-done"); cs2.classList.add("is-done"); }
+      }
+
+      // Layout 02: Centered Orbit
+      const orbitArc = document.getElementById("catOrbitArc");
+      const orbitStage = document.getElementById("catOrbitStage");
+      const orbitTitle = document.getElementById("catOrbitTitle");
+      const orbitMeta = document.getElementById("catOrbitMeta");
+      if (orbitArc) {
+        const dashOff = ORBIT_CIRC * (1 - pct / 100);
+        orbitArc.setAttribute("stroke-dashoffset", dashOff.toFixed(2));
+      }
+      if (orbitStage) orbitStage.classList.toggle("is-complete", done);
+      if (orbitTitle) orbitTitle.textContent = done ? "Ready." : "Finishing setup.";
+      if (orbitMeta) orbitMeta.textContent = done ? "Metal ready · Opening library" : `${label} · ${pInt}% · ~${remSec}s left`;
+
+      // Layout 03: Pure Horizon
+      const horizTitle = document.getElementById("catHorizTitle");
+      const horizBar = document.getElementById("catHorizBar");
+      const horizSub = document.getElementById("catHorizSub");
+      const horizPct = document.getElementById("catHorizPct");
+      if (horizTitle) horizTitle.textContent = done ? "Ready." : `${label}.`;
+      if (horizBar) {
+        horizBar.style.width = pct.toFixed(2) + "%";
+        horizBar.classList.toggle("is-working", !done);
+      }
+      if (horizSub) horizSub.textContent = done ? "Apple Silicon · Metal" : `~${remSec}s remaining`;
+      if (horizPct) horizPct.textContent = `${pInt}%`;
+
+      // Layout 04: Editorial Steps (Smooth per-step progress mapping)
+      const stepsTitle = document.getElementById("catStepsTitle");
+      const stepsEta = document.getElementById("catStepsEta");
+      if (stepsTitle) stepsTitle.textContent = done ? "Ready." : "Almost ready.";
+      if (stepsEta) stepsEta.textContent = done ? "Complete" : `~${remSec}s left`;
+
+      // Split visual sub-progress cleanly across steps (0..78% Metal, 78..92% Controllers, 92..100% Library)
+      const ranges = [[0, 78], [78, 92], [92, 100]];
+      ranges.forEach(([lo, hi], i) => {
+        const row = document.getElementById("edStep" + i);
+        const pctEl = document.getElementById("edStepPct" + i);
+        const barEl = document.getElementById("edStepBar" + i);
+        if (!row) return;
+        const isDone = done || pct >= hi;
+        const isActive = !isDone && pct >= lo && (i === 0 || pct >= ranges[i - 1][1]);
+        row.classList.toggle("is-done", isDone);
+        row.classList.toggle("is-active", isActive);
+        row.classList.toggle("is-pending", !isDone && !isActive);
+
+        if (isActive) {
+          const localPct = Math.max(0, Math.min(99, ((pct - lo) / (hi - lo)) * 100));
+          if (pctEl) pctEl.textContent = `${Math.round(localPct)}%`;
+          if (barEl) barEl.style.width = localPct.toFixed(1) + "%";
+        } else if (isDone) {
+          if (pctEl) pctEl.textContent = "Done";
+          if (barEl) barEl.style.width = "100%";
+        } else {
+          if (pctEl) pctEl.textContent = "";
+          if (barEl) barEl.style.width = "0%";
+        }
+      });
+    }
+
+    // Isolated Early Sign-In Progress Preview: Starts smoothly at realistic 38% -> 100% (~6.4s)
+    // Stays gracefully at 100% ("Ready.") so you can inspect & compare all 4 layouts cleanly!
+    function previewCatchupScreen() {
+      clearTimers();
+      catchPreviewMode = true;
+      bgDone = false;
+      steamSignedIn = true;
+      syncCatchLayoutButtons();
+      setSpatialPhase(2.5);
+
+      const startPct = 38;
+      const previewDur = 6400; // Realistic remaining seconds after early sign-in
+      const startTime = performance.now();
+
+      function tickPreview(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / previewDur);
+        // Smooth Apple-like ease-out with authentic final stage pacing
+        const eased = 1 - Math.pow(1 - t, 1.42);
+        const pct = startPct + (100 - startPct) * eased;
+        const remSec = Math.max(0, Math.ceil((previewDur - elapsed) / 1000));
+
+        let stage = 0;
+        let label = "Preparing Metal";
+        if (pct >= 78 && pct < 92) { stage = 1; label = "Mapping controllers"; }
+        else if (pct >= 92 && pct < 100) { stage = 2; label = "Linking Steam"; }
+        else if (t >= 1) { stage = 3; label = "Ready"; }
+
+        bgProgress = pct;
+        updateCatchUpUI(Math.min(100, pct), stage, label, remSec, t >= 1);
+
+        if (t < 1) {
+          bgRafId = requestAnimationFrame(tickPreview);
+        } else {
+          bgRafId = null;
+          bgDone = true;
+        }
+      }
+
+      bgRafId = requestAnimationFrame(tickPreview);
     }
 
     // Real M4 17.1s cold-setup asymptotic curve (wineboot 16.77s + regedit 0.23s + DXMT 0.08s)
@@ -2438,14 +2877,15 @@
       const remSec = Math.max(0, Math.ceil((total - elapsedMs) / 1000));
       let stage = 0;
       let label = "Preparing Metal";
-      if (t >= 0.96 && t < 0.985) { stage = 1; label = "Mapping controllers"; }
-      else if (t >= 0.985 && t < 1) { stage = 2; label = "Linking Steam"; }
+      if (pct >= 78 && pct < 92) { stage = 1; label = "Mapping controllers"; }
+      else if (pct >= 92 && pct < 100) { stage = 2; label = "Linking Steam"; }
       else if (t >= 1) { stage = 3; label = "Ready"; }
       return { pct: Math.min(100, pct), stage, label, remSec, done: t >= 1 };
     }
 
     function replayFromWelcome() {
       clearTimers();
+      catchPreviewMode = false;
       bgProgress = 0;
       bgDone = false;
       steamSignedIn = false;
@@ -2461,6 +2901,7 @@
 
     function startParallelSignIn(initialElapsedMs = 0) {
       clearTimers();
+      catchPreviewMode = false;
       bgProgress = 0;
       bgDone = false;
       steamSignedIn = false;
@@ -2471,15 +2912,7 @@
       const bgBar = document.getElementById("c3BgBar");
       const bgPct = document.getElementById("c3BgPct");
       const bgText = document.getElementById("c3BgText");
-      const catchPct = document.getElementById("c3CatchPct");
-      const catchBar = document.getElementById("c3CatchBar");
-      const catchStatus = document.getElementById("c3CatchStatus");
-      const catchMeta = document.getElementById("c3CatchMeta");
-      const cs0 = document.getElementById("c3CatchStep0");
-      const cs1 = document.getElementById("c3CatchStep1");
-      const cs2 = document.getElementById("c3CatchStep2");
 
-      [cs0, cs1, cs2].forEach(el => el.classList.remove("is-active", "is-done"));
       bgWrap.classList.remove("is-ticking", "is-dissolving");
       bgWrap.classList.add("is-visible");
       void bgWrap.offsetWidth;
@@ -2488,13 +2921,6 @@
       bgPct.textContent = "0%";
       bgText.textContent = "Preparing Metal";
 
-      function syncCatchSteps(stage) {
-        if (stage >= 0) cs0.classList.add("is-active");
-        if (stage >= 1) { cs0.classList.add("is-done"); cs1.classList.add("is-active"); }
-        if (stage >= 2) { cs1.classList.add("is-done"); cs2.classList.add("is-active"); }
-        if (stage >= 3) { cs2.classList.add("is-done"); }
-      }
-
       function tickBg(now) {
         const st = localM4Curve(now - startTime);
         bgProgress = st.pct;
@@ -2502,7 +2928,6 @@
 
         bgBar.style.width = st.pct.toFixed(2) + "%";
         bgPct.textContent = pInt + "%";
-        syncCatchSteps(st.stage);
 
         if (st.done) {
           bgBar.classList.remove("is-working");
@@ -2513,19 +2938,12 @@
             bgWrap.classList.add("is-dissolving");
             runThugalgalDissolve();
           }, 760));
-        } else if (st.stage === 1) {
-          bgText.textContent = "Mapping controllers";
-        } else if (st.stage === 2) {
-          bgText.textContent = "Linking Steam";
         } else {
-          bgText.textContent = "Preparing Metal";
+          bgText.textContent = st.label;
         }
 
         if (steamSignedIn && c3CurrentPhase === 2.5) {
-          catchPct.textContent = String(pInt).padStart(2, "0");
-          catchBar.style.width = st.pct.toFixed(2) + "%";
-          catchStatus.textContent = st.done ? "Ready" : (st.stage === 0 ? "Finishing Metal setup" : st.label);
-          catchMeta.textContent = st.done ? "Complete" : `~${st.remSec}s remaining`;
+          updateCatchUpUI(st.pct, st.stage, st.label, st.remSec, st.done);
         }
 
         if (!st.done) {
@@ -2534,8 +2952,7 @@
           bgRafId = null;
           bgDone = true;
           if (steamSignedIn && c3CurrentPhase === 2.5) {
-            catchBar.classList.remove("is-working");
-            timers.push(setTimeout(() => showConnectedAndEnterHome(), 380));
+            timers.push(setTimeout(() => showConnectedAndEnterHome(), 460));
           }
         }
       }
@@ -2546,10 +2963,9 @@
     function handleSteamApproved() {
       steamSignedIn = true;
       if (!bgDone) {
-        const pInt = Math.round(bgProgress);
-        document.getElementById("c3CatchPct").textContent = String(pInt).padStart(2, "0");
-        document.getElementById("c3CatchBar").style.width = bgProgress.toFixed(2) + "%";
-        document.getElementById("c3CatchBar").classList.add("is-working");
+        syncCatchLayoutButtons();
+        const remSec = Math.max(1, Math.ceil(((100 - bgProgress) / 100) * 17.1));
+        updateCatchUpUI(bgProgress, bgProgress >= 92 ? 2 : (bgProgress >= 78 ? 1 : 0), "Preparing Metal", remSec, false);
         setSpatialPhase(2.5);
         return;
       }
@@ -2563,7 +2979,7 @@
     }
 
     function resetActiveOnb() {
-      previewDoneAnim();
+      previewCatchupScreen();
     }
 
     function setLiveScene(id) {
@@ -2591,6 +3007,14 @@
       activeStage = 2;
       setLiveScene("sceneOnboarding");
       resetActiveOnb();
+      updateStageThumb();
+    }
+
+    function enterSignInPreview() {
+      clearTimers();
+      activeStage = 2;
+      setLiveScene("sceneOnboarding");
+      startParallelSignIn(0);
       updateStageThumb();
     }
 
@@ -2656,7 +3080,7 @@
       syncAllQRs(false);
     }
 
-    // Boot Prototype (Opens directly on Sign in with Steam using locked Liquid Ceramic QR!)
+    // Boot Prototype (Opens directly on Early Sign-In Progress with 4 flat 2D layout iterations!)
     buildConceptStrip();
     buildQrPresetStrip();
     syncAllLogos(false);
