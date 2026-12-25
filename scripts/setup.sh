@@ -44,13 +44,13 @@ if [[ "${INSTALL_ENGINES}" == "1" ]]; then
     rm -f /tmp/dxmt.tar.gz
   fi
 
-  # 3. CrossOver 24.0.7 open-source Wine engine (MSync + DXMT Metal view exports)
-  if [[ ! -d "${M4RUN_HOME}/engines/wine-cx24/wswine.bundle" ]]; then
-    echo "==> Installing WineCX 24.0.7 (MSync + DXMT)..."
-    mkdir -p "${M4RUN_HOME}/engines/wine-cx24"
-    curl -sL "https://github.com/Sikarugir-App/Engines/releases/download/v1.0/WS12WineCX24.0.7_7.tar.xz" -o /tmp/winecx24.tar.xz
-    tar -xf /tmp/winecx24.tar.xz -C "${M4RUN_HOME}/engines/wine-cx24"
-    rm -f /tmp/winecx24.tar.xz
+  # 3. Wine 10.0 (Sikarugir) open-source engine (MSync + DXMT Metal view exports + 2026 Steam fix)
+  if [[ ! -d "${M4RUN_HOME}/engines/wine-sk10/wswine.bundle" ]]; then
+    echo "==> Installing Wine 10.0 (MSync + DXMT)..."
+    mkdir -p "${M4RUN_HOME}/engines/wine-sk10"
+    curl -sL "https://github.com/Sikarugir-App/Engines/releases/download/v1.0/WS12WineSikarugir10.0_8.tar.xz" -o /tmp/winesk10.tar.xz
+    tar -xf /tmp/winesk10.tar.xz -C "${M4RUN_HOME}/engines/wine-sk10"
+    rm -f /tmp/winesk10.tar.xz
   fi
 
   # 4. Sikarugir Template Frameworks (shared dylibs for WineCX 24.0.7)
