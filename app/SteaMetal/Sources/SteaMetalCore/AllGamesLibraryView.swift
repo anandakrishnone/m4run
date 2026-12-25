@@ -179,16 +179,18 @@ public struct AllGamesLibraryView: View {
                 .frame(width: 15, height: 15)
                 .foregroundStyle(theme.primaryInk.opacity(0.60))
 
+            let placeholder = GameLibrarySearchEngine.searchPlaceholder(for: games.count)
+
             ZStack(alignment: .leading) {
                 if isSnapshot {
-                    Text(searchQuery.isEmpty ? "Search \(games.count) Steam games..." : searchQuery)
+                    Text(searchQuery.isEmpty ? placeholder : searchQuery)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(searchQuery.isEmpty ? theme.placeholderInk : theme.primaryInk)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     if searchQuery.isEmpty {
-                        Text("Search \(games.count) Steam games...")
+                        Text(placeholder)
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(theme.placeholderInk)
                             .allowsHitTesting(false)
@@ -272,18 +274,23 @@ public struct AllGamesLibraryView: View {
     // MARK: - Empty Search State
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            Text(trimmed.isEmpty ? "No games match this filter." : "No games match \"\(trimmed)\"")
+        let copy = GameLibrarySearchEngine.emptyStateCopy(filter: filter, query: searchQuery)
+
+        return VStack(spacing: 12) {
+            Text(copy.message)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(theme.mutedInk)
 
-            if !trimmed.isEmpty || filter != .all {
+            if let buttonTitle = copy.resetButtonTitle {
                 Button {
-                    searchQuery = ""
-                    filter = .all
+                    if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        searchQuery = ""
+                        isSearchFocused = true
+                    } else {
+                        filter = .all
+                    }
                 } label: {
-                    Text("Clear search")
+                    Text(buttonTitle)
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(theme.primaryInk)
                         .padding(.horizontal, 16)
