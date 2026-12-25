@@ -286,11 +286,10 @@ private struct SnapshotRunner {
         // Locked Bottom-Right Slide-In Popup System: Steam Navy (#162A45) + 360-Degree Live Ring Timer
         let popupCenter = PopupToastCenter(
             initialItems: [
-                PopupToastItem(
-                    kind: .controller,
-                    title: "Xbox Wireless connected",
-                    subtitle: "Player 1 · 84% · XInput",
-                    actionLabel: "Setup",
+                PopupToastItem.controllerConnected(
+                    controller: .xbox,
+                    batteryPercent: 84,
+                    connection: .bluetooth,
                     progress: 0.74
                 ),
                 PopupToastItem(
@@ -322,6 +321,59 @@ private struct SnapshotRunner {
             ),
             theme: .light,
             filename: "home_popup_steam_navy_light.png"
+        )
+
+        // Card 01 Controller Gallery: Xbox Wireless (BT 84%), DualSense (USB-C Charging 92%), Switch Pro (Low Battery 14%)
+        let ctrlGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.controllerConnected(
+                    controller: .xbox,
+                    batteryPercent: 84,
+                    connection: .bluetooth,
+                    progress: 0.78
+                ),
+                PopupToastItem.controllerConnected(
+                    controller: .dualsense,
+                    batteryPercent: 92,
+                    connection: .usbC,
+                    progress: 0.64
+                ),
+                PopupToastItem.controllerConnected(
+                    controller: .switchPro,
+                    batteryPercent: 14,
+                    connection: .bluetooth,
+                    progress: 0.42
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: ctrlGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_ctrl_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: ctrlGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_ctrl_gallery_light.png"
+        )
+
+        // 6-Controller MIT Vector Contact Check (all 6 silhouettes inside 38x38 Ring Timer on #162A45)
+        try render(
+            ControllerVectorContactSheet(),
+            theme: .dark,
+            filename: "popup_ctrl_vectors_dark.png"
         )
     }
 
@@ -368,6 +420,97 @@ private struct SnapshotRunner {
         }
 
         print("[ok] \(filename) (\(cgImage.width)x\(cgImage.height))")
+    }
+}
+
+private struct ControllerVectorContactSheet: View {
+    @Environment(\.steametalTheme) private var theme
+
+    private let specs: [(HardwareControllerKind, Int, ControllerConnectionType, Double)] = [
+        (.xbox, 84, .bluetooth, 0.78),
+        (.dualsense, 92, .usbC, 0.70),
+        (.ds4, 78, .bluetooth, 0.62),
+        (.switchPro, 14, .bluetooth, 0.44),
+        (.joycon, 64, .bluetooth, 0.82),
+        (.generic, 100, .usbC, 0.90)
+    ]
+
+    var body: some View {
+        ZStack {
+            theme.canvasBackground
+                .ignoresSafeArea()
+
+            VStack(spacing: 34) {
+                VStack(spacing: 6) {
+                    Text("Card 01 · 6 MIT Hardware Controller Vectors")
+                        .font(.system(size: 24, weight: .semibold))
+                        .tracking(-0.6)
+                        .foregroundStyle(theme.primaryInk)
+                    Text("Exact 1:1 Steam Navy (#162A45) 38x38 Ring Timer + 3x Cutout Fidelity Check")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(theme.mutedInk)
+                }
+
+                // 2x3 Grid of exact 1:1 Steam Navy Card 01 popups
+                VStack(spacing: 16) {
+                    ForEach(0..<3, id: \.self) { row in
+                        HStack(spacing: 18) {
+                            ForEach(0..<2, id: \.self) { col in
+                                let entry = specs[row * 2 + col]
+                                let item = PopupToastItem.controllerConnected(
+                                    controller: entry.0,
+                                    batteryPercent: entry.1,
+                                    connection: entry.2,
+                                    progress: entry.3
+                                )
+                                SteamNavyPopupCardView(item: item)
+                            }
+                        }
+                    }
+                }
+
+                // Magnified 3x silhouette inspection strip on Steam Navy (#162A45)
+                HStack(spacing: 16) {
+                    ForEach(specs, id: \.0.id) { entry in
+                        let kind = entry.0
+                        let ringSize = kind.ringIconSize(baseWidth: 23.0)
+                        VStack(spacing: 10) {
+                            ZStack {
+                                Circle()
+                                    .stroke(SteamNavyPopupSpec.ringTrackStroke, lineWidth: 2.5)
+                                    .frame(width: 96, height: 96)
+                                Circle()
+                                    .trim(from: 0, to: CGFloat(entry.3))
+                                    .stroke(
+                                        entry.1 < 20 && entry.2 == .bluetooth
+                                            ? SteamNavyPopupSpec.warningAccent
+                                            : Color.white,
+                                        style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
+                                    )
+                                    .rotationEffect(.degrees(-90))
+                                    .frame(width: 96, height: 96)
+
+                                HardwareControllerIconView(
+                                    kind: kind,
+                                    size: CGSize(width: ringSize.width * 2.8, height: ringSize.height * 2.8)
+                                )
+                                .foregroundStyle(Color.white)
+                            }
+                            .frame(width: 112, height: 112)
+                            .background(
+                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                    .fill(SteamNavyPopupSpec.surfaceFill)
+                            )
+
+                            Text(kind.displayName)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(theme.mutedInk)
+                        }
+                    }
+                }
+            }
+            .padding(44)
+        }
     }
 }
 
