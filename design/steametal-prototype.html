@@ -1544,6 +1544,38 @@
       animation: none;
       transition: stroke-dashoffset 140ms linear;
     }
+    .pop-ring-svg.is-orbiting {
+      animation: popRingOrbit 1.35s cubic-bezier(0.45, 0.08, 0.55, 0.92) infinite;
+    }
+    .pop-ring-fg.is-orbit-arc {
+      animation: none;
+      stroke-dasharray: 34 104;
+      stroke-dashoffset: 0;
+    }
+    @keyframes popRingOrbit {
+      from { transform: rotate(-90deg); }
+      to { transform: rotate(270deg); }
+    }
+    .pop-act-coral {
+      background: rgba(242, 109, 120, 0.18);
+      color: #ff9ba3;
+    }
+    .pop-act-coral:hover { background: rgba(242, 109, 120, 0.28); }
+    .pop-stop-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .pop-stop-circle:hover { background: rgba(255, 255, 255, 0.22); }
+    .pop-stop-circle:active { transform: scale(0.94); }
     .pop-item.is-pinned .pop-ring-fg { animation-delay: -1.1s; animation-play-state: paused; }
     .pop-item.is-warn .pop-ring-fg { stroke: #f26d78; }
     .pop-item.is-warn .pop-ring-glyph { color: #f26d78; }
@@ -2789,7 +2821,7 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 5: POPUP CARD STUDIO (Card 02 of 06: Progress / Shaders)   -->
+    <!-- SCENE 5: POPUP CARD STUDIO (Card 03 of 06: Game Launch)          -->
     <!-- ================================================================ -->
     <div id="scenePopups" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
@@ -2799,48 +2831,44 @@
           <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Popup Studio · Card 02 of 06: Progress &amp; Shaders</span>
+            <span class="text-xs muted">Popup Studio · Card 03 of 06: Game Launch</span>
           </div>
         </div>
 
         <!-- Centerpiece Full-Clarity Inspection Stage -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
-          <!-- Left 6 cols: Magnified Hero Card + Live Progress Controls -->
+          <!-- Left 6 cols: Magnified Hero Card + Live Launch State Controls -->
           <div class="lg:col-span-6 flex flex-col items-center gap-6">
             <div class="w-full min-h-[168px] flex items-center justify-center px-2">
               <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
             </div>
 
-            <!-- Interactive Live Progress Slider + Animate 0 to 100% -->
+            <!-- Interactive Live Launch Phase Toggle + Slide-In Lifecycle Test -->
             <div class="flex flex-wrap items-center justify-center gap-2">
-              <div class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium">
-                <span class="muted">Progress</span>
-                <input id="psProgSlider" type="range" min="0" max="100" step="1" value="68" oninput="setPopProgPct(parseInt(this.value,10))" class="w-28 accent-white cursor-pointer" />
-                <span id="psProgReadout" class="font-semibold tabular-nums w-9 text-right">68%</span>
+              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+                <button id="psLaunchPhase-0" onclick="setLaunchPhase('starting')" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Starting</button>
+                <button id="psLaunchPhase-1" onclick="setLaunchPhase('running')" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Now Playing</button>
               </div>
-              <button id="psProgAnimBtn" onclick="togglePopProgDemo()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
-                Play 0 to 100%
-              </button>
-              <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Fire live bottom-right slide-in (Space)">
+              <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Simulate Starting to Now Playing slide-in (Space)">
                 Test Slide-In
               </button>
             </div>
 
-            <!-- Background Task Switcher (Shaders / Install / Update) -->
-            <div id="psTaskPicker" class="glass p-1 rounded-full flex flex-wrap items-center justify-center gap-0.5 text-[11px] font-medium"></div>
+            <!-- Game Artwork Switcher -->
+            <div id="psLaunchGamePicker" class="glass p-1 rounded-full flex flex-wrap items-center justify-center gap-0.5 text-[11px] font-medium"></div>
           </div>
 
           <!-- Right 6 cols: Variant Title, Craft Notes, Exact 1:1 Size & Preview in Home -->
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
               <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45)</p>
-              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Ring Percent</h1>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Artwork Sweep</h1>
               <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
             <div class="space-y-2.5 pt-1">
-              <p class="text-xs muted">True 1:1 macOS Size (Drag slider to 100% or Play)</p>
+              <p class="text-xs muted">True 1:1 macOS Size (Toggle Starting vs Now Playing)</p>
               <div id="popStudioActualMount"></div>
             </div>
 
@@ -2956,15 +2984,15 @@
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
-    let activePopupCard = 1; // Card 01 Controller LOCKED (Beside Title + wired no-battery); iterating Card 02 Progress
+    let activePopupCard = 2; // Card 01 Controller & Card 02 Progress (Artwork Ring + Play/Restart) LOCKED; iterating Card 03 Launch
     let activeCtrlPopVar = 0; // Locked Card 01 controller demo index
     let activeCtrlSepVar = 4; // LOCKED Card 01 separator: 05 Beside Title
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
-    let activeProgVar = 0; // Card 02 Progress Studio variation 0..5
-    let activeProgTask = 0; // 0: Shaders, 1: Install, 2: Update
-    let popProgPct = 68; // Live 0..100% progress state in Card 02 Studio
-    let popProgAnimTimer = null;
+    let activeProgTask = 0; // Locked Card 02 demo task (0: Shaders, 1: Install, 2: Update)
+    let activeLaunchVar = 0; // Card 03 Game Launch Studio variation 0..5
+    let activeLaunchGame = 0; // 0: It Takes Two, 1: Hollow Knight, 2: Hades II, 3: Ori
+    let launchPhase = "starting"; // "starting" | "running"
     let popAllPinned = false;
     let popSeq = 0;
     let emptySyncTimer = null;
@@ -3656,14 +3684,14 @@
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
       } else if (activeStage === 5) {
-        if (e.key === "ArrowRight") selectProgVar((activeProgVar + 1) % 6);
-        if (e.key === "ArrowLeft") selectProgVar((activeProgVar + 5) % 6);
-        if (e.key === "1") selectProgVar(0);
-        if (e.key === "2") selectProgVar(1);
-        if (e.key === "3") selectProgVar(2);
-        if (e.key === "4") selectProgVar(3);
-        if (e.key === "5") selectProgVar(4);
-        if (e.key === "6") selectProgVar(5);
+        if (e.key === "ArrowRight") selectLaunchVar((activeLaunchVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectLaunchVar((activeLaunchVar + 5) % 6);
+        if (e.key === "1") selectLaunchVar(0);
+        if (e.key === "2") selectLaunchVar(1);
+        if (e.key === "3") selectLaunchVar(2);
+        if (e.key === "4") selectLaunchVar(3);
+        if (e.key === "5") selectLaunchVar(4);
+        if (e.key === "6") selectLaunchVar(5);
         if (e.key === " " || e.key === "t" || e.key === "T") {
           e.preventDefault();
           testPopStudioSlideIn();
@@ -4549,223 +4577,199 @@
     }
 
     // =========================================================================
-    // POPUP STUDIO CARD 02 OF 06: PROGRESS / SHADERS (6 Variations on Steam Navy)
+    // LOCKED POPUP CARD 02: ARTWORK RING + LIVE PLAY/RESTART CTA AT 100%
     // =========================================================================
     const PROG_TASKS = [
-      {
-        id: "shaders",
-        label: "Shaders",
-        activeTitle: "Preparing shaders",
-        doneTitle: "Shaders ready",
-        subject: "It Takes Two",
-        doneSub: "Ready to play",
-        doneAction: "Play",
-        totalSecs: 38,
-        art: ART_1426210
-      },
-      {
-        id: "install",
-        label: "Install",
-        activeTitle: "Installing",
-        doneTitle: "Installed",
-        subject: "Hollow Knight",
-        doneSub: "Ready to play",
-        doneAction: "Play",
-        totalSecs: 95,
-        art: ART_HOLLOW
-      },
-      {
-        id: "update",
-        label: "Update",
-        activeTitle: "Updating SteaMetal",
-        doneTitle: "Up to date",
-        subject: "Version 1.2",
-        doneSub: "Ready to restart",
-        doneAction: "Restart",
-        totalSecs: 24,
-        art: ""
-      }
+      { id: "shaders", label: "Shaders", activeTitle: "Preparing shaders", doneTitle: "Shaders ready", subject: "It Takes Two", doneAction: "Play", art: ART_1426210 },
+      { id: "install", label: "Install", activeTitle: "Installing", doneTitle: "Installed", subject: "Hollow Knight", doneAction: "Play", art: ART_HOLLOW },
+      { id: "update", label: "Update", activeTitle: "Updating SteaMetal", doneTitle: "Up to date", subject: "Version 1.2", doneAction: "Restart", art: "" }
     ];
-
-    const PROG_POP_VARS = [
-      {
-        id: "ring-pct",
-        index: "01",
-        name: "Ring Percent",
-        short: "Ring Percent",
-        desc: "Live clockwise ring with crisp tabular percentage centered inside. At 100%, the number morphs cleanly into a self-drawing checkmark."
-      },
-      {
-        id: "art-ring",
-        index: "02",
-        name: "Artwork Ring",
-        short: "Artwork Ring",
-        desc: "Circular miniature game artwork sits inside the forward-filling progress ring, paired with a calm right-aligned percentage readout."
-      },
-      {
-        id: "split-readout",
-        index: "03",
-        name: "Split Readout",
-        short: "Split Readout",
-        desc: "A clean task glyph fills inside the ring while a bold, calm tabular percentage anchors the right edge, fading out cleanly when the checkmark draws."
-      },
-      {
-        id: "eta-stack",
-        index: "04",
-        name: "ETA Stack",
-        short: "ETA Stack",
-        desc: "Pairs the task ring with a quiet right-aligned percentage stacked over remaining time, simplifying to Ready once complete."
-      },
-      {
-        id: "live-action",
-        index: "05",
-        name: "Live Action",
-        short: "Live Action",
-        desc: "Subtle flat translucent Cancel pill while running that flips instantaneously into our locked solid white Play CTA the moment it hits 100%."
-      },
-      {
-        id: "minimal-ring",
-        index: "06",
-        name: "Minimal Ring",
-        short: "Minimal Ring",
-        desc: "Pure quiet restraint with zero right-side chrome: only the live percent ring, task title, and game name breathing cleanly inside Steam Navy."
-      }
-    ];
-
-    function renderProgTaskGlyph(taskId) {
-      if (taskId === "install") {
-        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4.5V15.2M12 15.2L7.8 11.1M12 15.2L16.2 11.1M5.5 18.8H18.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      }
-      if (taskId === "update") {
-        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 18.8V5.6M12 5.6L7.5 10.1M12 5.6L16.5 10.1" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      }
-      // Crisp layered shader facets (Metal shaders)
-      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4.4L20 8.8L12 13.2L4 8.8L12 4.4Z" stroke="#ffffff" stroke-width="1.75" stroke-linejoin="round"/><path d="M4.8 13.3L12 17.3L19.2 13.3" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/></svg>`;
-    }
 
     function renderProgCheckSVG() {
       return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path class="pop-check-draw" d="M5.5 12.5L10 17L18.8 7.8" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
 
-    function formatProgEta(pct, totalSecs) {
-      const rem = Math.max(1, Math.ceil(((100 - pct) / 100) * totalSecs));
-      if (rem >= 60) {
-        const m = Math.floor(rem / 60);
-        const s = rem % 60;
-        return `${m}m ${s}s`;
-      }
-      return `${rem}s`;
-    }
-
-    function buildProgCardInnerHTML(varIdx, taskIdx, pct) {
+    function buildLockedProgCardInnerHTML(taskIdx, pct) {
       const task = PROG_TASKS[taskIdx] || PROG_TASKS[0];
       const clamped = Math.max(0, Math.min(100, Math.round(pct)));
       const done = clamped >= 100;
-      const ringC = 103.67;
-      const dashOff = (ringC * (1 - clamped / 100)).toFixed(2);
-      const closeBtn = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
-
-      // Ring core visuals vary cleanly per studio variant
-      let centerEl = "";
-      if (varIdx === 0 || varIdx === 4 || varIdx === 5) {
-        centerEl = done
-          ? `<span class="pop-ring-glyph flex items-center justify-center">${renderProgCheckSVG()}</span>`
-          : `<span class="js-prog-pct text-[10.5px] font-semibold tabular-nums text-white tracking-[-0.02em]">${clamped}%</span>`;
-      } else if (varIdx === 1) {
-        if (task.art) {
-          centerEl = `
-            <span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]">
-              <img src="${task.art}" alt="" class="w-full h-full object-cover ${done ? "opacity-35" : "opacity-95"} transition-opacity duration-200"/>
-              ${done ? `<span class="absolute inset-0 flex items-center justify-center">${renderProgCheckSVG()}</span>` : ""}
-            </span>`;
-        } else {
-          centerEl = done
+      const dashOff = (103.67 * (1 - clamped / 100)).toFixed(2);
+      const centerEl = task.art
+        ? `<span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]">
+            <img src="${task.art}" alt="" class="w-full h-full object-cover ${done ? "opacity-35" : "opacity-95"} transition-opacity duration-200"/>
+            ${done ? `<span class="absolute inset-0 flex items-center justify-center">${renderProgCheckSVG()}</span>` : ""}
+          </span>`
+        : (done
             ? `<span class="pop-ring-glyph flex items-center justify-center">${renderProgCheckSVG()}</span>`
-            : `<span class="w-[24px] h-[24px] rounded-full overflow-hidden flex items-center justify-center">${renderIconSVG(LOGOS[activeLogoIdx], "pop_upd_hero_" + varIdx, false)}</span>`;
-        }
-      } else {
-        centerEl = done
-          ? `<span class="pop-ring-glyph flex items-center justify-center">${renderProgCheckSVG()}</span>`
-          : `<span class="pop-ring-glyph flex items-center justify-center">${renderProgTaskGlyph(task.id)}</span>`;
-      }
+            : `<span class="w-[24px] h-[24px] rounded-full overflow-hidden flex items-center justify-center">${renderIconSVG(LOGOS[activeLogoIdx], "pop_upd_locked", false)}</span>`);
 
-      const ringHtml = `
+      return `
         <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
             <circle class="pop-ring-fg is-progress" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="stroke-dashoffset:${dashOff}"/>
           </svg>
           ${centerEl}
-        </span>`;
-
-      if (varIdx === 0) {
-        // 01 Ring Percent
-        return `
-          ${ringHtml}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${task.subject}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${done ? task.doneSub : task.activeTitle}</p>
-          </div>
-          ${closeBtn}`;
-      }
-      if (varIdx === 1) {
-        // 02 Artwork Ring
-        return `
-          ${ringHtml}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${done ? task.doneTitle : task.activeTitle}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${task.subject}</p>
-          </div>
-          <span class="shrink-0 text-[12.5px] font-semibold tabular-nums ${done ? "text-white/75" : "text-white"} pr-1">${done ? "Done" : clamped + "%"}</span>`;
-      }
-      if (varIdx === 2) {
-        // 03 Split Readout
-        return `
-          ${ringHtml}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${done ? task.doneTitle : task.activeTitle}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${done ? task.doneSub : task.subject}</p>
-          </div>
-          ${done ? "" : `<span class="shrink-0 text-[14.5px] font-semibold tabular-nums tracking-[-0.02em] text-white pr-1">${clamped}%</span>`}`;
-      }
-      if (varIdx === 3) {
-        // 04 ETA Stack
-        return `
-          ${ringHtml}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${task.subject}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${done ? task.doneTitle : task.activeTitle}</p>
-          </div>
-          <div class="shrink-0 text-right tabular-nums leading-tight pr-0.5">
-            ${done
-              ? `<p class="text-[12px] font-semibold text-white/80">Ready</p>`
-              : `<p class="text-[12.5px] font-semibold text-white">${clamped}%</p><p class="text-[10.5px] font-medium text-white/55 mt-0.5">${formatProgEta(clamped, task.totalSecs)}</p>`}
-          </div>`;
-      }
-      if (varIdx === 4) {
-        // 05 Live Action (subtle Cancel -> solid white Play/Restart at 100%)
-        return `
-          ${ringHtml}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${task.subject}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${done ? task.doneTitle : task.activeTitle}</p>
-          </div>
-          <button class="pop-act ${done ? "pop-act-solid" : ""}">${done ? task.doneAction : "Cancel"}</button>`;
-      }
-      // 06 Minimal Ring (pure quiet restraint, zero right chrome)
-      return `
-        ${ringHtml}
-        <div class="min-w-0 flex-1 pr-2">
+        </span>
+        <div class="min-w-0 flex-1">
           <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${done ? task.doneTitle : task.activeTitle}</p>
           <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${task.subject}</p>
-        </div>`;
+        </div>
+        ${done
+          ? `<button class="pop-act pop-act-solid">${task.doneAction}</button>`
+          : `<span class="shrink-0 text-[12.5px] font-semibold tabular-nums text-white pr-1">${clamped}%</span>`}`;
+    }
+
+    // =========================================================================
+    // POPUP STUDIO CARD 03 OF 06: GAME LAUNCH (6 Variations on Steam Navy)
+    // =========================================================================
+    const LAUNCH_GAMES = [
+      { title: "It Takes Two", short: "It Takes Two", art: ART_1426210 },
+      { title: "Hollow Knight", short: "Hollow Knight", art: ART_HOLLOW },
+      { title: "Hades II", short: "Hades II", art: ART_HADES2 },
+      { title: "Ori and the Will of the Wisps", short: "Ori", art: ART_894020 }
+    ];
+
+    const LAUNCH_POP_VARS = [
+      {
+        id: "art-sweep",
+        index: "01",
+        name: "Artwork Sweep",
+        short: "Artwork Sweep",
+        desc: "Circular miniature game artwork framed by a calm orbiting white arc while starting, settling into a complete ring once running, with a soft translucent Stop pill."
+      },
+      {
+        id: "play-ring",
+        index: "02",
+        name: "Play Ring",
+        short: "Play Ring",
+        desc: "Crisp white Play glyph centered inside the orbiting ring, keeping launch notifications icon-driven and immediately scannable."
+      },
+      {
+        id: "poster-frame",
+        index: "03",
+        name: "Poster Frame",
+        short: "Poster Frame",
+        desc: "Rounded miniature cover art tile echoing the Home carousel proportion, paired with a calm Starting label and soft Stop pill."
+      },
+      {
+        id: "solid-stop",
+        index: "04",
+        name: "Solid Stop",
+        short: "Solid Stop",
+        desc: "Artwork Sweep paired with our high-contrast solid white CTA pill so Stop matches the crisp weight of Setup and Play."
+      },
+      {
+        id: "coral-stop",
+        index: "05",
+        name: "Coral Stop",
+        short: "Coral Stop",
+        desc: "Artwork Sweep with a quiet coral-tinted Stop pill that gently signals a cancel action without disturbing the solid Steam Navy fill."
+      },
+      {
+        id: "stop-glyph",
+        index: "06",
+        name: "Stop Glyph",
+        short: "Stop Glyph",
+        desc: "Ultra-minimal right control: a crisp rounded-square stop glyph inside a 30px translucent circle, keeping all attention on the game title."
+      }
+    ];
+
+    function renderLaunchPlaySVG() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="#ffffff"><path d="M7.5 4.8L19.5 12L7.5 19.2Z"/></svg>`;
+    }
+
+    function renderLaunchStopGlyphBtn() {
+      return `<button class="pop-act pop-stop-circle" aria-label="Stop game" title="Stop"><svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="1.5" y="1.5" width="9" height="9" rx="2.2"/></svg></button>`;
+    }
+
+    function buildLaunchCardInnerHTML(varIdx, gameIdx, phase) {
+      const g = LAUNCH_GAMES[gameIdx] || LAUNCH_GAMES[0];
+      const isRunning = phase === "running";
+      const subCopy = isRunning ? "Now playing" : "Starting game";
+
+      const ringVisual = (core) => `
+        <span class="pop-ring-wrap">
+          <svg class="pop-ring-svg ${isRunning ? "" : "is-orbiting"}" width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+            <circle class="pop-ring-fg ${isRunning ? "is-progress" : "is-orbit-arc"}" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="${isRunning ? "stroke-dashoffset:0" : ""}"/>
+          </svg>
+          ${core}
+        </span>`;
+
+      const artCore = `<span class="w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover"/></span>`;
+
+      if (varIdx === 0) {
+        // 01 Artwork Sweep
+        return `
+          ${ringVisual(artCore)}
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
+          </div>
+          <button class="pop-act">Stop</button>`;
+      }
+      if (varIdx === 1) {
+        // 02 Play Ring
+        return `
+          ${ringVisual(`<span class="pop-ring-glyph flex items-center justify-center">${renderLaunchPlaySVG()}</span>`)}
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${isRunning ? g.title : "Launching " + g.short}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${isRunning ? "Now playing" : "Opening window"}</p>
+          </div>
+          <button class="pop-act">Stop</button>`;
+      }
+      if (varIdx === 2) {
+        // 03 Poster Frame
+        return `
+          <span class="relative w-[34px] h-[38px] rounded-[9px] overflow-hidden shrink-0 bg-[#0d1a2d]">
+            <img src="${g.art}" alt="" class="w-full h-full object-cover"/>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5 inline-flex items-center gap-1.5">
+              ${isRunning
+                ? `<span>Now playing</span>`
+                : `<svg class="w-3 h-3 shrink-0" style="animation:popRingOrbit 1.2s linear infinite" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.6"/><circle cx="8" cy="8" r="6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 38"/></svg><span>Starting game</span>`}
+            </p>
+          </div>
+          <button class="pop-act">Stop</button>`;
+      }
+      if (varIdx === 3) {
+        // 04 Solid Stop
+        return `
+          ${ringVisual(artCore)}
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
+          </div>
+          <button class="pop-act pop-act-solid">Stop</button>`;
+      }
+      if (varIdx === 4) {
+        // 05 Coral Stop
+        return `
+          ${ringVisual(artCore)}
+          <div class="min-w-0 flex-1">
+            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
+          </div>
+          <button class="pop-act pop-act-coral">Stop</button>`;
+      }
+      // 06 Stop Glyph
+      return `
+        ${ringVisual(artCore)}
+        <div class="min-w-0 flex-1">
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
+        </div>
+        ${renderLaunchStopGlyphBtn()}`;
     }
 
     function buildPopStudioStrip() {
       const strip = document.getElementById("popStudioStrip");
       if (strip) {
-        strip.innerHTML = PROG_POP_VARS.map((v, idx) => `
-          <button id="popVarCard-${idx}" onclick="selectProgVar(${idx})" class="concept-card ${idx === activeProgVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+        strip.innerHTML = LAUNCH_POP_VARS.map((v, idx) => `
+          <button id="popVarCard-${idx}" onclick="selectLaunchVar(${idx})" class="concept-card ${idx === activeLaunchVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
             <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center px-2 overflow-hidden" style="--pop-cut:#162a45"></div>
             <div class="min-w-0 w-full">
               <p class="text-[11px] muted leading-none mb-1">${v.index}</p>
@@ -4774,56 +4778,42 @@
           </button>
         `).join("");
       }
-      const taskPicker = document.getElementById("psTaskPicker");
-      if (taskPicker) {
-        taskPicker.innerHTML = PROG_TASKS.map((t, idx) => `
-          <button id="psTaskBtn-${idx}" onclick="selectProgTask(${idx})" class="pill-toggle ${idx === activeProgTask ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">${t.label}</button>
+      const gamePicker = document.getElementById("psLaunchGamePicker");
+      if (gamePicker) {
+        gamePicker.innerHTML = LAUNCH_GAMES.map((g, idx) => `
+          <button id="psLaunchGameBtn-${idx}" onclick="selectLaunchGame(${idx})" class="pill-toggle ${idx === activeLaunchGame ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">${g.short}</button>
         `).join("");
       }
     }
 
-    function renderProgMiniPreview(idx) {
-      const task = PROG_TASKS[activeProgTask] || PROG_TASKS[0];
-      const clamped = Math.max(0, Math.min(100, Math.round(popProgPct)));
-      const done = clamped >= 100;
-      const dashOff = (103.67 * (1 - clamped / 100)).toFixed(2);
-      const miniRing = (inner) => `
-        <span class="pop-ring-wrap" style="transform:scale(0.86)">
-          <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+    function renderLaunchMiniPreview(idx) {
+      const g = LAUNCH_GAMES[activeLaunchGame] || LAUNCH_GAMES[0];
+      const isRunning = launchPhase === "running";
+      const miniRing = (core) => `
+        <span class="pop-ring-wrap" style="transform:scale(0.84)">
+          <svg class="pop-ring-svg ${isRunning ? "" : "is-orbiting"}" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.9"/>
-            <circle class="pop-ring-fg is-progress" cx="19" cy="19" r="16.5" stroke-width="1.9" stroke-linecap="round" style="stroke-dashoffset:${dashOff}"/>
+            <circle class="pop-ring-fg ${isRunning ? "is-progress" : "is-orbit-arc"}" cx="19" cy="19" r="16.5" stroke-width="1.9" stroke-linecap="round" style="${isRunning ? "stroke-dashoffset:0" : ""}"/>
           </svg>
-          ${inner}
+          ${core}
         </span>`;
+      const artCore = `<span class="w-[26px] h-[26px] rounded-full overflow-hidden"><img src="${g.art}" alt="" class="w-full h-full object-cover"/></span>`;
 
-      if (idx === 0) {
-        return `<div class="flex items-center gap-2">${miniRing(done ? renderProgCheckSVG() : `<span class="text-[10.5px] font-semibold tabular-nums">${clamped}%</span>`)}<span class="text-[11px] font-medium text-white/70">×</span></div>`;
-      }
-      if (idx === 1) {
-        const artCore = task.art
-          ? `<span class="w-[26px] h-[26px] rounded-full overflow-hidden"><img src="${task.art}" alt="" class="w-full h-full object-cover"/></span>`
-          : `<span class="w-[24px] h-[24px] rounded-full overflow-hidden flex items-center justify-center">${renderIconSVG(LOGOS[activeLogoIdx], "pop_upd_mini", false)}</span>`;
-        return `<div class="flex items-center gap-2">${miniRing(artCore)}<span class="text-[11px] font-semibold tabular-nums">${done ? "Done" : clamped + "%"}</span></div>`;
-      }
-      if (idx === 2) {
-        return `<div class="flex items-center gap-2.5">${miniRing(done ? renderProgCheckSVG() : renderProgTaskGlyph(task.id))}<span class="text-[13px] font-semibold tabular-nums">${done ? "Done" : clamped + "%"}</span></div>`;
-      }
-      if (idx === 3) {
-        return `<div class="flex items-center gap-2.5">${miniRing(done ? renderProgCheckSVG() : renderProgTaskGlyph(task.id))}<div class="text-right tabular-nums leading-none"><p class="text-[11px] font-semibold">${done ? "Ready" : clamped + "%"}</p>${done ? "" : `<p class="text-[9.5px] text-white/55 mt-0.5">${formatProgEta(clamped, task.totalSecs)}</p>`}</div></div>`;
-      }
-      if (idx === 4) {
-        return `<div class="flex items-center gap-2">${miniRing(done ? renderProgCheckSVG() : `<span class="text-[10.5px] font-semibold tabular-nums">${clamped}%</span>`)}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${done ? "bg-white text-[#162a45]" : "bg-white/15 text-white"}">${done ? task.doneAction : "Cancel"}</span></div>`;
-      }
-      return `<div class="flex items-center gap-2">${miniRing(done ? renderProgCheckSVG() : `<span class="text-[10.5px] font-semibold tabular-nums">${clamped}%</span>`)}<div class="text-left leading-tight"><div class="w-12 h-1.5 rounded-full bg-white/80"></div><div class="w-8 h-1.5 rounded-full bg-white/35 mt-1.5"></div></div></div>`;
+      if (idx === 0) return `<div class="flex items-center gap-2">${miniRing(artCore)}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">Stop</span></div>`;
+      if (idx === 1) return `<div class="flex items-center gap-2">${miniRing(renderLaunchPlaySVG())}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">Stop</span></div>`;
+      if (idx === 2) return `<div class="flex items-center gap-2"><span class="w-[26px] h-[30px] rounded-[7px] overflow-hidden shrink-0"><img src="${g.art}" alt="" class="w-full h-full object-cover"/></span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">Stop</span></div>`;
+      if (idx === 3) return `<div class="flex items-center gap-2">${miniRing(artCore)}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#162a45]">Stop</span></div>`;
+      if (idx === 4) return `<div class="flex items-center gap-2">${miniRing(artCore)}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f26d78]/20 text-[#ff9ba3]">Stop</span></div>`;
+      return `<div class="flex items-center gap-2">${miniRing(artCore)}<span class="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center"><svg width="8" height="8" viewBox="0 0 12 12" fill="#ffffff"><rect x="1.5" y="1.5" width="9" height="9" rx="2.2"/></svg></span></div>`;
     }
 
     function syncPopStudioRender(animate = false) {
-      const v = PROG_POP_VARS[activeProgVar] || PROG_POP_VARS[0];
+      const v = LAUNCH_POP_VARS[activeLaunchVar] || LAUNCH_POP_VARS[0];
       const heroMount = document.getElementById("popStudioHeroMount");
       const actualMount = document.getElementById("popStudioActualMount");
 
       const apply = () => {
-        const inner = buildProgCardInnerHTML(activeProgVar, activeProgTask, popProgPct);
+        const inner = buildLaunchCardInnerHTML(activeLaunchVar, activeLaunchGame, launchPhase);
         if (heroMount) {
           heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${inner}</div>`;
         }
@@ -4838,19 +4828,25 @@
         const descEl = document.getElementById("popStudioDesc");
         if (descEl) descEl.textContent = v.desc;
 
-        PROG_TASKS.forEach((_, idx) => {
-          const btn = document.getElementById("psTaskBtn-" + idx);
+        const p0 = document.getElementById("psLaunchPhase-0");
+        const p1 = document.getElementById("psLaunchPhase-1");
+        const isStart = launchPhase === "starting";
+        if (p0) { p0.classList.toggle("is-on", isStart); p0.classList.toggle("muted", !isStart); }
+        if (p1) { p1.classList.toggle("is-on", !isStart); p1.classList.toggle("muted", isStart); }
+
+        LAUNCH_GAMES.forEach((_, idx) => {
+          const btn = document.getElementById("psLaunchGameBtn-" + idx);
           if (btn) {
-            btn.classList.toggle("is-on", idx === activeProgTask);
-            btn.classList.toggle("muted", idx !== activeProgTask);
+            btn.classList.toggle("is-on", idx === activeLaunchGame);
+            btn.classList.toggle("muted", idx !== activeLaunchGame);
           }
         });
 
-        PROG_POP_VARS.forEach((_, idx) => {
+        LAUNCH_POP_VARS.forEach((_, idx) => {
           const card = document.getElementById("popVarCard-" + idx);
-          if (card) card.classList.toggle("is-active", idx === activeProgVar);
+          if (card) card.classList.toggle("is-active", idx === activeLaunchVar);
           const mini = document.getElementById("popVarMini-" + idx);
-          if (mini) mini.innerHTML = renderProgMiniPreview(idx);
+          if (mini) mini.innerHTML = renderLaunchMiniPreview(idx);
         });
       };
 
@@ -4865,61 +4861,24 @@
       }, 120);
     }
 
-    function selectProgVar(idx) {
-      activeProgVar = idx;
+    function selectLaunchVar(idx) {
+      activeLaunchVar = idx;
       syncPopStudioRender(true);
     }
 
-    function selectProgTask(idx) {
-      activeProgTask = idx;
+    function selectLaunchGame(idx) {
+      activeLaunchGame = idx;
       syncPopStudioRender(false);
     }
 
-    function setPopProgPct(val) {
-      stopPopProgDemo();
-      popProgPct = Math.max(0, Math.min(100, val));
-      const rdo = document.getElementById("psProgReadout");
-      if (rdo) rdo.textContent = popProgPct + "%";
+    function setLaunchPhase(phase) {
+      launchPhase = phase;
       syncPopStudioRender(false);
-    }
-
-    function stopPopProgDemo() {
-      if (popProgAnimTimer) {
-        clearInterval(popProgAnimTimer);
-        popProgAnimTimer = null;
-      }
-      const btn = document.getElementById("psProgAnimBtn");
-      if (btn) btn.textContent = "Play 0 to 100%";
-    }
-
-    function togglePopProgDemo() {
-      if (popProgAnimTimer) {
-        stopPopProgDemo();
-        return;
-      }
-      popProgPct = 0;
-      const btn = document.getElementById("psProgAnimBtn");
-      if (btn) btn.textContent = "Stop";
-      const sld = document.getElementById("psProgSlider");
-      const rdo = document.getElementById("psProgReadout");
-      if (sld) sld.value = "0";
-      if (rdo) rdo.textContent = "0%";
-      syncPopStudioRender(false);
-
-      popProgAnimTimer = setInterval(() => {
-        popProgPct = Math.min(100, popProgPct + 2);
-        if (sld) sld.value = String(popProgPct);
-        if (rdo) rdo.textContent = popProgPct + "%";
-        syncPopStudioRender(false);
-        if (popProgPct >= 100) {
-          stopPopProgDemo();
-        }
-      }, 55);
     }
 
     function testPopStudioSlideIn() {
-      const varIdx = activeProgVar;
-      const taskIdx = activeProgTask;
+      const varIdx = activeLaunchVar;
+      const gameIdx = activeLaunchGame;
       const stack = document.getElementById("smPopupStack");
       if (!stack) return;
 
@@ -4930,41 +4889,29 @@
       slot.className = "pop-slot";
       const el = document.createElement("div");
       el.className = "pop-item";
-      let pct = 0;
 
-      const wireInner = () => {
-        el.innerHTML = buildProgCardInnerHTML(varIdx, taskIdx, pct);
-        const clsBtn = el.querySelector(".pop-close");
-        if (clsBtn) {
-          clsBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            dismissPopupEl(slot);
-          });
-        }
-        const actBtn = el.querySelector(".pop-act");
-        if (actBtn) {
-          actBtn.addEventListener("click", (ev) => {
+      const wirePhase = (phase) => {
+        el.innerHTML = buildLaunchCardInnerHTML(varIdx, gameIdx, phase);
+        const stopBtn = el.querySelector(".pop-act");
+        if (stopBtn) {
+          stopBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
             dismissPopupEl(slot);
           });
         }
       };
 
-      wireInner();
+      wirePhase("starting");
       el.addEventListener("click", () => dismissPopupEl(slot));
       slot.appendChild(el);
       stack.appendChild(slot);
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
 
-      slot._progInterval = setInterval(() => {
-        pct = Math.min(100, pct + 3);
-        wireInner();
-        if (pct >= 100) {
-          clearInterval(slot._progInterval);
-          slot._progInterval = null;
-          slot._dismissTimer = setTimeout(() => dismissPopupEl(slot), 2100);
-        }
-      }, 75);
+      slot._dismissTimer = setTimeout(() => {
+        if (slot.dataset.closing === "1") return;
+        wirePhase("running");
+        slot._dismissTimer = setTimeout(() => dismissPopupEl(slot), 2200);
+      }, 2200);
     }
 
     function previewPopupCardInHome() {
@@ -5176,9 +5123,7 @@
       if (idx === 1) {
         return {
           kind: "progress",
-          title: "Compiling shaders",
-          sub: `${g.title} · Metal cache`,
-          progressMode: true,
+          customInnerHTML: buildLockedProgCardInnerHTML(0, pinned ? 68 : 100),
           pinned
         };
       }
