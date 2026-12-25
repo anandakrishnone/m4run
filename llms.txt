@@ -19,6 +19,8 @@
 - [src/apfs.rs](src/apfs.rs): Zero-copy macOS `clonefile(2)` binding.
 - [bench/m4bench.m](bench/m4bench.m): Universal (`x86_64` + `arm64`) `CAMetalLayer nextDrawable` hook with zero-lock thread-local batching, M4 P-core QoS pinning, triple buffering, displaySync unlock, and Mach `mach_wait_until()` frame pacer.
 - [scripts/setup.sh](scripts/setup.sh): One-command Apple Silicon build and open-source engine installer.
+- [ui/M4RunApp.swift](ui/M4RunApp.swift), [ui/ContentView.swift](ui/ContentView.swift), [ui/RunnerService.swift](ui/RunnerService.swift), [ui/Models.swift](ui/Models.swift): Native macOS SwiftUI desktop interface with live M4 GPU sparkline, native `GameController.framework` joystick tester, engine switcher, and benchmark dashboard.
+- [scripts/build_app.sh](scripts/build_app.sh): Compiles and signs `ui/*.swift` into `/Applications/m4run.app` (zero Electron bloat).
 
 ## Key Commands for Agents
 
