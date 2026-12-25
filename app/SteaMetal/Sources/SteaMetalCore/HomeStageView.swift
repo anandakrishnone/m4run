@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Home Stage Shell (Hosting Locked Center Stage + Soft Focus + Deep Cast Carousel)
+// MARK: - Home Stage Shell (Locked Elements 01 & 02 + Modular Provisional Chrome)
 
 public enum HomeNavTab: String, CaseIterable, Sendable, Identifiable {
     case library = "Library"
@@ -10,14 +10,16 @@ public enum HomeNavTab: String, CaseIterable, Sendable, Identifiable {
     public var id: String { rawValue }
 }
 
-/// Home shell hosting the locked Center Stage + Soft Focus + Deep Cast Carousel.
-/// Surrounding Home chrome (top bar, active caption/controls, bottom bar) is kept
-/// cleanly modular so each remaining element can be locked and refined individually.
+/// Home shell hosting:
+/// - Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
+/// - Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill
+/// Remaining Home chrome (top bar, bottom bar) stays cleanly modular for element-by-element locking.
 public struct HomeStageView: View {
     @Environment(\.steametalTheme) private var theme
 
     public let games: [GameLibraryItem]
     @Binding public var activeGameIndex: Int
+    @Binding public var isInfoExpanded: Bool
     public let hardwareWhisper: String
     public var onPlayGame: ((GameLibraryItem) -> Void)?
     public var onTuneGame: ((GameLibraryItem) -> Void)?
@@ -31,6 +33,7 @@ public struct HomeStageView: View {
     public init(
         games: [GameLibraryItem],
         activeGameIndex: Binding<Int>,
+        isInfoExpanded: Binding<Bool> = .constant(false),
         hardwareWhisper: String = "Apple M4 · Xbox Wireless",
         onPlayGame: ((GameLibraryItem) -> Void)? = nil,
         onTuneGame: ((GameLibraryItem) -> Void)? = nil,
@@ -38,6 +41,7 @@ public struct HomeStageView: View {
     ) {
         self.games = games
         self._activeGameIndex = activeGameIndex
+        self._isInfoExpanded = isInfoExpanded
         self.hardwareWhisper = hardwareWhisper
         self.onPlayGame = onPlayGame
         self.onTuneGame = onTuneGame
@@ -56,7 +60,7 @@ public struct HomeStageView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Element Slot 2 (Provisional until individually locked): Persistent App Top Bar
+                    // Element Slot 3 (Provisional until individually locked): Persistent App Top Bar
                     topBar
                         .frame(maxWidth: 1152)
                         .padding(.horizontal, 44)
@@ -64,8 +68,8 @@ public struct HomeStageView: View {
 
                     Spacer(minLength: 8)
 
-                    // Element Slot 1 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
                     VStack(spacing: 0) {
+                        // Element 01 (LOCKED): Center Stage + Soft Focus + Deep Cast Carousel
                         CenterStageCarouselView(
                             games: games,
                             activeIndex: $activeGameIndex,
@@ -76,10 +80,17 @@ public struct HomeStageView: View {
                         )
                         .padding(.horizontal, 44)
 
-                        // Element Slot 3 (Provisional until individually locked): Active Game Copy + Actions
+                        // Element 02 (LOCKED): Minimal Symmetric Hero Bar + On-Demand Info Whisper Pill
                         if let game = activeGame {
-                            activeGameCaption(game)
-                                .padding(.top, -8)
+                            MinimalSymmetricHeroBarView(
+                                game: game,
+                                isInfoExpanded: $isInfoExpanded,
+                                onStepPrevious: { stepGame(-1) },
+                                onStepNext: { stepGame(1) },
+                                onPlay: { onPlayGame?(game) },
+                                onTune: { onTuneGame?(game) }
+                            )
+                            .padding(.top, -8)
                         }
                     }
 
@@ -92,6 +103,25 @@ public struct HomeStageView: View {
                         .padding(.bottom, 26)
                 }
             }
+        }
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down) { press in
+            if press.key == .leftArrow {
+                stepGame(-1)
+                return .handled
+            }
+            if press.key == .rightArrow {
+                stepGame(1)
+                return .handled
+            }
+            if press.characters.lowercased() == "i" && press.modifiers.isEmpty {
+                withAnimation(SteaMetalTheme.Motion.glide) {
+                    isInfoExpanded.toggle()
+                }
+                return .handled
+            }
+            return .ignored
         }
     }
 
@@ -199,82 +229,6 @@ public struct HomeStageView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Active Game Caption + Controls (Modular Slot)
-
-    private func activeGameCaption(_ game: GameLibraryItem) -> some View {
-        VStack(spacing: 10) {
-            Text(game.title)
-                .font(.system(size: 40, weight: .semibold))
-                .tracking(-1.60)
-                .foregroundStyle(theme.primaryInk)
-                .lineLimit(1)
-
-            Text(game.carouselMetaLine)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(theme.mutedInk)
-                .lineLimit(1)
-
-            HStack(spacing: 10) {
-                stepCircleButton(direction: -1, accessibilityLabel: "Previous game")
-
-                Button {
-                    onPlayGame?(game)
-                } label: {
-                    HStack(spacing: 10) {
-                        PlayTriangleShape()
-                            .fill(theme.ctaForeground)
-                            .frame(width: 11, height: 12)
-                        Text(game.primaryActionLabel)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(theme.ctaForeground)
-                    }
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(theme.ctaBackground))
-                }
-                .buttonStyle(FlatTactileButtonStyle())
-
-                Button {
-                    onTuneGame?(game)
-                } label: {
-                    HStack(spacing: 8) {
-                        SlidersGlyph()
-                            .frame(width: 15, height: 15)
-                        Text("Tune")
-                            .font(.system(size: 14, weight: .medium))
-                    }
-                    .foregroundStyle(theme.primaryInk)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(theme.softActionFill))
-                }
-                .buttonStyle(FlatTactileButtonStyle())
-
-                stepCircleButton(direction: 1, accessibilityLabel: "Next game")
-            }
-            .padding(.top, 8)
-        }
-        .id(game.id)
-        .transition(.opacity)
-    }
-
-    private func stepCircleButton(direction: Int, accessibilityLabel: String) -> some View {
-        Button {
-            stepGame(direction)
-        } label: {
-            ChevronGlyph(pointsRight: direction > 0)
-                .stroke(
-                    theme.primaryInk,
-                    style: StrokeStyle(lineWidth: 1.9, lineCap: .round, lineJoin: .round)
-                )
-                .frame(width: 15, height: 15)
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(theme.softActionFill))
-        }
-        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.92))
-        .accessibilityLabel(accessibilityLabel)
-    }
-
     // MARK: - Bottom Bar + Hairline Index (Modular Slot)
 
     private var bottomBar: some View {
@@ -340,69 +294,7 @@ public struct HomeStageView: View {
     }
 }
 
-// MARK: - Crisp Native Vector Glyphs
-
-private struct PlayTriangleShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct ChevronGlyph: Shape {
-    let pointsRight: Bool
-
-    func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 24.0
-        let sy = rect.height / 24.0
-        var path = Path()
-        if pointsRight {
-            path.move(to: CGPoint(x: 9.5 * sx, y: 6.0 * sy))
-            path.addLine(to: CGPoint(x: 15.5 * sx, y: 12.0 * sy))
-            path.addLine(to: CGPoint(x: 9.5 * sx, y: 18.0 * sy))
-        } else {
-            path.move(to: CGPoint(x: 14.5 * sx, y: 6.0 * sy))
-            path.addLine(to: CGPoint(x: 8.5 * sx, y: 12.0 * sy))
-            path.addLine(to: CGPoint(x: 14.5 * sx, y: 18.0 * sy))
-        }
-        return path
-    }
-}
-
-private struct SlidersGlyph: View {
-    var body: some View {
-        Canvas { context, size in
-            let sx = size.width / 24.0
-            let sy = size.height / 24.0
-            var lines = Path()
-            lines.move(to: CGPoint(x: 4 * sx, y: 7 * sy))
-            lines.addLine(to: CGPoint(x: 14 * sx, y: 7 * sy))
-            lines.move(to: CGPoint(x: 18 * sx, y: 7 * sy))
-            lines.addLine(to: CGPoint(x: 20 * sx, y: 7 * sy))
-            lines.move(to: CGPoint(x: 4 * sx, y: 17 * sy))
-            lines.addLine(to: CGPoint(x: 8 * sx, y: 17 * sy))
-            lines.move(to: CGPoint(x: 12 * sx, y: 17 * sy))
-            lines.addLine(to: CGPoint(x: 20 * sx, y: 17 * sy))
-
-            let style = StrokeStyle(lineWidth: 1.8 * min(sx, sy), lineCap: .round)
-            context.stroke(lines, with: .foreground, style: style)
-            context.stroke(
-                Path(ellipseIn: CGRect(x: 14 * sx, y: 5 * sy, width: 4 * sx, height: 4 * sy)),
-                with: .foreground,
-                lineWidth: 1.8 * min(sx, sy)
-            )
-            context.stroke(
-                Path(ellipseIn: CGRect(x: 8 * sx, y: 15 * sy, width: 4 * sx, height: 4 * sy)),
-                with: .foreground,
-                lineWidth: 1.8 * min(sx, sy)
-            )
-        }
-    }
-}
+// MARK: - Top Bar Pill Glyphs
 
 private struct CarouselPillGlyph: View {
     var body: some View {
