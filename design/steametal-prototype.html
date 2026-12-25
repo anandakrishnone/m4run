@@ -1585,6 +1585,69 @@
     }
     .pop-act:hover { background: rgba(255, 255, 255, 0.22); }
     .pop-act:active { transform: scale(0.94); }
+    .pop-act-solid {
+      border-radius: 9999px;
+      padding: 6px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #162a45;
+      transition: opacity 180ms ease, transform 200ms var(--spring-tactile);
+    }
+    .pop-act-solid:hover { opacity: 0.92; }
+    .pop-act-solid:active { transform: scale(0.94); }
+
+    .pop-slot-swap {
+      border-radius: 9999px;
+      padding: 5px 9.5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #162a45;
+      transition: opacity 180ms ease, transform 200ms var(--spring-tactile);
+    }
+    .pop-slot-swap:active { transform: scale(0.92); }
+
+    .pop-chev {
+      opacity: 0.52;
+      flex-shrink: 0;
+      transition: opacity 200ms ease, transform 260ms var(--spring-glide);
+    }
+    .pop-item:hover .pop-chev { opacity: 0.95; transform: translateX(2px); }
+
+    /* Popup Card Studio Hero Card Display (Static/Inspectable without slide transform) */
+    .pop-studio-card {
+      position: relative;
+      overflow: hidden;
+      width: 338px;
+      max-width: 100%;
+      border-radius: 22px;
+      padding: 13px 15px 13px 13px;
+      background: #162a45;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: background-color 220ms ease, transform 260ms var(--spring-glide);
+    }
+    .pop-studio-card:hover { background: #1a3150; }
+    .pop-studio-card:hover .pop-chev { opacity: 0.95; transform: translateX(2px); }
+    .pop-studio-card .pop-ring-fg { animation-delay: -1.1s; animation-play-state: paused; }
+    .pop-studio-card.is-live-ring .pop-ring-fg { animation-delay: 0s; animation-play-state: running; }
+    .pop-studio-card.is-live-ring:hover .pop-ring-fg { animation-play-state: paused; }
+
+    .pop-studio-zoom {
+      transform: scale(1.24);
+      transform-origin: center center;
+    }
+    @media (max-width: 640px) {
+      .pop-studio-zoom { transform: scale(1.0); }
+    }
 
     .pop-close {
       width: 24px;
@@ -1733,6 +1796,9 @@
         </button>
         <button onclick="enterCtrlStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
           Controller
+        </button>
+        <button onclick="enterPopupsStudio()" class="stage-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-opacity opacity-60">
+          Popups
         </button>
       </div>
       <button id="themeBtn" onclick="toggleTheme()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer">
@@ -2443,9 +2509,6 @@
       <!-- Scrim for Side Drawer & Center Sheet -->
       <div id="ctrlScrim" onclick="toggleControllerPanel(false)" class="ctrl-scrim"></div>
 
-      <!-- Bottom-Right Slide-In Popup Stack (Live Toast System) -->
-      <div id="smPopupStack" class="pop-stack" aria-live="polite"></div>
-
       <!-- Element 04 Mode 1: Floating Right Side Inspector Drawer -->
       <aside id="ctrlDrawer" class="ctrl-drawer flex flex-col justify-between p-6 overflow-y-auto no-scrollbar">
         <div class="space-y-5">
@@ -2723,6 +2786,80 @@
       </div>
     </div>
 
+    <!-- ================================================================ -->
+    <!-- SCENE 5: POPUP CARD STUDIO (Card-by-Card Lock: 01 Controller)    -->
+    <!-- ================================================================ -->
+    <div id="scenePopups" class="scene overflow-y-auto">
+      <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
+
+        <!-- Minimal Top Identity Header -->
+        <div class="flex items-center gap-3">
+          <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
+          <div class="flex items-baseline gap-2.5">
+            <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
+            <span class="text-xs muted">Popup Studio · Card 01 of 06: Controller</span>
+          </div>
+        </div>
+
+        <!-- Centerpiece Full-Clarity Inspection Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
+
+          <!-- Left 6 cols: Magnified Hero Card + Live Controls -->
+          <div class="lg:col-span-6 flex flex-col items-center gap-8">
+            <div class="w-full min-h-[168px] flex items-center justify-center px-2">
+              <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
+            </div>
+
+            <!-- Interactive Live Device + Slot + Slide-In Trigger Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+                <button id="psDevBtn-0" onclick="setPopStudioDevice(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Xbox Wireless</button>
+                <button id="psDevBtn-1" onclick="setPopStudioDevice(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">DualSense</button>
+                <button id="psDevBtn-2" onclick="setPopStudioDevice(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Switch Pro</button>
+              </div>
+              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
+                <button id="psSlotBtn-0" onclick="setPopStudioSlot(false)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer tabular-nums">P1</button>
+                <button id="psSlotBtn-1" onclick="setPopStudioSlot(true)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer tabular-nums">P2</button>
+              </div>
+              <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Fire real bottom-right slide-in (Space)">
+                Test Slide-In
+              </button>
+            </div>
+          </div>
+
+          <!-- Right 6 cols: Variant Title, Craft Notes, Exact 1:1 Size & Preview in Home -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="space-y-2.5">
+              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45)</p>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Inline Badge</h1>
+              <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <p class="text-xs muted">True 1:1 macOS Size (Live Ring Timer)</p>
+              <div id="popStudioActualMount"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button onclick="previewPopupCardInHome()" class="tactile cta-solid px-6 py-3 rounded-full text-xs font-semibold cursor-pointer">
+                Preview in Home
+              </button>
+              <button onclick="testPopStudioSlideIn()" class="tactile cta-soft px-5 py-3 rounded-full text-xs font-medium cursor-pointer">
+                Slide In Corner
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom 6-Up Variation Gallery Strip -->
+        <div id="popStudioStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+    </div>
+
+    <!-- Global Bottom-Right Slide-In Popup Stack (Works across Popups Studio & Home) -->
+    <div id="smPopupStack" class="pop-stack" aria-live="polite"></div>
+
   </div>
 
   <script>
@@ -2816,6 +2953,8 @@
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
     let activePopupCard = 0; // 0: Controller, 1: Progress, 2: Launch, 3: Synced, 4: Battery, 5: Error
+    let activeCtrlPopVar = 0; // Popup Studio Card 01 (Controller) variation 0..5
+    let popStudioDevIdx = 0; // 0: Xbox Wireless, 1: DualSense, 2: Switch Pro
     let popAllPinned = false;
     let popSeq = 0;
     let emptySyncTimer = null;
@@ -3363,6 +3502,8 @@
         document.getElementById("studioTopGlyph").innerHTML = renderGlyphSVG("topg");
         document.getElementById("qrTopGlyph").innerHTML = renderGlyphSVG("qrtg");
         document.getElementById("ctrlTopGlyph").innerHTML = renderGlyphSVG("ctrltg");
+        const popTop = document.getElementById("popStudioTopGlyph");
+        if (popTop) popTop.innerHTML = renderGlyphSVG("poptg");
         document.getElementById("wordmarkGlyph").innerHTML = renderGlyphSVG("wmg");
         document.getElementById("scale36").innerHTML = renderGlyphSVG("s36");
         document.getElementById("scale24").innerHTML = renderGlyphSVG("s24");
@@ -3504,6 +3645,19 @@
         if (e.key === "4") selectCtrlIcon(3);
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
+      } else if (activeStage === 5) {
+        if (e.key === "ArrowRight") selectCtrlPopVar((activeCtrlPopVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectCtrlPopVar((activeCtrlPopVar + 5) % 6);
+        if (e.key === "1") selectCtrlPopVar(0);
+        if (e.key === "2") selectCtrlPopVar(1);
+        if (e.key === "3") selectCtrlPopVar(2);
+        if (e.key === "4") selectCtrlPopVar(3);
+        if (e.key === "5") selectCtrlPopVar(4);
+        if (e.key === "6") selectCtrlPopVar(5);
+        if (e.key === " " || e.key === "t" || e.key === "T") {
+          e.preventDefault();
+          testPopStudioSlideIn();
+        }
       }
     });
 
@@ -3981,7 +4135,7 @@
     }
 
     function setLiveScene(id) {
-      ["sceneLogo", "sceneQR", "sceneOnboarding", "sceneHome", "sceneCtrl"].forEach(s => {
+      ["sceneLogo", "sceneQR", "sceneOnboarding", "sceneHome", "sceneCtrl", "scenePopups"].forEach(s => {
         document.getElementById(s).classList.toggle("is-live", s === id);
       });
     }
@@ -3992,6 +4146,18 @@
       setLiveScene("sceneCtrl");
       updateStageThumb();
       syncCtrlIconRender();
+    }
+
+    function enterPopupsStudio() {
+      clearTimers();
+      if (popAllPinned) {
+        setPinAllState(false);
+        clearAllPopups();
+      }
+      activeStage = 5;
+      setLiveScene("scenePopups");
+      updateStageThumb();
+      syncPopStudioRender(false);
     }
 
     function enterLogoStudio() {
@@ -4104,7 +4270,254 @@
     }
 
     // =========================================================================
-    // LOCKED POPUPS: STEAM NAVY (#162a45) + RING TIMER - 6 BESPOKE CARDS
+    // POPUP CARD STUDIO - CARD 01 OF 06: CONTROLLER CONNECTED (6 VARIATIONS)
+    // =========================================================================
+    const POP_STUDIO_DEVICES = [
+      { name: "Xbox Wireless", battery: "84%", mapping: "XInput", transport: "Bluetooth" },
+      { name: "DualSense", battery: "92%", mapping: "DualSense", transport: "Bluetooth" },
+      { name: "Switch Pro", battery: "71%", mapping: "HID", transport: "USB-C" }
+    ];
+
+    const CTRL_POP_VARS = [
+      {
+        index: "01",
+        name: "Inline Badge",
+        short: "Inline Badge",
+        desc: "Compact P1 pill right beside the controller name, tabular battery and protocol below, paired with a calm translucent Setup pill."
+      },
+      {
+        index: "02",
+        name: "Clean Split",
+        short: "Clean Split",
+        desc: "Zero inline badge on the title line for maximum calm. Player slot, battery, and mapping read cleanly as one muted subline."
+      },
+      {
+        index: "03",
+        name: "Battery Icon",
+        short: "Battery Icon",
+        desc: "Hardware-style micro battery glyph beside the percentage on the detail row, echoing AirPods and PlayStation native notifications."
+      },
+      {
+        index: "04",
+        name: "Quick Slot",
+        short: "Quick Slot",
+        desc: "Turns the player slot into a crisp solid white P1 pill on the right so co-op players can swap P1/P2 directly from the popup, beside Setup."
+      },
+      {
+        index: "05",
+        name: "Crisp CTA",
+        short: "Crisp CTA",
+        desc: "Pure two-line typography anchored by a high-contrast solid white Setup pill with Steam Navy ink, matching your locked Play CTA."
+      },
+      {
+        index: "06",
+        name: "Pure Tap",
+        short: "Pure Tap",
+        desc: "Removes the right action button completely. Tapping anywhere on the card opens controller setup, hinted only by a whisper chevron."
+      }
+    ];
+
+    function buildCtrlCardInnerHTML(varIdx, durationMs = 4400) {
+      const dev = POP_STUDIO_DEVICES[popStudioDevIdx] || POP_STUDIO_DEVICES[0];
+      const slotShort = ctrlSwapped ? "P2" : "P1";
+      const slotLong = ctrlSwapped ? "Player 2" : "Player 1";
+      const iconSvg = renderSnesVector(CTRL_ICONS[3], "pop_ctrl", 17);
+      const microBattSvg = `<svg width="14" height="10" viewBox="0 0 22 14" fill="none" class="inline-block shrink-0 opacity-85"><rect x="1" y="2" width="17" height="10" rx="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M20 5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3.5" y="4.5" width="10.5" height="5" rx="1.1" fill="currentColor"/></svg>`;
+      const chevSvg = `<svg class="pop-chev" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+      const ringHtml = `
+        <span class="pop-ring-wrap">
+          <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+            <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="animation-duration:${durationMs}ms"/>
+          </svg>
+          <span class="pop-ring-glyph flex items-center justify-center">${iconSvg}</span>
+        </span>`;
+
+      if (varIdx === 0) {
+        return `${ringHtml}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name}</p>
+              <span class="pop-badge tabular-nums">${slotShort}</span>
+            </div>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${dev.battery} · ${dev.mapping} · ${dev.transport}</p>
+          </div>
+          <button class="pop-act">Setup</button>`;
+      }
+      if (varIdx === 1) {
+        return `${ringHtml}
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${slotLong} · ${dev.battery} · ${dev.mapping}</p>
+          </div>
+          <button class="pop-act">Setup</button>`;
+      }
+      if (varIdx === 2) {
+        return `${ringHtml}
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5 inline-flex items-center gap-1.5">${microBattSvg}<span>${dev.battery} · ${slotLong} · ${dev.mapping}</span></p>
+          </div>
+          <button class="pop-act">Setup</button>`;
+      }
+      if (varIdx === 3) {
+        return `${ringHtml}
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${dev.battery} · ${dev.mapping}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button class="js-pop-swap pop-slot-swap tabular-nums" title="Swap P1 / P2">${slotShort}</button>
+            <button class="pop-act">Setup</button>
+          </div>`;
+      }
+      if (varIdx === 4) {
+        return `${ringHtml}
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${slotLong} · ${dev.battery} · ${dev.mapping}</p>
+          </div>
+          <button class="pop-act pop-act-solid">Setup</button>`;
+      }
+      return `${ringHtml}
+        <div class="min-w-0 flex-1">
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${dev.name} connected</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${slotLong} · ${dev.battery} · ${dev.mapping}</p>
+        </div>
+        ${chevSvg}`;
+    }
+
+    function buildPopStudioStrip() {
+      const strip = document.getElementById("popStudioStrip");
+      if (!strip) return;
+      strip.innerHTML = CTRL_POP_VARS.map((v, idx) => `
+        <button id="popVarCard-${idx}" onclick="selectCtrlPopVar(${idx})" class="concept-card ${idx === activeCtrlPopVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+          <div id="popVarMini-${idx}" class="w-full h-14 rounded-2xl bg-[#162a45] text-white flex items-center justify-between px-3 overflow-hidden"></div>
+          <div class="min-w-0 w-full">
+            <p class="text-[11px] muted leading-none mb-1">${v.index}</p>
+            <p class="text-xs font-semibold tracking-tight truncate">${v.short}</p>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function syncPopStudioRender(animate = false) {
+      const v = CTRL_POP_VARS[activeCtrlPopVar] || CTRL_POP_VARS[0];
+      const heroMount = document.getElementById("popStudioHeroMount");
+      const actualMount = document.getElementById("popStudioActualMount");
+
+      const apply = () => {
+        if (heroMount) {
+          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400)}</div>`;
+          const swapBtn = heroMount.querySelector(".js-pop-swap");
+          if (swapBtn) {
+            swapBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              setPopStudioSlot(!ctrlSwapped);
+            });
+          }
+        }
+        if (actualMount) {
+          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildCtrlCardInnerHTML(activeCtrlPopVar, 4400)}</div>`;
+          const swapBtn = actualMount.querySelector(".js-pop-swap");
+          if (swapBtn) {
+            swapBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              setPopStudioSlot(!ctrlSwapped);
+            });
+          }
+        }
+
+        const idxEl = document.getElementById("popStudioIndex");
+        if (idxEl) idxEl.textContent = `Variant ${v.index} of 06 · Steam Navy (#162A45)`;
+        const titleEl = document.getElementById("popStudioTitle");
+        if (titleEl) titleEl.textContent = v.name;
+        const descEl = document.getElementById("popStudioDesc");
+        if (descEl) descEl.textContent = v.desc;
+
+        const iconMini = renderSnesVector(CTRL_ICONS[3], "pop_mini", 13);
+        const slotShort = ctrlSwapped ? "P2" : "P1";
+        CTRL_POP_VARS.forEach((_, idx) => {
+          const card = document.getElementById("popVarCard-" + idx);
+          if (card) card.classList.toggle("is-active", idx === activeCtrlPopVar);
+          const mini = document.getElementById("popVarMini-" + idx);
+          if (!mini) return;
+          const rightChip = idx === 3
+            ? `<span class="flex items-center gap-1"><span class="px-1.5 py-0.5 rounded-full bg-white text-[#162a45] text-[9px] font-bold">${slotShort}</span><span class="px-1.5 py-0.5 rounded-full bg-white/15 text-[9px] font-semibold">Setup</span></span>`
+            : (idx === 4
+              ? `<span class="px-2 py-0.5 rounded-full bg-white text-[#162a45] text-[9.5px] font-semibold">Setup</span>`
+              : (idx === 5
+                ? `<span class="opacity-55 text-xs font-semibold">›</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-white/15 text-[9.5px] font-semibold">Setup</span>`));
+          const titleBit = idx === 0
+            ? `<span class="inline-flex items-center gap-1"><span class="text-[10.5px] font-semibold">Xbox</span><span class="px-1 rounded-full bg-white/15 text-[8.5px] font-semibold">${slotShort}</span></span>`
+            : `<span class="text-[10.5px] font-semibold">${idx === 5 ? "Connected" : "Xbox"}</span>`;
+          const subBit = idx === 2 ? "▮ 84% · P1" : (idx === 3 ? "84% · XInput" : `${slotShort} · 84%`);
+          mini.innerHTML = `
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-full border border-white/55 inline-flex items-center justify-center shrink-0">${iconMini}</span>
+              <span class="flex flex-col items-start min-w-0 leading-tight">${titleBit}<span class="text-[9px] text-white/60">${subBit}</span></span>
+            </span>
+            ${rightChip}`;
+        });
+      };
+
+      if (!animate || !heroMount) {
+        apply();
+        return;
+      }
+      heroMount.classList.add("is-swapping");
+      setTimeout(() => {
+        apply();
+        heroMount.classList.remove("is-swapping");
+      }, 120);
+    }
+
+    function selectCtrlPopVar(idx) {
+      activeCtrlPopVar = idx;
+      syncPopStudioRender(true);
+    }
+
+    function setPopStudioDevice(idx) {
+      popStudioDevIdx = idx;
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById("psDevBtn-" + i);
+        if (b) {
+          b.classList.toggle("is-on", i === idx);
+          b.classList.toggle("muted", i !== idx);
+        }
+      });
+      syncPopStudioRender(false);
+    }
+
+    function setPopStudioSlot(swapped) {
+      if (ctrlSwapped !== swapped) swapControllerSlot();
+      const b0 = document.getElementById("psSlotBtn-0");
+      const b1 = document.getElementById("psSlotBtn-1");
+      if (b0) { b0.classList.toggle("is-on", !ctrlSwapped); b0.classList.toggle("muted", ctrlSwapped); }
+      if (b1) { b1.classList.toggle("is-on", ctrlSwapped); b1.classList.toggle("muted", !ctrlSwapped); }
+      syncPopStudioRender(false);
+    }
+
+    function testPopStudioSlideIn() {
+      showSlidePopup({
+        kind: "controller",
+        customInnerHTML: buildCtrlCardInnerHTML(activeCtrlPopVar, 4400),
+        onAction: () => {
+          if (activeStage === 3) toggleControllerPanel(true);
+        },
+        duration: 4400
+      });
+    }
+
+    function previewPopupCardInHome() {
+      enterHome();
+      setTimeout(() => testPopStudioSlideIn(), 260);
+    }
+
+    // =========================================================================
+    // LOCKED POPUPS: STEAM NAVY (#162a45) + RING TIMER - LIVE OVERLAY ENGINE
     // =========================================================================
     function getPopupIconSvg(kind) {
       if (kind === "controller") {
@@ -4150,12 +4563,13 @@
 
     function showSlidePopup({
       kind = "sync",
-      title,
-      sub,
+      title = "",
+      sub = "",
       badge = "",
       art = "",
       actionLabel = "",
       onAction = null,
+      customInnerHTML = "",
       warn = false,
       progressMode = false,
       pinned = false,
@@ -4190,7 +4604,7 @@
         ? (pinned ? (ringCircumference * (1 - 0.68)).toFixed(2) : ringCircumference.toFixed(2))
         : (pinned ? (ringCircumference * 0.28).toFixed(2) : "0");
 
-      el.innerHTML = `
+      el.innerHTML = customInnerHTML || `
         <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
@@ -4208,6 +4622,14 @@
         ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
       `;
 
+      const swapBtn = el.querySelector(".js-pop-swap");
+      if (swapBtn) {
+        swapBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          setPopStudioSlot(!ctrlSwapped);
+          swapBtn.textContent = ctrlSwapped ? "P2" : "P1";
+        });
+      }
       const actBtn = el.querySelector(".pop-act");
       if (actBtn && onAction) {
         actBtn.addEventListener("click", (ev) => {
@@ -4298,10 +4720,7 @@
       if (idx === 0) {
         return {
           kind: "controller",
-          title: "Xbox Wireless",
-          badge: ctrlSwapped ? "P2" : "P1",
-          sub: `84% · ${ctrlMapping} · Bluetooth`,
-          actionLabel: "Setup",
+          customInnerHTML: buildCtrlCardInnerHTML(activeCtrlPopVar, 4400),
           onAction: () => toggleControllerPanel(true),
           pinned
         };
@@ -5009,17 +5428,17 @@
       toggleControllerPanel(false);
     });
 
-    // Boot Prototype (Opens on Home with Locked Steam Navy Ring Timer + All 6 Bespoke Popup Cards Pinned Ready)
+    // Boot Prototype (Opens directly on Dedicated Popup Card Studio: Card 01 of 06 Controller!)
     buildConceptStrip();
     buildQrPresetStrip();
     buildCtrlPresetStrip();
+    buildPopStudioStrip();
     buildEmptyStageAssets();
     syncAllLogos(false);
     syncAllQRs(false);
-    enterHome();
     setLibraryCount(12);
     toggleControllerPanel(false);
-    setTimeout(() => togglePinAllCards(), 260);
+    enterPopupsStudio();
     requestAnimationFrame(() => {
       updateStageThumb();
       updateNavThumb();
