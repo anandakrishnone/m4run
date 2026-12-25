@@ -1445,7 +1445,7 @@
     .hl-link:active { transform: scale(0.96); }
 
     /* ===================================================================== */
-    /* BOTTOM-RIGHT SLIDE-IN POPUPS (6 Pure Flat 2D Directions, Zero Shadow) */
+    /* BOTTOM-RIGHT SLIDE-IN POPUPS: 6 HAIRLINE CARD REFINEMENTS (FLAT 2D)   */
     /* ===================================================================== */
     .pop-stack {
       position: fixed;
@@ -1455,19 +1455,37 @@
       display: flex;
       flex-direction: column-reverse;
       align-items: flex-end;
-      gap: 10px;
       pointer-events: none;
-      transition: right 320ms var(--spring-glide);
     }
-    .pop-stack.is-edge-docked { right: 0; }
+
+    .pop-slot {
+      overflow: visible;
+      max-height: 110px;
+      margin-top: 10px;
+      transition: max-height 320ms var(--spring-glide), margin-top 320ms var(--spring-glide), opacity 220ms ease;
+    }
+    .pop-slot.is-collapsed {
+      max-height: 0;
+      margin-top: 0;
+      opacity: 0;
+    }
 
     .pop-item {
       pointer-events: auto;
       position: relative;
       overflow: hidden;
+      width: min(334px, calc(100vw - 40px));
+      border-radius: 22px;
+      border: 1px solid;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
       opacity: 0;
-      transform: translate3d(56px, 0, 0) scale(0.985);
-      transition: transform 420ms var(--spring-glide), opacity 280ms var(--spring-expand), background-color 220ms ease, border-color 220ms ease;
+      transform: translate3d(44px, 6px, 0) scale(0.985);
+      transition: transform 440ms var(--spring-glide), opacity 280ms var(--spring-expand), background-color 220ms ease, border-color 220ms ease;
     }
     .pop-item.is-in {
       opacity: 1;
@@ -1475,151 +1493,158 @@
     }
     .pop-item.is-out {
       opacity: 0;
-      transform: translate3d(52px, 0, 0) scale(0.98);
+      transform: translate3d(48px, 0, 0) scale(0.98);
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.4, 0, 1, 1), opacity 220ms ease;
+      transition: transform 260ms cubic-bezier(0.4, 0, 1, 1), opacity 210ms ease;
     }
 
-    /* Style 01: Flat Capsule (Ultra-Sleek Rounded Pill) */
-    .pop-item.pop-s0 {
-      border-radius: 9999px;
-      padding: 8px 16px 8px 9px;
-      border: 1px solid;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      max-width: min(390px, calc(100vw - 40px));
+    /* Base Frosted Obsidian / Ceramic Surface (01 Inset, 02 Satin, 03 Top Sweep, 04 Ring Timer, 06 Split) */
+    .theme-dark .pop-item {
+      background: rgba(19, 21, 28, 0.90);
+      border-color: rgba(255, 255, 255, 0.105);
+      color: #f4f5f7;
     }
-    .theme-dark .pop-item.pop-s0 { background: #14161c; border-color: rgba(255, 255, 255, 0.11); color: #f4f5f7; }
-    .theme-light .pop-item.pop-s0 { background: #ffffff; border-color: rgba(16, 18, 23, 0.10); color: #101217; }
+    .theme-light .pop-item {
+      background: rgba(255, 255, 255, 0.93);
+      border-color: rgba(16, 18, 23, 0.095);
+      color: #101217;
+    }
+    .theme-dark .pop-item:hover { border-color: rgba(255, 255, 255, 0.17); }
+    .theme-light .pop-item:hover { border-color: rgba(16, 18, 23, 0.16); }
 
-    /* Style 02: Hairline Card (Architectural Card + Bottom 2px Hairline Countdown) */
-    .pop-item.pop-s1 {
-      width: min(326px, calc(100vw - 40px));
-      border-radius: 20px;
-      padding: 13px 15px 15px 14px;
-      border: 1px solid;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .theme-dark .pop-item.pop-s1 { background: #14161c; border-color: rgba(255, 255, 255, 0.10); color: #f4f5f7; }
-    .theme-light .pop-item.pop-s1 { background: #ffffff; border-color: rgba(16, 18, 23, 0.095); color: #101217; }
+    /* 01 · Inset Hairline */
+    .pop-item.pop-s0 { padding: 13px 15px 18px 14px; }
 
-    /* Style 03: Satin Edge (Matte Card + Vertical Satin Ribbon Accent Strip) */
-    .pop-item.pop-s2 {
-      width: min(318px, calc(100vw - 40px));
-      border-radius: 20px;
-      padding: 13px 15px 13px 18px;
-      border: 1px solid;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    /* 02 · Satin Hairline (Satin Ribbon sweep + Orbit hairline icon ring) */
+    .pop-item.pop-s1 { padding: 13px 15px 18px 14px; }
+    .theme-dark .pop-item.pop-s1 .pop-icon-disc {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
-    .theme-dark .pop-item.pop-s2 { background: #13151b; border-color: rgba(255, 255, 255, 0.095); color: #f4f5f7; }
-    .theme-light .pop-item.pop-s2 { background: #ffffff; border-color: rgba(16, 18, 23, 0.09); color: #101217; }
-    .pop-satin-strip {
-      position: absolute;
-      left: 6px;
-      top: 10px;
-      bottom: 10px;
-      width: 3px;
-      border-radius: 9999px;
+    .theme-light .pop-item.pop-s1 .pop-icon-disc {
+      background: rgba(16, 18, 23, 0.04);
+      border: 1px solid rgba(16, 18, 23, 0.13);
     }
-    .theme-dark .pop-satin-strip { background: linear-gradient(180deg, #cfd7e4 0%, #ffffff 42%, #a8b4c7 100%); }
-    .theme-light .pop-satin-strip { background: linear-gradient(180deg, #3c424f 0%, #101217 48%, #687082 100%); }
-    .pop-item.is-warn .pop-satin-strip { background: #e06c75; }
 
-    /* Style 04: Inverted (High-Contrast Ceramic White on Dark / Carbon Ink on Light) */
-    .pop-item.pop-s3 {
-      width: min(312px, calc(100vw - 40px));
-      border-radius: 20px;
-      padding: 12px 15px 12px 13px;
+    /* 03 · Top Sweep (Hairline cleanly tucked along top rim, symmetrical body) */
+    .pop-item.pop-s2 { padding: 14px 15px 14px 14px; }
+
+    /* 04 · Ring Timer (360-degree live hairline ring around icon, zero horizontal bar) */
+    .pop-item.pop-s3 { padding: 13px 15px 13px 13px; }
+
+    /* 05 · Frosted Air (Whisper-translucent borderless glass + bare monochrome glyph) */
+    .pop-item.pop-s4 { padding: 13px 16px 18px 15px; }
+    .theme-dark .pop-item.pop-s4 {
+      background: rgba(255, 255, 255, 0.058);
+      border-color: rgba(255, 255, 255, 0.11);
+    }
+    .theme-light .pop-item.pop-s4 {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(16, 18, 23, 0.085);
+    }
+
+    /* 06 · Split Action (Two-zone layout separated by crisp vertical hairline) */
+    .pop-item.pop-s5 { padding: 0; gap: 0; }
+    .pop-split-main {
+      position: relative;
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 13px 14px 17px 14px;
     }
-    .theme-dark .pop-item.pop-s3 { background: #f4f5f7; color: #0a0b0e; }
-    .theme-light .pop-item.pop-s3 { background: #101217; color: #f5f6f9; }
-    .theme-dark .pop-item.pop-s3 .pop-sub { color: rgba(10, 11, 14, 0.56); }
-    .theme-light .pop-item.pop-s3 .pop-sub { color: rgba(245, 246, 249, 0.60); }
-    .theme-dark .pop-item.pop-s3 .pop-icon-disc { background: rgba(10, 11, 14, 0.075); color: #0a0b0e; }
-    .theme-light .pop-item.pop-s3 .pop-icon-disc { background: rgba(255, 255, 255, 0.12); color: #f5f6f9; }
-    .theme-dark .pop-item.pop-s3 .pop-act { background: rgba(10, 11, 14, 0.09); color: #0a0b0e; }
-    .theme-light .pop-item.pop-s3 .pop-act { background: rgba(255, 255, 255, 0.14); color: #f5f6f9; }
-
-    /* Style 05: Open Whisper (Borderless Frosted Minimalist Slide-In) */
-    .pop-item.pop-s4 {
-      border-radius: 9999px;
-      padding: 10px 16px 10px 14px;
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
+    .pop-split-side {
+      align-self: stretch;
       display: flex;
       align-items: center;
-      gap: 11px;
-      max-width: min(390px, calc(100vw - 40px));
-    }
-    .theme-dark .pop-item.pop-s4 { background: rgba(255, 255, 255, 0.06); color: #f4f5f7; }
-    .theme-light .pop-item.pop-s4 { background: rgba(16, 18, 23, 0.055); color: #101217; }
-    .pop-whisper-tick {
-      width: 2px;
-      height: 16px;
-      border-radius: 9999px;
+      justify-content: center;
+      border-left: 1px solid;
       flex-shrink: 0;
-      opacity: 0.34;
+      min-width: 68px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 180ms ease, opacity 180ms ease;
     }
-    .theme-dark .pop-whisper-tick { background: #f4f5f7; }
-    .theme-light .pop-whisper-tick { background: #101217; }
-    .pop-item.is-warn .pop-whisper-tick { background: #e06c75; opacity: 0.9; }
+    .theme-dark .pop-split-side { border-left-color: rgba(255, 255, 255, 0.085); color: rgba(244, 245, 247, 0.88); }
+    .theme-dark .pop-split-side:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    .theme-light .pop-split-side { border-left-color: rgba(16, 18, 23, 0.08); color: rgba(16, 18, 23, 0.86); }
+    .theme-light .pop-split-side:hover { background: rgba(16, 18, 23, 0.045); color: #101217; }
 
-    /* Style 06: Edge Tab (Flush Right-Wall Hardware Drawer Slide-Out) */
-    .pop-item.pop-s5 {
-      width: min(312px, calc(100vw - 24px));
-      border-radius: 22px 0 0 22px;
-      padding: 13px 18px 14px 14px;
-      border: 1px solid;
-      border-right: none;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transform: translate3d(100%, 0, 0);
-    }
-    .pop-item.pop-s5.is-in { transform: translate3d(0, 0, 0); }
-    .pop-item.pop-s5.is-out { transform: translate3d(100%, 0, 0); }
-    .theme-dark .pop-item.pop-s5 { background: #14161c; border-color: rgba(255, 255, 255, 0.11); color: #f4f5f7; }
-    .theme-light .pop-item.pop-s5 { background: #ffffff; border-color: rgba(16, 18, 23, 0.10); color: #101217; }
-
-    /* Shared Popup Sub-Elements */
+    /* Shared Popup Icon Vessels */
     .pop-icon-disc {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .pop-item.pop-s0 .pop-icon-disc { width: 28px; height: 28px; }
-    .theme-dark .pop-icon-disc { background: rgba(255, 255, 255, 0.08); color: #f4f5f7; }
-    .theme-light .pop-icon-disc { background: rgba(16, 18, 23, 0.065); color: #101217; }
-    .pop-item.is-warn .pop-icon-disc { color: #e06c75; }
-    .theme-dark .pop-item.is-warn .pop-icon-disc { background: rgba(224, 108, 117, 0.14); }
-    .theme-light .pop-item.is-warn .pop-icon-disc { background: rgba(214, 69, 80, 0.11); color: #c93b47; }
-    .theme-dark .pop-item.pop-s3.is-warn .pop-icon-disc { background: rgba(201, 59, 71, 0.14); color: #b8303b; }
+    .theme-dark .pop-icon-disc { background: rgba(255, 255, 255, 0.075); color: #f4f5f7; }
+    .theme-light .pop-icon-disc { background: rgba(16, 18, 23, 0.06); color: #101217; }
+    .theme-dark .pop-item.is-warn .pop-icon-disc { background: rgba(224, 108, 117, 0.14); color: #e06c75; border-color: rgba(224, 108, 117, 0.28); }
+    .theme-light .pop-item.is-warn .pop-icon-disc { background: rgba(201, 59, 71, 0.11); color: #c93b47; border-color: rgba(201, 59, 71, 0.24); }
+
+    .pop-bare-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .theme-dark .pop-item.is-warn .pop-bare-icon { color: #e06c75; opacity: 1; }
+    .theme-light .pop-item.is-warn .pop-bare-icon { color: #c93b47; opacity: 1; }
+
+    /* Circular SVG Ring Timer (Style 04) */
+    .pop-ring-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pop-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .theme-dark .pop-ring-bg { stroke: rgba(255, 255, 255, 0.10); }
+    .theme-light .pop-ring-bg { stroke: rgba(16, 18, 23, 0.10); }
+    .theme-dark .pop-ring-fg { stroke: rgba(244, 245, 247, 0.72); }
+    .theme-light .pop-ring-fg { stroke: rgba(16, 18, 23, 0.72); }
+    .pop-item.is-warn .pop-ring-fg { stroke: #e06c75; }
+    .pop-ring-fg {
+      stroke-dasharray: 106.81;
+      stroke-dashoffset: 0;
+      animation: popRingDrain 4200ms linear forwards;
+    }
+    .pop-item:hover .pop-ring-fg { animation-play-state: paused; }
+    @keyframes popRingDrain {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 106.81; }
+    }
 
     .pop-sub { opacity: 0.56; }
     .pop-act {
       border-radius: 9999px;
-      padding: 5px 11px;
-      font-size: 11px;
+      padding: 5.5px 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
-      transition: opacity 180ms ease, transform 200ms var(--spring-tactile);
+      transition: background-color 180ms ease, transform 200ms var(--spring-tactile);
     }
     .pop-act:active { transform: scale(0.94); }
-    .theme-dark .pop-act { background: rgba(255, 255, 255, 0.10); color: #f4f5f7; }
-    .theme-light .pop-act { background: rgba(16, 18, 23, 0.075); color: #101217; }
+    .theme-dark .pop-act { background: rgba(255, 255, 255, 0.095); color: #f4f5f7; }
+    .theme-dark .pop-act:hover { background: rgba(255, 255, 255, 0.16); }
+    .theme-light .pop-act { background: rgba(16, 18, 23, 0.068); color: #101217; }
+    .theme-light .pop-act:hover { background: rgba(16, 18, 23, 0.12); }
 
     .pop-close {
       width: 24px;
@@ -1628,7 +1653,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.36;
+      opacity: 0.34;
       cursor: pointer;
       flex-shrink: 0;
       transition: opacity 180ms ease, transform 200ms var(--spring-tactile);
@@ -1637,26 +1662,51 @@
     .pop-close:hover { opacity: 1 !important; }
     .pop-close:active { transform: scale(0.9); }
 
-    /* Razor-Thin 2px Auto-Dismiss Hairline Sweep */
-    .pop-timer-track {
+    /* Inset Pill-Rounded Hairline Countdown Track (Cleanly Clear of Rounded Corners) */
+    .pop-inset-track {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 15px;
+      right: 15px;
+      bottom: 7px;
       height: 2px;
+      border-radius: 9999px;
       overflow: hidden;
     }
-    .theme-dark .pop-timer-track { background: rgba(255, 255, 255, 0.05); }
-    .theme-light .pop-timer-track { background: rgba(16, 18, 23, 0.05); }
+    .theme-dark .pop-inset-track { background: rgba(255, 255, 255, 0.065); }
+    .theme-light .pop-inset-track { background: rgba(16, 18, 23, 0.065); }
+
+    /* Top-Edge Masked Hairline Sweep (Style 03) */
+    .pop-top-track {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 0;
+      height: 1.5px;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .theme-dark .pop-top-track { background: rgba(255, 255, 255, 0.06); }
+    .theme-light .pop-top-track { background: rgba(16, 18, 23, 0.06); }
+
     .pop-timer-fill {
       height: 100%;
       width: 100%;
+      border-radius: 9999px;
       transform-origin: left center;
       animation: popSweep 4200ms linear forwards;
     }
-    .theme-dark .pop-timer-fill { background: rgba(244, 245, 247, 0.38); }
-    .theme-light .pop-timer-fill { background: rgba(16, 18, 23, 0.34); }
-    .pop-item.is-warn .pop-timer-fill { background: rgba(224, 108, 117, 0.72); }
+    .theme-dark .pop-timer-fill { background: rgba(244, 245, 247, 0.42); }
+    .theme-light .pop-timer-fill { background: rgba(16, 18, 23, 0.38); }
+
+    /* Satin Ribbon Luminous Hairline Fill (Style 02) */
+    .theme-dark .pop-item.pop-s1 .pop-timer-fill {
+      background: linear-gradient(90deg, #cfd7e4 0%, #ffffff 48%, #a8b4c7 100%);
+    }
+    .theme-light .pop-item.pop-s1 .pop-timer-fill {
+      background: linear-gradient(90deg, #4b5262 0%, #101217 48%, #737c90 100%);
+    }
+
+    .pop-item.is-warn .pop-timer-fill { background: rgba(224, 108, 117, 0.78) !important; }
     .pop-item:hover .pop-timer-fill { animation-play-state: paused; }
     @keyframes popSweep {
       from { transform: scaleX(1); }
@@ -2253,12 +2303,12 @@
         </div>
 
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="popStyleBtn-0" onclick="selectPopupStyle(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Flat Capsule</button>
-          <button id="popStyleBtn-1" onclick="selectPopupStyle(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Hairline Card</button>
-          <button id="popStyleBtn-2" onclick="selectPopupStyle(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Satin Edge</button>
-          <button id="popStyleBtn-3" onclick="selectPopupStyle(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Inverted</button>
-          <button id="popStyleBtn-4" onclick="selectPopupStyle(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Whisper</button>
-          <button id="popStyleBtn-5" onclick="selectPopupStyle(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Edge Tab</button>
+          <button id="popStyleBtn-0" onclick="selectPopupStyle(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Inset Line</button>
+          <button id="popStyleBtn-1" onclick="selectPopupStyle(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Satin Line</button>
+          <button id="popStyleBtn-2" onclick="selectPopupStyle(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Top Sweep</button>
+          <button id="popStyleBtn-3" onclick="selectPopupStyle(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Ring Timer</button>
+          <button id="popStyleBtn-4" onclick="selectPopupStyle(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Frosted Air</button>
+          <button id="popStyleBtn-5" onclick="selectPopupStyle(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Split Action</button>
         </div>
 
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
@@ -4192,26 +4242,32 @@
       return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2V12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.05" fill="currentColor"/></svg>`;
     }
 
-    function dismissPopupEl(el) {
-      if (!el || el.dataset.closing === "1") return;
-      el.dataset.closing = "1";
-      if (el._dismissTimer) {
-        clearTimeout(el._dismissTimer);
-        el._dismissTimer = null;
+    function dismissPopupEl(slot) {
+      if (!slot || slot.dataset.closing === "1") return;
+      slot.dataset.closing = "1";
+      if (slot._dismissTimer) {
+        clearTimeout(slot._dismissTimer);
+        slot._dismissTimer = null;
       }
-      el.classList.remove("is-in");
-      el.classList.add("is-out");
-      setTimeout(() => { el.remove(); }, 300);
+      const card = slot.querySelector(".pop-item");
+      if (card) {
+        card.classList.remove("is-in");
+        card.classList.add("is-out");
+      }
+      setTimeout(() => slot.classList.add("is-collapsed"), 160);
+      setTimeout(() => { slot.remove(); }, 460);
     }
 
     function showSlidePopup({ kind = "sync", title, sub, actionLabel = "", onAction = null, warn = false, duration = 4200 }) {
       const stack = document.getElementById("smPopupStack");
       if (!stack) return;
-      stack.classList.toggle("is-edge-docked", activePopupStyle === 5);
 
       // Keep at most 3 live popups stacked cleanly
       const live = Array.from(stack.children).filter(c => c.dataset.closing !== "1");
       if (live.length >= 3) dismissPopupEl(live[0]);
+
+      const slot = document.createElement("div");
+      slot.className = "pop-slot";
 
       const id = "smPop-" + (++popSeq);
       const el = document.createElement("div");
@@ -4219,82 +4275,103 @@
       el.className = `pop-item pop-s${activePopupStyle}${warn ? " is-warn" : ""}`;
 
       const iconSvg = getPopupIconSvg(kind);
-      const isCompactSingle = activePopupStyle === 0 || activePopupStyle === 4;
-      const showHairTimer = activePopupStyle === 1 || activePopupStyle === 5;
       const closeBtnHtml = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
+      const insetTrackHtml = `<div class="pop-inset-track"><div class="pop-timer-fill" style="animation-duration:${duration}ms"></div></div>`;
+      const topTrackHtml = `<div class="pop-top-track"><div class="pop-timer-fill" style="animation-duration:${duration}ms"></div></div>`;
 
-      if (activePopupStyle === 0) {
-        // 01 · Flat Capsule
+      if (activePopupStyle === 3) {
+        // 04 · Ring Timer (Live 360-degree SVG circular hairline countdown around icon)
         el.innerHTML = `
-          <span class="pop-icon-disc">${iconSvg}</span>
-          <div class="min-w-0 flex items-baseline gap-2 truncate">
-            <span class="text-[13px] font-semibold tracking-[-0.015em] shrink-0">${title}</span>
-            <span class="pop-sub text-[12px] font-medium truncate">${sub}</span>
+          <span class="pop-ring-wrap">
+            <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <circle class="pop-ring-bg" cx="19" cy="19" r="17" stroke-width="1.5"/>
+              <circle class="pop-ring-fg" cx="19" cy="19" r="17" stroke-width="1.5" stroke-linecap="round" style="animation-duration:${duration}ms"/>
+            </svg>
+            <span class="flex items-center justify-center opacity-90">${iconSvg}</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
           </div>
-          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : ""}
-          ${closeBtnHtml}
+          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
         `;
       } else if (activePopupStyle === 4) {
-        // 05 · Open Whisper (Borderless frosted pill + right hairline tick)
+        // 05 · Frosted Air (Whisper-translucent glass + bare monochrome glyph + inset hairline)
         el.innerHTML = `
-          <span class="opacity-80 shrink-0 flex items-center justify-center">${iconSvg}</span>
-          <div class="min-w-0 flex items-baseline gap-2 truncate">
-            <span class="text-[13px] font-semibold tracking-[-0.015em] shrink-0">${title}</span>
-            <span class="pop-sub text-[12px] font-medium truncate">${sub}</span>
+          <span class="pop-bare-icon">${iconSvg}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
           </div>
-          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : ""}
-          <span class="pop-whisper-tick"></span>
+          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
+          ${insetTrackHtml}
+        `;
+      } else if (activePopupStyle === 5) {
+        // 06 · Split Action (Editorial vertical hairline divider + full-height right action zone)
+        el.innerHTML = `
+          <div class="pop-split-main">
+            <span class="pop-icon-disc">${iconSvg}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
+              <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
+            </div>
+            ${insetTrackHtml}
+          </div>
+          <button class="${actionLabel ? "pop-act-split" : "pop-close-split"} pop-split-side cursor-pointer">
+            ${actionLabel ? actionLabel : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`}
+          </button>
         `;
       } else {
-        // 02 Hairline Card, 03 Satin Edge, 04 Inverted, 06 Edge Tab
+        // 01 Inset Line, 02 Satin Line, 03 Top Sweep
         el.innerHTML = `
-          ${activePopupStyle === 2 ? `<span class="pop-satin-strip"></span>` : ""}
+          ${activePopupStyle === 2 ? topTrackHtml : ""}
           <span class="pop-icon-disc">${iconSvg}</span>
           <div class="min-w-0 flex-1">
             <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
-            <p class="pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${sub}</p>
+            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
           </div>
           ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
-          ${showHairTimer ? `<div class="pop-timer-track"><div class="pop-timer-fill" style="animation-duration:${duration}ms"></div></div>` : ""}
+          ${activePopupStyle !== 2 ? insetTrackHtml : ""}
         `;
       }
 
-      const actBtn = el.querySelector(".pop-act");
+      const actBtn = el.querySelector(".pop-act, .pop-act-split");
       if (actBtn && onAction) {
         actBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           onAction();
-          dismissPopupEl(el);
+          dismissPopupEl(slot);
         });
       }
-      const clsBtn = el.querySelector(".pop-close");
+      const clsBtn = el.querySelector(".pop-close, .pop-close-split");
       if (clsBtn) {
         clsBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          dismissPopupEl(el);
+          dismissPopupEl(slot);
         });
       }
-      el.addEventListener("click", () => dismissPopupEl(el));
+      el.addEventListener("click", () => dismissPopupEl(slot));
 
       // Pause auto-dismiss cleanly on hover
       let remaining = duration;
       let startAt = performance.now();
       const scheduleDismiss = (ms) => {
         startAt = performance.now();
-        el._dismissTimer = setTimeout(() => dismissPopupEl(el), ms);
+        slot._dismissTimer = setTimeout(() => dismissPopupEl(slot), ms);
       };
       el.addEventListener("mouseenter", () => {
-        if (el._dismissTimer) {
-          clearTimeout(el._dismissTimer);
-          el._dismissTimer = null;
+        if (slot._dismissTimer) {
+          clearTimeout(slot._dismissTimer);
+          slot._dismissTimer = null;
           remaining = Math.max(600, remaining - (performance.now() - startAt));
         }
       });
       el.addEventListener("mouseleave", () => {
-        if (el.dataset.closing !== "1") scheduleDismiss(remaining);
+        if (slot.dataset.closing !== "1") scheduleDismiss(remaining);
       });
 
-      stack.appendChild(el);
+      slot.appendChild(el);
+      stack.appendChild(slot);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => el.classList.add("is-in"));
       });
