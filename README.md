@@ -151,6 +151,10 @@ See [SKILL.md](SKILL.md) for the full diagnostic decision tree, engine-specific 
 ## CLI Reference
 
 ```bash
+# Native macOS SwiftUI interface (zero Electron/Node bloat)
+./scripts/build_app.sh                            # compiles native arm64 SwiftUI app -> /Applications/m4run.app
+open /Applications/m4run.app                      # live M4 GPU sparkline, controller tester, 1-click Play & benchmarks
+
 # Diagnostics & setup
 m4run doctor                                      # verify M4 hardware, engines, DXMT, Metal 4, prefixes
 m4run init-dxmt                                   # build WineCX 24.0.7 + Mach MSync + DXMT v0.81 prefix
@@ -187,6 +191,7 @@ Requires macOS on Apple Silicon, Xcode Command Line Tools (`clang`, `codesign`),
 ```bash
 cargo test                                        # runs 8 unit tests (IOKit, libproc, GPU Guard, TOML, CSV/JSON)
 cargo build --release                             # produces 560 KB LTO-stripped binary at target/release/m4run
+./scripts/build_app.sh                            # compiles native arm64 SwiftUI app -> /Applications/m4run.app
 INSTALL_ENGINES=0 ./scripts/setup.sh              # rebuilds binary & universal libm4bench.dylib without re-downloading engines
 ```
 
