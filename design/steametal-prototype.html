@@ -965,7 +965,7 @@
       mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
     }
 
-    /* Individual Center-Locked Flat 2D Carousel Card */
+    /* Individual Center-Locked Carousel Card with Directional Recessed Shadow Veil */
     .cc-card {
       position: absolute;
       left: 50%;
@@ -973,54 +973,32 @@
       border-radius: 28px;
       overflow: hidden;
       cursor: pointer;
-      border: 2px solid transparent;
+      border: 1.5px solid transparent;
       will-change: transform, opacity;
-      transition: transform 540ms var(--spring-glide), opacity 420ms ease, border-color 280ms ease;
+      transition: transform 560ms var(--spring-glide), opacity 420ms ease, border-color 280ms ease;
     }
-    .theme-dark .cc-card.is-active { border-color: rgba(244, 245, 247, 0.22); }
-    .theme-light .cc-card.is-active { border-color: rgba(16, 18, 23, 0.16); }
+    .theme-dark .cc-card.is-active { border-color: rgba(244, 245, 247, 0.16); }
+    .theme-light .cc-card.is-active { border-color: rgba(16, 18, 23, 0.12); }
 
     .cc-card-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: filter 480ms var(--spring-glide), transform 560ms var(--spring-glide);
     }
 
-    /* In-Card Overlay (Style 3: Hero + Rail) */
-    .cc-inline-overlay {
+    /* Directional Cast-Shadow Recession Veil (Darkest where side card tucks behind center card) */
+    .cc-depth-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 320ms ease, transform 420ms var(--spring-glide);
+      transition: opacity 440ms var(--spring-glide);
     }
-    .cc-card.is-active .cc-inline-overlay {
-      opacity: 1;
-      transform: translateY(0);
+    .cc-card:not(.is-active):hover .cc-depth-veil {
+      opacity: 0.52 !important;
     }
-
-    /* Compact Centered PS Scaling Icon Strip (Style 3) */
-    .ps-mini-tile {
-      position: relative;
-      flex-shrink: 0;
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      overflow: hidden;
-      border: 2px solid transparent;
-      opacity: 0.56;
-      transition: width 420ms var(--spring-glide), height 420ms var(--spring-glide), border-radius 420ms var(--spring-glide), border-color 240ms ease, opacity 240ms ease, transform 220ms var(--spring-tactile);
-      cursor: pointer;
-    }
-    .ps-mini-tile:hover { opacity: 0.92; }
-    .ps-mini-tile:active { transform: scale(0.94); }
-    .ps-mini-tile.is-active {
-      width: 68px;
-      height: 68px;
-      border-radius: 19px;
-      opacity: 1;
-    }
-    .theme-dark .ps-mini-tile.is-active { border-color: #f4f5f7; }
-    .theme-light .ps-mini-tile.is-active { border-color: #101217; }
 
     /* Minimal Hairline Progress Index (Zero Dots) */
     .cc-seg {
@@ -1616,12 +1594,12 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Prototype Center-Carousel Style Switcher (top-left) -->
+      <!-- Center Stage Depth / Shadow Recession Switcher (top-left) -->
       <div class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Center Stage</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Poster Focus</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Hero + Rail</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Tucked Shade</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Deep Fan</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Soft Focus</button>
         </div>
       </div>
 
@@ -1672,122 +1650,52 @@
         <div class="relative flex-1 min-h-0 mt-4">
 
           <!-- ========================================================== -->
-          <!-- VIEW A: CENTER-LOCKED PS CAROUSEL (3 Flat 2D Styles)       -->
+          <!-- VIEW A: LOCKED CENTER STAGE CAROUSEL (Recessed Side Shade) -->
           <!-- ========================================================== -->
-          <div id="psCarouselView" class="ps-view is-on">
+          <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
+            <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
+              <div id="ccStage0" class="cc-stage h-[320px] sm:h-[352px]"></div>
 
-            <!-- STYLE 1: CENTER STAGE (Wide 16:9 Dead-Center Card + Flanking Previews) -->
-            <div id="homeDir0" class="home-dir is-active flex flex-col justify-between items-center">
-              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-                <div id="ccStage0" class="cc-stage h-[300px] sm:h-[330px]"></div>
+              <!-- Centered Title + Spec + Actions -->
+              <div id="ccCopy0" class="mt-4 flex flex-col items-center text-center space-y-2.5 transition-all duration-300">
+                <h2 id="cc0Title" class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
+                <p id="cc0Meta" class="text-[14px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
 
-                <!-- Centered Title + Spec + Actions -->
-                <div id="ccCopy0" class="mt-4 flex flex-col items-center text-center space-y-2.5 transition-all duration-300">
-                  <h2 id="cc0Title" class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-none">It Takes Two</h2>
-                  <p id="cc0Meta" class="text-[14px] font-medium muted">60 FPS · DXMT + MSync · 1080p · Played today</p>
-
-                  <div class="flex items-center justify-center gap-2.5 pt-2.5">
-                    <button id="cc0Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                    <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="cc0PlayLabel">Play</span>
-                    </button>
-                    <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                      </svg>
-                      Tune
-                    </button>
-                    <button id="cc0Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                  </div>
+                <div class="flex items-center justify-center gap-2.5 pt-2.5">
+                  <button id="cc0Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
+                    <span id="cc0PlayLabel">Play</span>
+                  </button>
+                  <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+                      <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                    Tune
+                  </button>
+                  <button id="cc0Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
                 </div>
-              </div>
-
-              <!-- Quiet Bottom Hairline Index + Hardware Whisper -->
-              <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-3">
-                <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
-                <div id="ccSegBar0" class="flex items-center gap-1.5"></div>
-                <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
-                  <span id="cc0Count">1 / 12</span> · Search /
-                </button>
               </div>
             </div>
 
-            <!-- STYLE 2: POSTER FOCUS (5-Visible Tall Centered Poster Carousel) -->
-            <div id="homeDir1" class="home-dir flex flex-col justify-between items-center">
-              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0">
-                <div id="ccStage1" class="cc-stage h-[348px] sm:h-[382px]"></div>
-
-                <!-- Centered Title + Compact Actions -->
-                <div id="ccCopy1" class="mt-4 flex flex-col items-center text-center space-y-2 transition-all duration-300">
-                  <h2 id="cc1Title" class="text-[30px] sm:text-[36px] font-semibold tracking-[-0.038em] leading-none">It Takes Two</h2>
-                  <p id="cc1Meta" class="text-[13px] font-medium muted">60 FPS · DXMT + MSync · 1080p</p>
-
-                  <div class="flex items-center justify-center gap-2.5 pt-2">
-                    <button id="cc1Prev" onclick="stepGame(-1)" class="cc-step-btn cta-soft" aria-label="Previous game">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                    <button class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2.5">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                      <span id="cc1PlayLabel">Play</span>
-                    </button>
-                    <button class="tactile cta-soft px-5 py-3 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-2">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                      </svg>
-                      Tune
-                    </button>
-                    <button id="cc1Next" onclick="stepGame(1)" class="cc-step-btn cta-soft" aria-label="Next game">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                        <path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-2">
-                <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
-                <div id="ccSegBar1" class="flex items-center gap-1.5"></div>
-                <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
-                  <span id="cc1Count">1 / 12</span> · Search /
-                </button>
-              </div>
+            <!-- Quiet Bottom Hairline Index + Hardware Whisper -->
+            <div class="shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 pt-3">
+              <span class="text-xs font-medium muted">Apple M4 · Xbox Wireless</span>
+              <div id="ccSegBar0" class="flex items-center gap-1.5"></div>
+              <button onclick="setHomeBrowse(true, true)" class="text-xs font-medium muted hover:opacity-100 cursor-pointer tabular-nums">
+                <span id="cc0Count">1 / 12</span> · Search /
+              </button>
             </div>
-
-            <!-- STYLE 3: HERO + RAIL (Centered Crisp Card with In-Card Play + Centered PS Mini Rail) -->
-            <div id="homeDir2" class="home-dir flex flex-col justify-between items-center">
-              <div class="flex-1 w-full flex flex-col items-center justify-center min-h-0 gap-6">
-                <div id="ccStage2" class="cc-stage h-[310px] sm:h-[346px]"></div>
-
-                <!-- Centered PS-Style Scaling Icon Rail + All Games Tile -->
-                <div class="w-full max-w-5xl flex items-center justify-center">
-                  <div id="psMiniRail" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-2 px-4"></div>
-                </div>
-              </div>
-
-              <div class="shrink-0 w-full max-w-6xl flex items-center justify-between text-xs font-medium muted pt-1">
-                <span>Apple M4 · Xbox Wireless</span>
-                <button onclick="setHomeBrowse(true, true)" class="hover:opacity-100 cursor-pointer tabular-nums">
-                  <span id="cc2Count">1 / 12</span> · Press / to search
-                </button>
-              </div>
-            </div>
-
           </div>
 
           <!-- ========================================================== -->
@@ -3111,96 +3019,25 @@
     }
 
     function buildHomeCollections() {
-      // Style 1: Center Stage (Wide 16:9 dead-center crisp card + flanking peeks)
+      // Locked Center Stage Carousel: Sharp 16:9 dead-center hero + recessed shadow flanking cards
       const st0 = document.getElementById("ccStage0");
       if (st0) {
         st0.innerHTML = GAMES.map((g, idx) => `
-          <div id="cc0Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(520px, 78vw); height:min(292px, 44vw);">
-            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
+          <div id="cc0Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(540px, 78vw); height:min(304px, 44vw);">
+            <img id="cc0Img-${idx}" src="${g.art}" alt="${g.title}" class="cc-card-img" />
+            <div id="cc0Veil-${idx}" class="cc-depth-veil"></div>
           </div>
         `).join("");
         attachCenterSwipe(st0);
       }
 
-      // Style 2: Poster Focus (5-visible tall rounded cards centered)
-      const st1 = document.getElementById("ccStage1");
-      if (st1) {
-        st1.innerHTML = GAMES.map((g, idx) => `
-          <div id="cc1Card-${idx}" onclick="selectGame(${idx})" class="cc-card" style="width:min(266px, 56vw); height:min(342px, 68vw);">
-            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-transparent"></div>
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <p class="text-[11px] font-medium text-white/70 tabular-nums">${g.installed ? g.fps : "Cloud"}</p>
-              <p class="text-sm font-semibold tracking-tight truncate">${g.title}</p>
-            </div>
-          </div>
+      // Flat Hairline Progress Segments
+      const segBar = document.getElementById("ccSegBar0");
+      if (segBar) {
+        segBar.innerHTML = GAMES.map((g, idx) => `
+          <button onclick="selectGame(${idx})" class="ccSegBar0-seg cc-seg ${idx === activeGame ? "is-active" : ""}" aria-label="${g.title}" title="${g.title}"></button>
         `).join("");
-        attachCenterSwipe(st1);
       }
-
-      // Style 3: Hero + Rail (Centered wide card with in-card Play + PS scaling mini rail below)
-      const st2 = document.getElementById("ccStage2");
-      if (st2) {
-        st2.innerHTML = GAMES.map((g, idx) => `
-          <div id="cc2Card-${idx}" onclick="selectGame(${idx})" class="cc-card text-white" style="width:min(548px, 80vw); height:min(308px, 45vw);">
-            <img src="${g.art}" alt="${g.title}" class="cc-card-img" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/88 via-black/22 to-transparent"></div>
-            <div class="cc-inline-overlay absolute inset-x-0 bottom-0 p-6 flex flex-wrap items-end justify-between gap-4">
-              <div class="min-w-0">
-                <p class="text-xs font-medium text-white/65">${g.played}</p>
-                <h3 class="text-[26px] sm:text-[32px] font-semibold tracking-[-0.035em] leading-tight truncate">${g.title}</h3>
-                <p class="text-xs font-medium text-white/75 mt-0.5">${g.meta}</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="event.stopPropagation()" class="tactile w-10 h-10 rounded-full bg-white/16 hover:bg-white/24 backdrop-blur-xl text-white inline-flex items-center justify-center cursor-pointer" aria-label="Tune">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
-                    <circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
-                  </svg>
-                </button>
-                <button onclick="event.stopPropagation()" class="tactile px-6 py-2.5 rounded-full bg-white text-[#0b0d11] text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8 L19.5 12 L7 19.2 Z"/></svg>
-                  <span>${g.installed ? "Play" : "Install"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        `).join("");
-        attachCenterSwipe(st2);
-      }
-
-      // Centered PS Scaling Mini-Icon Rail (Style 3) + End "All Games" Tile
-      const miniRail = document.getElementById("psMiniRail");
-      if (miniRail) {
-        miniRail.innerHTML = GAMES.map((g, idx) => `
-          <button id="psMini-${idx}" onclick="selectGame(${idx})" class="ps-mini-tile ${idx === activeGame ? "is-active" : ""}" title="${g.title}">
-            <img src="${g.art}" alt="${g.title}" class="w-full h-full object-cover" />
-          </button>
-        `).join("") + `
-          <button onclick="setHomeBrowse(true, true)" class="tactile shrink-0 w-[52px] h-[52px] rounded-[15px] cta-soft flex flex-col items-center justify-center gap-0.5 cursor-pointer" title="Browse and search all ${GAMES.length} games (/)">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="opacity-80">
-              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-            <span class="text-[10px] font-medium opacity-75">${GAMES.length}</span>
-          </button>`;
-        miniRail.addEventListener("wheel", (e) => {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            e.preventDefault();
-            miniRail.scrollLeft += e.deltaY;
-          }
-        }, { passive: false });
-      }
-
-      // Flat Hairline Progress Segments (Style 1 & Style 2)
-      ["ccSegBar0", "ccSegBar1"].forEach(barId => {
-        const el = document.getElementById(barId);
-        if (!el) return;
-        el.innerHTML = GAMES.map((g, idx) => `
-          <button onclick="selectGame(${idx})" class="${barId}-seg cc-seg ${idx === activeGame ? "is-active" : ""}" aria-label="${g.title}" title="${g.title}"></button>
-        `).join("");
-      });
 
       syncHomeGameData(false);
       renderScrollableLibrary();
@@ -3220,56 +3057,78 @@
         const sign = d < 0 ? -1 : 1;
         const hideWrap = abs >= 4;
 
-        // Style 1: Wide 16:9 Center Stage
-        const c0 = document.getElementById("cc0Card-" + i);
-        if (c0) {
-          let tx = 0, sc = 1, op = 1, z = 30;
-          if (abs === 1) { tx = sign * 448 * k; sc = 0.76; op = 0.42; z = 20; }
-          else if (abs === 2) { tx = sign * 775 * k; sc = 0.58; op = 0.14; z = 10; }
-          else if (abs >= 3) { tx = sign * 980 * k; sc = 0.48; op = 0; z = 1; }
-          c0.style.transition = hideWrap ? "none" : "";
-          c0.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
-          c0.style.opacity = op;
-          c0.style.zIndex = z;
-          c0.style.pointerEvents = abs <= 2 ? "auto" : "none";
-          c0.classList.toggle("is-active", abs === 0);
+        const card = document.getElementById("cc0Card-" + i);
+        const img = document.getElementById("cc0Img-" + i);
+        const veil = document.getElementById("cc0Veil-" + i);
+        if (!card) return;
+
+        let tx = 0, sc = 1, op = 1, z = 30, rotY = 0;
+        let imgFilter = "none";
+        let veilOp = 0;
+
+        if (activeHomeDir === 0) {
+          // 01 Tucked Shade: Pure flat 2D overlapping recession with directional cast-shadow veil
+          if (abs === 1) {
+            tx = sign * 336 * k; sc = 0.83; op = 0.96; z = 20;
+            imgFilter = "brightness(0.75) saturate(0.84)";
+            veilOp = isDark ? 0.88 : 0.64;
+          } else if (abs === 2) {
+            tx = sign * 562 * k; sc = 0.67; op = 0.82; z = 10;
+            imgFilter = "brightness(0.48) saturate(0.66)";
+            veilOp = isDark ? 0.96 : 0.78;
+          } else if (abs >= 3) {
+            tx = sign * 740 * k; sc = 0.52; op = 0; z = 1;
+          }
+        } else if (activeHomeDir === 1) {
+          // 02 Deep Fan: Recessed side cards tuck & angle slightly back into shadow behind center
+          if (abs === 1) {
+            tx = sign * 352 * k; sc = 0.80; op = 0.96; z = 20; rotY = -sign * 14;
+            imgFilter = "brightness(0.72) saturate(0.82)";
+            veilOp = isDark ? 0.90 : 0.66;
+          } else if (abs === 2) {
+            tx = sign * 585 * k; sc = 0.62; op = 0.78; z = 10; rotY = -sign * 22;
+            imgFilter = "brightness(0.46) saturate(0.64)";
+            veilOp = isDark ? 0.97 : 0.80;
+          } else if (abs >= 3) {
+            tx = sign * 760 * k; sc = 0.48; op = 0; z = 1; rotY = -sign * 26;
+          }
+        } else {
+          // 03 Soft Focus: Recessed cast shadow + subtle photographic lens depth-of-field
+          if (abs === 1) {
+            tx = sign * 332 * k; sc = 0.84; op = 0.96; z = 20;
+            imgFilter = "blur(1.8px) brightness(0.74) saturate(0.84)";
+            veilOp = isDark ? 0.86 : 0.62;
+          } else if (abs === 2) {
+            tx = sign * 554 * k; sc = 0.68; op = 0.80; z = 10;
+            imgFilter = "blur(4.2px) brightness(0.48) saturate(0.68)";
+            veilOp = isDark ? 0.96 : 0.78;
+          } else if (abs >= 3) {
+            tx = sign * 730 * k; sc = 0.52; op = 0; z = 1;
+          }
         }
 
-        // Style 2: Tall 5-Visible Poster Focus
-        const c1 = document.getElementById("cc1Card-" + i);
-        if (c1) {
-          let tx = 0, sc = 1, op = 1, z = 30;
-          if (abs === 1) { tx = sign * 268 * k; sc = 0.83; op = 0.56; z = 20; }
-          else if (abs === 2) { tx = sign * 492 * k; sc = 0.68; op = 0.24; z = 10; }
-          else if (abs >= 3) { tx = sign * 690 * k; sc = 0.54; op = 0; z = 1; }
-          c1.style.transition = hideWrap ? "none" : "";
-          c1.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
-          c1.style.opacity = op;
-          c1.style.zIndex = z;
-          c1.style.pointerEvents = abs <= 2 ? "auto" : "none";
-          c1.classList.toggle("is-active", abs === 0);
-        }
+        const persp = rotY !== 0 ? `perspective(1100px) ` : "";
+        const rot = rotY !== 0 ? ` rotateY(${rotY}deg)` : "";
+        card.style.transition = hideWrap ? "none" : "";
+        card.style.transform = `${persp}translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})${rot}`;
+        card.style.opacity = op;
+        card.style.zIndex = z;
+        card.style.pointerEvents = abs <= 2 ? "auto" : "none";
+        card.classList.toggle("is-active", abs === 0);
 
-        // Style 3: Wide Hero + Mini Rail
-        const c2 = document.getElementById("cc2Card-" + i);
-        if (c2) {
-          let tx = 0, sc = 1, op = 1, z = 30;
-          if (abs === 1) { tx = sign * 474 * k; sc = 0.76; op = 0.34; z = 20; }
-          else if (abs === 2) { tx = sign * 810 * k; sc = 0.58; op = 0.10; z = 10; }
-          else if (abs >= 3) { tx = sign * 1020 * k; sc = 0.48; op = 0; z = 1; }
-          c2.style.transition = hideWrap ? "none" : "";
-          c2.style.transform = `translate(-50%, -50%) translateX(${tx.toFixed(1)}px) scale(${sc})`;
-          c2.style.opacity = op;
-          c2.style.zIndex = z;
-          c2.style.pointerEvents = abs <= 2 ? "auto" : "none";
-          c2.classList.toggle("is-active", abs === 0);
+        if (img) img.style.filter = imgFilter;
+        if (veil) {
+          // Cast-shadow gradient darkest on the inner edge tucked directly behind the active hero card!
+          const dir = d < 0 ? "to right" : "to left";
+          const shadeRgb = isDark ? "6, 8, 12" : "12, 15, 22";
+          veil.style.background = abs === 0
+            ? "none"
+            : `linear-gradient(${dir}, rgba(${shadeRgb}, 0.16) 0%, rgba(${shadeRgb}, 0.48) 56%, rgba(${shadeRgb}, 0.88) 100%)`;
+          veil.style.opacity = veilOp;
         }
-
-        document.getElementById("psMini-" + i)?.classList.toggle("is-active", abs === 0);
       });
 
       document.querySelectorAll(".ccSegBar0-seg").forEach((s, i) => s.classList.toggle("is-active", i === activeGame));
-      document.querySelectorAll(".ccSegBar1-seg").forEach((s, i) => s.classList.toggle("is-active", i === activeGame));
     }
 
     function renderScrollableLibrary() {
@@ -3365,12 +3224,6 @@
       activeGame = idx;
       syncHomeGameData(false);
       setHomeBrowse(false);
-      scrollActiveTileIntoView();
-    }
-
-    function scrollActiveTileIntoView() {
-      const el = document.getElementById(`psMini-${activeGame}`);
-      if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     }
 
     function syncHomeGameData(animate = false) {
@@ -3385,13 +3238,6 @@
         document.getElementById("cc0Meta").textContent = `${g.meta} · ${g.played.split(" · ")[0]}`;
         document.getElementById("cc0PlayLabel").textContent = ctaWord;
         document.getElementById("cc0Count").textContent = countText;
-
-        document.getElementById("cc1Title").textContent = g.title;
-        document.getElementById("cc1Meta").textContent = g.meta;
-        document.getElementById("cc1PlayLabel").textContent = ctaWord;
-        document.getElementById("cc1Count").textContent = countText;
-
-        document.getElementById("cc2Count").textContent = countText;
       };
 
       if (!animate) {
@@ -3399,11 +3245,11 @@
         return;
       }
 
-      const copies = ["ccCopy0", "ccCopy1"].map(id => document.getElementById(id));
-      copies.forEach(cp => { if (cp) { cp.style.opacity = "0"; cp.style.transform = "translateY(8px)"; } });
+      const cp = document.getElementById("ccCopy0");
+      if (cp) { cp.style.opacity = "0"; cp.style.transform = "translateY(8px)"; }
       setTimeout(() => {
         applyCopy();
-        copies.forEach(cp => { if (cp) { cp.style.opacity = "1"; cp.style.transform = "translateY(0)"; } });
+        if (cp) { cp.style.opacity = "1"; cp.style.transform = "translateY(0)"; }
       }, 130);
     }
 
@@ -3411,7 +3257,6 @@
       activeHomeDir = idx;
       [0, 1, 2].forEach(i => {
         const on = i === idx;
-        document.getElementById("homeDir" + i)?.classList.toggle("is-active", on);
         const btn = document.getElementById("hDirBtn" + i);
         if (btn) {
           btn.classList.toggle("is-on", on);
@@ -3474,7 +3319,6 @@
       if (idx === activeGame) return;
       activeGame = idx;
       syncHomeGameData(true);
-      scrollActiveTileIntoView();
     }
 
     function toggleTheme() {
@@ -3484,6 +3328,7 @@
       root.classList.toggle("theme-light", !isDark);
       document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
       syncAllQRs(false);
+      layoutCenterCarousels();
     }
 
     // Boot Prototype (Opens directly on Center-Locked PS Carousel + Scrollable Searchable Library Switch!)
