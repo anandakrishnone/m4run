@@ -16,6 +16,7 @@ public struct HomeStageView: View {
     @Binding public var activeGameIndex: Int
     @Binding public var isInfoExpanded: Bool
     @Binding public var isAllGamesOpen: Bool
+    @Binding public var isControllersPanelOpen: Bool
     @Binding public var libraryFilter: GameLibraryFilter
     @Binding public var librarySearchQuery: String
     public var onPlayGame: ((GameLibraryItem) -> Void)?
@@ -28,6 +29,7 @@ public struct HomeStageView: View {
         activeGameIndex: Binding<Int>,
         isInfoExpanded: Binding<Bool> = .constant(false),
         isAllGamesOpen: Binding<Bool> = .constant(false),
+        isControllersPanelOpen: Binding<Bool> = .constant(false),
         libraryFilter: Binding<GameLibraryFilter> = .constant(.all),
         librarySearchQuery: Binding<String> = .constant(""),
         onPlayGame: ((GameLibraryItem) -> Void)? = nil,
@@ -37,6 +39,7 @@ public struct HomeStageView: View {
         self._activeGameIndex = activeGameIndex
         self._isInfoExpanded = isInfoExpanded
         self._isAllGamesOpen = isAllGamesOpen
+        self._isControllersPanelOpen = isControllersPanelOpen
         self._libraryFilter = libraryFilter
         self._librarySearchQuery = librarySearchQuery
         self.onPlayGame = onPlayGame
@@ -55,11 +58,13 @@ public struct HomeStageView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Element 03 (LOCKED): Open Editorial Top Header Bar
+                    // Element 03 (LOCKED): Open Editorial Top Header Bar + Bootstrap Sculpt Controller Circle
                     HomeHeaderView(
                         activeTab: $activeTab,
                         isAllGamesOpen: isAllGamesOpen,
+                        isControllersPanelOpen: isControllersPanelOpen,
                         onSelectLibraryCarousel: { setAllGamesOpen(false) },
+                        onToggleControllers: { toggleControllersPanel() },
                         onOpenAllGames: { setAllGamesOpen(true) }
                     )
                     .frame(maxWidth: 1152)
@@ -96,8 +101,20 @@ public struct HomeStageView: View {
         .focusable()
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in
-            if press.key == .escape && isAllGamesOpen {
-                setAllGamesOpen(false)
+            if press.key == .escape {
+                if isControllersPanelOpen {
+                    setControllersPanelOpen(false)
+                    return .handled
+                }
+                if isAllGamesOpen {
+                    setAllGamesOpen(false)
+                    return .handled
+                }
+                return .ignored
+            }
+
+            if press.characters.lowercased() == "c" && press.modifiers.isEmpty && !isAllGamesOpen {
+                toggleControllersPanel()
                 return .handled
             }
 
@@ -200,6 +217,20 @@ public struct HomeStageView: View {
         } else {
             withAnimation(SteaMetalTheme.Motion.glide) {
                 isAllGamesOpen = open
+            }
+        }
+    }
+
+    private func toggleControllersPanel() {
+        setControllersPanelOpen(!isControllersPanelOpen)
+    }
+
+    private func setControllersPanelOpen(_ open: Bool) {
+        if isSnapshot {
+            isControllersPanelOpen = open
+        } else {
+            withAnimation(SteaMetalTheme.Motion.glide) {
+                isControllersPanelOpen = open
             }
         }
     }
