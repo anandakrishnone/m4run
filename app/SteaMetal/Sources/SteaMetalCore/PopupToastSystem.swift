@@ -12,6 +12,7 @@ public enum SteamNavyPopupSpec {
     public static let surfaceFill = Color(hex: surfaceHex)
     public static let primaryInk = Color.white
     public static let secondaryInk = Color.white.opacity(0.62)
+    public static let connectedStatusInk = Color.white.opacity(0.72)
     public static let warningAccent = Color(hex: warningAccentHex)
     public static let lowBatteryTextHex: UInt32 = 0xFF9BA3
     public static let lowBatteryTextInk = Color(hex: lowBatteryTextHex)
@@ -109,9 +110,9 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     /// Convenience initializer for locked Card 01 (`Controller`) popups with sanitized hardware metadata.
     public static func controllerConnected(
         controller: HardwareControllerKind,
-        batteryPercent: Int,
+        batteryPercent: Int? = nil,
         connection: ControllerConnectionType,
-        separator: ControllerMetaSeparator = .cleanBreath,
+        separator: ControllerMetaSeparator = .besideTitle,
         actionLabel: String? = "Setup",
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
@@ -126,7 +127,7 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         return PopupToastItem(
             kind: .controller,
             title: meta.displayTitle,
-            subtitle: meta.batteryLabel,
+            subtitle: meta.statusSubtitle,
             actionLabel: actionLabel,
             isWarning: meta.isLowBattery,
             duration: duration,
@@ -226,9 +227,9 @@ public final class PopupToastCenter {
     @discardableResult
     public func enqueueController(
         controller: HardwareControllerKind,
-        batteryPercent: Int,
+        batteryPercent: Int? = nil,
         connection: ControllerConnectionType,
-        separator: ControllerMetaSeparator = .cleanBreath,
+        separator: ControllerMetaSeparator = .besideTitle,
         actionLabel: String? = "Setup",
         duration: TimeInterval = SteamNavyPopupSpec.defaultDuration,
         progress: Double? = nil,
@@ -244,7 +245,7 @@ public final class PopupToastCenter {
         return enqueue(
             kind: .controller,
             title: meta.displayTitle,
-            subtitle: meta.batteryLabel,
+            subtitle: meta.statusSubtitle,
             actionLabel: actionLabel,
             isWarning: meta.isLowBattery,
             duration: duration,
@@ -501,7 +502,7 @@ public struct SteamNavyPopupCardView: View {
             : SteamNavyPopupSpec.secondaryInk
 
         return VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Text(meta.displayTitle)
                     .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
                     .tracking(SteamNavyPopupSpec.titleTracking)
@@ -509,8 +510,11 @@ public struct SteamNavyPopupCardView: View {
                     .lineLimit(1)
 
                 if meta.separator == .besideTitle {
-                    ConnectionSymbolView(connection: meta.connection, scale: 0.88)
-                        .opacity(0.86)
+                    ConnectionSymbolView(
+                        connection: meta.connection,
+                        scale: 0.88,
+                        strokeOpacity: meta.connection == .bluetooth ? 0.72 : 0.78
+                    )
                 }
             }
 
@@ -521,54 +525,85 @@ public struct SteamNavyPopupCardView: View {
 
     @ViewBuilder
     private func controllerMetadataRow(_ meta: ControllerToastMetadata, percentInk: Color) -> some View {
-        let batteryGroup = HStack(spacing: 5) {
-            BatteryGlyphView(percent: meta.batteryPercent, isCharging: meta.isCharging)
-            Text(meta.batteryLabel)
+        // USB-C wired: zero battery bar, zero percentage, zero charging bolt -> crisp "Connected" only
+        if meta.isWired {
+            let wiredStatus = Text("Connected")
                 .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(percentInk)
-        }
+                .foregroundStyle(SteamNavyPopupSpec.connectedStatusInk)
+                .lineLimit(1)
 
-        switch meta.separator {
-        case .cleanBreath:
-            HStack(spacing: 10) {
-                batteryGroup
-                ConnectionSymbolView(connection: meta.connection)
+            switch meta.separator {
+            case .besideTitle:
+                wiredStatus
+            case .transportChip:
+                HStack(spacing: 8) {
+                    ConnectionSymbolView(connection: .usbC, scale: 0.84)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.white.opacity(0.12)))
+                    wiredStatus
+                }
+            default:
+                HStack(spacing: 8) {
+                    ConnectionSymbolView(connection: .usbC)
+                    wiredStatus
+                }
             }
-        case .hairlineTick:
-            HStack(spacing: 8) {
-                batteryGroup
-                Capsule()
-                    .fill(Color.white.opacity(0.24))
-                    .frame(width: 1, height: 10)
-                ConnectionSymbolView(connection: meta.connection)
+        } else if let pct = meta.batteryPercent {
+            let batteryGroup = HStack(spacing: 5) {
+                BatteryGlyphView(percent: pct, isCharging: false)
+                Text("\(pct)%")
+                    .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(percentInk)
             }
-        case .transportChip:
-            HStack(spacing: 8) {
+
+            switch meta.separator {
+            case .besideTitle:
                 batteryGroup
-                ConnectionSymbolView(connection: meta.connection, scale: 0.90)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(Color.white.opacity(0.11)))
+            case .cleanBreath:
+                HStack(spacing: 10) {
+                    batteryGroup
+                    ConnectionSymbolView(connection: meta.connection)
+                }
+            case .hairlineTick:
+                HStack(spacing: 8) {
+                    batteryGroup
+                    Capsule()
+                        .fill(Color.white.opacity(0.24))
+                        .frame(width: 1, height: 10)
+                    ConnectionSymbolView(connection: meta.connection)
+                }
+            case .transportChip:
+                HStack(spacing: 8) {
+                    batteryGroup
+                    ConnectionSymbolView(connection: meta.connection, scale: 0.90)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.white.opacity(0.11)))
+                }
+            case .microSlash:
+                HStack(spacing: 7) {
+                    batteryGroup
+                    PopupMicroSlashGlyph()
+                        .stroke(
+                            Color.white.opacity(0.28),
+                            style: StrokeStyle(lineWidth: 1.15, lineCap: .round)
+                        )
+                        .frame(width: 6, height: 10)
+                    ConnectionSymbolView(connection: meta.connection)
+                }
+            case .symbolFirst:
+                HStack(spacing: 9) {
+                    ConnectionSymbolView(connection: meta.connection)
+                    batteryGroup
+                }
             }
-        case .microSlash:
-            HStack(spacing: 7) {
-                batteryGroup
-                PopupMicroSlashGlyph()
-                    .stroke(
-                        Color.white.opacity(0.28),
-                        style: StrokeStyle(lineWidth: 1.15, lineCap: .round)
-                    )
-                    .frame(width: 6, height: 10)
-                ConnectionSymbolView(connection: meta.connection)
-            }
-        case .besideTitle:
-            batteryGroup
-        case .symbolFirst:
-            HStack(spacing: 9) {
-                ConnectionSymbolView(connection: meta.connection)
-                batteryGroup
-            }
+        } else {
+            Text("Connected")
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.connectedStatusInk)
+                .lineLimit(1)
         }
     }
 
