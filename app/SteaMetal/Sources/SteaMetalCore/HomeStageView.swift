@@ -25,6 +25,7 @@ public struct HomeStageView: View {
     public var onTuneGame: ((GameLibraryItem) -> Void)?
     public var onBrowseSteam: (() -> Void)?
     public var onSyncLibrary: (() -> Void)?
+    public var onOpenBluetoothSettings: (() -> Void)?
 
     @State private var activeTab: HomeNavTab = .library
     @State private var stageBounceOffset: CGFloat = 0
@@ -43,7 +44,8 @@ public struct HomeStageView: View {
         onPlayGame: ((GameLibraryItem) -> Void)? = nil,
         onTuneGame: ((GameLibraryItem) -> Void)? = nil,
         onBrowseSteam: (() -> Void)? = nil,
-        onSyncLibrary: (() -> Void)? = nil
+        onSyncLibrary: (() -> Void)? = nil,
+        onOpenBluetoothSettings: (() -> Void)? = nil
     ) {
         self.games = games
         self._activeGameIndex = activeGameIndex
@@ -58,6 +60,7 @@ public struct HomeStageView: View {
         self.onTuneGame = onTuneGame
         self.onBrowseSteam = onBrowseSteam
         self.onSyncLibrary = onSyncLibrary
+        self.onOpenBluetoothSettings = onOpenBluetoothSettings
     }
 
     private var clampedActiveIndex: Int {
@@ -121,10 +124,49 @@ public struct HomeStageView: View {
                     .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: effectiveAllGamesOpen)
                 }
 
+                if isControllersPanelOpen {
+                    // Dismissible soft scrim behind the floating right Controllers Side Drawer
+                    ControllersDrawerSpec.scrimFill(isDark: theme.isDark)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            setControllersPanelOpen(false)
+                        }
+                        .transition(.opacity)
+                        .zIndex(50)
+
+                    let resolvedDrawerWidth = min(
+                        ControllersDrawerSpec.width,
+                        max(280, windowProxy.size.width - ControllersDrawerSpec.minHorizontalMargin)
+                    )
+
+                    ControllersSideDrawerView(
+                        drawerWidth: resolvedDrawerWidth,
+                        onClose: {
+                            setControllersPanelOpen(false)
+                        },
+                        onOpenBluetoothSettings: {
+                            if let onOpenBluetoothSettings {
+                                onOpenBluetoothSettings()
+                            } else {
+                                ControllersDrawerSpec.openSystemBluetoothSettings()
+                            }
+                        }
+                    )
+                    .padding(.top, ControllersDrawerSpec.topInset)
+                    .padding(.trailing, ControllersDrawerSpec.trailingInset)
+                    .padding(.bottom, ControllersDrawerSpec.bottomInset)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .transition(Self.drawerTransition)
+                    .zIndex(60)
+                }
+
                 if let toastCenter {
                     PopupToastOverlay(center: toastCenter)
+                        .zIndex(80)
                 }
             }
+            .animation(isSnapshot ? nil : SteaMetalTheme.Motion.glide, value: isControllersPanelOpen)
         }
         .focusable()
         .focusEffectDisabled()
@@ -329,5 +371,31 @@ public struct HomeStageView: View {
                 stageBounceOffset = 0
             }
         }
+    }
+
+    private static var drawerTransition: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(
+                active: DrawerSlideTransitionModifier(offsetX: 28, scale: 0.985, opacity: 0),
+                identity: DrawerSlideTransitionModifier(offsetX: 0, scale: 1, opacity: 1)
+            ),
+            removal: .modifier(
+                active: DrawerSlideTransitionModifier(offsetX: 28, scale: 0.985, opacity: 0),
+                identity: DrawerSlideTransitionModifier(offsetX: 0, scale: 1, opacity: 1)
+            )
+        )
+    }
+}
+
+private struct DrawerSlideTransitionModifier: ViewModifier {
+    let offsetX: CGFloat
+    let scale: CGFloat
+    let opacity: Double
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(scale)
+            .offset(x: offsetX)
+            .opacity(opacity)
     }
 }
