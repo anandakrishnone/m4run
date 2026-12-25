@@ -1445,7 +1445,7 @@
     .hl-link:active { transform: scale(0.96); }
 
     /* ===================================================================== */
-    /* BOTTOM-RIGHT SLIDE-IN POPUPS: 6 HAIRLINE CARD REFINEMENTS (FLAT 2D)   */
+    /* BOTTOM-RIGHT SLIDE-IN POPUPS: 6 SOLID-FILLED RING TIMER FINISHES      */
     /* ===================================================================== */
     .pop-stack {
       position: fixed;
@@ -1476,16 +1476,15 @@
       overflow: hidden;
       width: min(334px, calc(100vw - 40px));
       border-radius: 22px;
-      border: 1px solid;
+      padding: 13px 15px 13px 13px;
+      border: 1px solid transparent;
       display: flex;
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
       opacity: 0;
       transform: translate3d(44px, 6px, 0) scale(0.985);
-      transition: transform 440ms var(--spring-glide), opacity 280ms var(--spring-expand), background-color 220ms ease, border-color 220ms ease;
+      transition: transform 440ms var(--spring-glide), opacity 280ms var(--spring-expand), background 240ms ease, color 220ms ease;
     }
     .pop-item.is-in {
       opacity: 1;
@@ -1498,108 +1497,56 @@
       transition: transform 260ms cubic-bezier(0.4, 0, 1, 1), opacity 210ms ease;
     }
 
-    /* Base Frosted Obsidian / Ceramic Surface (01 Inset, 02 Satin, 03 Top Sweep, 04 Ring Timer, 06 Split) */
-    .theme-dark .pop-item {
-      background: rgba(19, 21, 28, 0.90);
-      border-color: rgba(255, 255, 255, 0.105);
-      color: #f4f5f7;
-    }
-    .theme-light .pop-item {
-      background: rgba(255, 255, 255, 0.93);
-      border-color: rgba(16, 18, 23, 0.095);
-      color: #101217;
-    }
-    .theme-dark .pop-item:hover { border-color: rgba(255, 255, 255, 0.17); }
-    .theme-light .pop-item:hover { border-color: rgba(16, 18, 23, 0.16); }
+    /* 01 · Ceramic Solid (Inverted Ceramic White on Dark / Carbon Ink on Light, Zero Border) */
+    .theme-dark .pop-item.pop-s0 { background: #f4f5f7; color: #0a0b0e; }
+    .theme-light .pop-item.pop-s0 { background: #111318; color: #f5f6f9; }
 
-    /* 01 · Inset Hairline */
-    .pop-item.pop-s0 { padding: 13px 15px 18px 14px; }
-
-    /* 02 · Satin Hairline (Satin Ribbon sweep + Orbit hairline icon ring) */
-    .pop-item.pop-s1 { padding: 13px 15px 18px 14px; }
-    .theme-dark .pop-item.pop-s1 .pop-icon-disc {
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+    /* 02 · Satin Ribbon (Locked Silk-White Ribbon on Dark / Anodized Obsidian on Light) */
+    .theme-dark .pop-item.pop-s1 {
+      background: linear-gradient(132deg, #d7dfeb 0%, #ffffff 38%, #f4f6fa 58%, #bac5d6 100%);
+      color: #0a0b0e;
     }
-    .theme-light .pop-item.pop-s1 .pop-icon-disc {
-      background: rgba(16, 18, 23, 0.04);
-      border: 1px solid rgba(16, 18, 23, 0.13);
+    .theme-light .pop-item.pop-s1 {
+      background: linear-gradient(132deg, #242936 0%, #101217 48%, #1d212b 100%);
+      color: #f5f6f9;
     }
 
-    /* 03 · Top Sweep (Hairline cleanly tucked along top rim, symmetrical body) */
-    .pop-item.pop-s2 { padding: 14px 15px 14px 14px; }
+    /* 03 · Matte Titanium (Confident Solid Opaque Lifted Graphite / Cool Slate, Zero Border) */
+    .theme-dark .pop-item.pop-s2 { background: #1e212a; color: #f4f5f7; }
+    .theme-light .pop-item.pop-s2 { background: #e6e9f0; color: #101217; }
 
-    /* 04 · Ring Timer (360-degree live hairline ring around icon, zero horizontal bar) */
-    .pop-item.pop-s3 { padding: 13px 15px 13px 13px; }
+    /* 04 · Pure White (Always Crisp Opaque White Card) */
+    .theme-dark .pop-item.pop-s3 { background: #ffffff; color: #0a0b0e; }
+    .theme-light .pop-item.pop-s3 { background: #ffffff; color: #101217; border-color: #e2e5ed; }
 
-    /* 05 · Frosted Air (Whisper-translucent borderless glass + bare monochrome glyph) */
-    .pop-item.pop-s4 { padding: 13px 16px 18px 15px; }
-    .theme-dark .pop-item.pop-s4 {
-      background: rgba(255, 255, 255, 0.058);
-      border-color: rgba(255, 255, 255, 0.11);
-    }
-    .theme-light .pop-item.pop-s4 {
-      background: rgba(255, 255, 255, 0.72);
-      border-color: rgba(16, 18, 23, 0.085);
-    }
+    /* 05 · Steam Navy (Solid Matte Valve Steam Navy Fill in Both Themes) */
+    .theme-dark .pop-item.pop-s4,
+    .theme-light .pop-item.pop-s4 { background: #162a45; color: #ffffff; }
 
-    /* 06 · Split Action (Two-zone layout separated by crisp vertical hairline) */
-    .pop-item.pop-s5 { padding: 0; gap: 0; }
-    .pop-split-main {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px 17px 14px;
-    }
-    .pop-split-side {
-      align-self: stretch;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-left: 1px solid;
-      flex-shrink: 0;
-      min-width: 68px;
-      padding: 0 14px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: background-color 180ms ease, opacity 180ms ease;
-    }
-    .theme-dark .pop-split-side { border-left-color: rgba(255, 255, 255, 0.085); color: rgba(244, 245, 247, 0.88); }
-    .theme-dark .pop-split-side:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
-    .theme-light .pop-split-side { border-left-color: rgba(16, 18, 23, 0.08); color: rgba(16, 18, 23, 0.86); }
-    .theme-light .pop-split-side:hover { background: rgba(16, 18, 23, 0.045); color: #101217; }
+    /* 06 · Warm Stone (Solid Starlight Ceramic on Dark / Warm Carbon on Light) */
+    .theme-dark .pop-item.pop-s5 { background: #ebe7df; color: #141311; }
+    .theme-light .pop-item.pop-s5 { background: #1b1a18; color: #f4f1eb; }
 
-    /* Shared Popup Icon Vessels */
-    .pop-icon-disc {
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .theme-dark .pop-icon-disc { background: rgba(255, 255, 255, 0.075); color: #f4f5f7; }
-    .theme-light .pop-icon-disc { background: rgba(16, 18, 23, 0.06); color: #101217; }
-    .theme-dark .pop-item.is-warn .pop-icon-disc { background: rgba(224, 108, 117, 0.14); color: #e06c75; border-color: rgba(224, 108, 117, 0.28); }
-    .theme-light .pop-item.is-warn .pop-icon-disc { background: rgba(201, 59, 71, 0.11); color: #c93b47; border-color: rgba(201, 59, 71, 0.24); }
+    /* Light-Card vs Dark-Card Token Coupling (Zero Guesswork Contrast) */
+    .pop-item.is-light-card .pop-sub { color: rgba(10, 11, 14, 0.56); }
+    .pop-item.is-dark-card .pop-sub { color: rgba(245, 246, 249, 0.62); }
 
-    .pop-bare-icon {
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      opacity: 0.85;
-    }
-    .theme-dark .pop-item.is-warn .pop-bare-icon { color: #e06c75; opacity: 1; }
-    .theme-light .pop-item.is-warn .pop-bare-icon { color: #c93b47; opacity: 1; }
+    .pop-item.is-light-card .pop-ring-bg { stroke: rgba(10, 11, 14, 0.12); }
+    .pop-item.is-light-card .pop-ring-fg { stroke: #0a0b0e; }
+    .pop-item.is-dark-card .pop-ring-bg { stroke: rgba(255, 255, 255, 0.16); }
+    .pop-item.is-dark-card .pop-ring-fg { stroke: #ffffff; }
 
-    /* Circular SVG Ring Timer (Style 04) */
+    .pop-item.is-light-card.is-warn .pop-ring-fg { stroke: #c93440; }
+    .pop-item.is-light-card.is-warn .pop-ring-glyph { color: #c93440; }
+    .pop-item.is-dark-card.is-warn .pop-ring-fg { stroke: #f26d78; }
+    .pop-item.is-dark-card.is-warn .pop-ring-glyph { color: #f26d78; }
+
+    .pop-item.is-light-card .pop-act { background: rgba(10, 11, 14, 0.085); color: #0a0b0e; }
+    .pop-item.is-light-card .pop-act:hover { background: rgba(10, 11, 14, 0.15); }
+    .pop-item.is-dark-card .pop-act { background: rgba(255, 255, 255, 0.13); color: #ffffff; }
+    .pop-item.is-dark-card .pop-act:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Circular SVG Ring Timer (360-degree Live Unwind, Pauses on Hover) */
     .pop-ring-wrap {
       position: relative;
       width: 38px;
@@ -1614,26 +1561,20 @@
       inset: 0;
       transform: rotate(-90deg);
     }
-    .theme-dark .pop-ring-bg { stroke: rgba(255, 255, 255, 0.10); }
-    .theme-light .pop-ring-bg { stroke: rgba(16, 18, 23, 0.10); }
-    .theme-dark .pop-ring-fg { stroke: rgba(244, 245, 247, 0.72); }
-    .theme-light .pop-ring-fg { stroke: rgba(16, 18, 23, 0.72); }
-    .pop-item.is-warn .pop-ring-fg { stroke: #e06c75; }
     .pop-ring-fg {
-      stroke-dasharray: 106.81;
+      stroke-dasharray: 103.67;
       stroke-dashoffset: 0;
       animation: popRingDrain 4200ms linear forwards;
     }
     .pop-item:hover .pop-ring-fg { animation-play-state: paused; }
     @keyframes popRingDrain {
       from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: 106.81; }
+      to { stroke-dashoffset: 103.67; }
     }
 
-    .pop-sub { opacity: 0.56; }
     .pop-act {
       border-radius: 9999px;
-      padding: 5.5px 12px;
+      padding: 6px 12px;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
@@ -1641,10 +1582,6 @@
       transition: background-color 180ms ease, transform 200ms var(--spring-tactile);
     }
     .pop-act:active { transform: scale(0.94); }
-    .theme-dark .pop-act { background: rgba(255, 255, 255, 0.095); color: #f4f5f7; }
-    .theme-dark .pop-act:hover { background: rgba(255, 255, 255, 0.16); }
-    .theme-light .pop-act { background: rgba(16, 18, 23, 0.068); color: #101217; }
-    .theme-light .pop-act:hover { background: rgba(16, 18, 23, 0.12); }
 
     .pop-close {
       width: 24px;
@@ -1653,65 +1590,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.34;
+      opacity: 0.42;
       cursor: pointer;
       flex-shrink: 0;
       transition: opacity 180ms ease, transform 200ms var(--spring-tactile);
     }
-    .pop-item:hover .pop-close { opacity: 0.72; }
+    .pop-item:hover .pop-close { opacity: 0.78; }
     .pop-close:hover { opacity: 1 !important; }
     .pop-close:active { transform: scale(0.9); }
-
-    /* Inset Pill-Rounded Hairline Countdown Track (Cleanly Clear of Rounded Corners) */
-    .pop-inset-track {
-      position: absolute;
-      left: 15px;
-      right: 15px;
-      bottom: 7px;
-      height: 2px;
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-    .theme-dark .pop-inset-track { background: rgba(255, 255, 255, 0.065); }
-    .theme-light .pop-inset-track { background: rgba(16, 18, 23, 0.065); }
-
-    /* Top-Edge Masked Hairline Sweep (Style 03) */
-    .pop-top-track {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      top: 0;
-      height: 1.5px;
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-    .theme-dark .pop-top-track { background: rgba(255, 255, 255, 0.06); }
-    .theme-light .pop-top-track { background: rgba(16, 18, 23, 0.06); }
-
-    .pop-timer-fill {
-      height: 100%;
-      width: 100%;
-      border-radius: 9999px;
-      transform-origin: left center;
-      animation: popSweep 4200ms linear forwards;
-    }
-    .theme-dark .pop-timer-fill { background: rgba(244, 245, 247, 0.42); }
-    .theme-light .pop-timer-fill { background: rgba(16, 18, 23, 0.38); }
-
-    /* Satin Ribbon Luminous Hairline Fill (Style 02) */
-    .theme-dark .pop-item.pop-s1 .pop-timer-fill {
-      background: linear-gradient(90deg, #cfd7e4 0%, #ffffff 48%, #a8b4c7 100%);
-    }
-    .theme-light .pop-item.pop-s1 .pop-timer-fill {
-      background: linear-gradient(90deg, #4b5262 0%, #101217 48%, #737c90 100%);
-    }
-
-    .pop-item.is-warn .pop-timer-fill { background: rgba(224, 108, 117, 0.78) !important; }
-    .pop-item:hover .pop-timer-fill { animation-play-state: paused; }
-    @keyframes popSweep {
-      from { transform: scaleX(1); }
-      to { transform: scaleX(0); }
-    }
 
     .empty-dir-bar {
       transition: opacity 260ms ease, transform 320ms var(--spring-glide);
@@ -2303,12 +2189,12 @@
         </div>
 
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="popStyleBtn-0" onclick="selectPopupStyle(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Inset Line</button>
-          <button id="popStyleBtn-1" onclick="selectPopupStyle(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Satin Line</button>
-          <button id="popStyleBtn-2" onclick="selectPopupStyle(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Top Sweep</button>
-          <button id="popStyleBtn-3" onclick="selectPopupStyle(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Ring Timer</button>
-          <button id="popStyleBtn-4" onclick="selectPopupStyle(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Frosted Air</button>
-          <button id="popStyleBtn-5" onclick="selectPopupStyle(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Split Action</button>
+          <button id="popStyleBtn-0" onclick="selectPopupStyle(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Ceramic</button>
+          <button id="popStyleBtn-1" onclick="selectPopupStyle(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Satin Silk</button>
+          <button id="popStyleBtn-2" onclick="selectPopupStyle(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Graphite</button>
+          <button id="popStyleBtn-3" onclick="selectPopupStyle(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Pure White</button>
+          <button id="popStyleBtn-4" onclick="selectPopupStyle(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Steam Navy</button>
+          <button id="popStyleBtn-5" onclick="selectPopupStyle(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Warm Stone</button>
         </div>
 
         <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
@@ -4258,6 +4144,22 @@
       setTimeout(() => { slot.remove(); }, 460);
     }
 
+    function isPopupCardLight(styleIdx) {
+      // Returns true when the solid card fill itself is light (requiring dark ink/ring)
+      if (styleIdx === 3) return true; // Pure White always light
+      if (styleIdx === 4) return false; // Steam Navy always dark
+      if (styleIdx === 2) return !isDark; // Matte Graphite matches theme polarity
+      return isDark; // 0 Ceramic, 1 Satin Silk, 5 Warm Stone invert cleanly against canvas
+    }
+
+    function syncLivePopupsPolarity() {
+      const lightCard = isPopupCardLight(activePopupStyle);
+      document.querySelectorAll("#smPopupStack .pop-item").forEach(el => {
+        el.classList.toggle("is-light-card", lightCard);
+        el.classList.toggle("is-dark-card", !lightCard);
+      });
+    }
+
     function showSlidePopup({ kind = "sync", title, sub, actionLabel = "", onAction = null, warn = false, duration = 4200 }) {
       const stack = document.getElementById("smPopupStack");
       if (!stack) return;
@@ -4272,70 +4174,29 @@
       const id = "smPop-" + (++popSeq);
       const el = document.createElement("div");
       el.id = id;
-      el.className = `pop-item pop-s${activePopupStyle}${warn ? " is-warn" : ""}`;
+      const lightCard = isPopupCardLight(activePopupStyle);
+      el.className = `pop-item pop-s${activePopupStyle} ${lightCard ? "is-light-card" : "is-dark-card"}${warn ? " is-warn" : ""}`;
 
       const iconSvg = getPopupIconSvg(kind);
       const closeBtnHtml = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
-      const insetTrackHtml = `<div class="pop-inset-track"><div class="pop-timer-fill" style="animation-duration:${duration}ms"></div></div>`;
-      const topTrackHtml = `<div class="pop-top-track"><div class="pop-timer-fill" style="animation-duration:${duration}ms"></div></div>`;
 
-      if (activePopupStyle === 3) {
-        // 04 · Ring Timer (Live 360-degree SVG circular hairline countdown around icon)
-        el.innerHTML = `
-          <span class="pop-ring-wrap">
-            <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
-              <circle class="pop-ring-bg" cx="19" cy="19" r="17" stroke-width="1.5"/>
-              <circle class="pop-ring-fg" cx="19" cy="19" r="17" stroke-width="1.5" stroke-linecap="round" style="animation-duration:${duration}ms"/>
-            </svg>
-            <span class="flex items-center justify-center opacity-90">${iconSvg}</span>
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
-            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
-          </div>
-          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
-        `;
-      } else if (activePopupStyle === 4) {
-        // 05 · Frosted Air (Whisper-translucent glass + bare monochrome glyph + inset hairline)
-        el.innerHTML = `
-          <span class="pop-bare-icon">${iconSvg}</span>
-          <div class="min-w-0 flex-1">
-            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
-            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
-          </div>
-          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
-          ${insetTrackHtml}
-        `;
-      } else if (activePopupStyle === 5) {
-        // 06 · Split Action (Editorial vertical hairline divider + full-height right action zone)
-        el.innerHTML = `
-          <div class="pop-split-main">
-            <span class="pop-icon-disc">${iconSvg}</span>
-            <div class="min-w-0 flex-1">
-              <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
-              <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
-            </div>
-            ${insetTrackHtml}
-          </div>
-          <button class="${actionLabel ? "pop-act-split" : "pop-close-split"} pop-split-side cursor-pointer">
-            ${actionLabel ? actionLabel : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`}
-          </button>
-        `;
-      } else {
-        // 01 Inset Line, 02 Satin Line, 03 Top Sweep
-        el.innerHTML = `
-          ${activePopupStyle === 2 ? topTrackHtml : ""}
-          <span class="pop-icon-disc">${iconSvg}</span>
-          <div class="min-w-0 flex-1">
-            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
-            <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
-          </div>
-          ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
-          ${activePopupStyle !== 2 ? insetTrackHtml : ""}
-        `;
-      }
+      // Locked Ring Timer Architecture (Solid Filled Card + Live 360-Degree Circular Countdown Around Icon)
+      el.innerHTML = `
+        <span class="pop-ring-wrap">
+          <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+            <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="animation-duration:${duration}ms"/>
+          </svg>
+          <span class="pop-ring-glyph flex items-center justify-center">${iconSvg}</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
+          <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug truncate mt-0.5">${sub}</p>
+        </div>
+        ${actionLabel ? `<button class="pop-act">${actionLabel}</button>` : closeBtnHtml}
+      `;
 
-      const actBtn = el.querySelector(".pop-act, .pop-act-split");
+      const actBtn = el.querySelector(".pop-act");
       if (actBtn && onAction) {
         actBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -4343,7 +4204,7 @@
           dismissPopupEl(slot);
         });
       }
-      const clsBtn = el.querySelector(".pop-close, .pop-close-split");
+      const clsBtn = el.querySelector(".pop-close");
       if (clsBtn) {
         clsBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -5043,6 +4904,7 @@
       document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
       syncAllQRs(false);
       layoutCenterCarousels();
+      syncLivePopupsPolarity();
     }
 
     document.addEventListener("click", (e) => {
