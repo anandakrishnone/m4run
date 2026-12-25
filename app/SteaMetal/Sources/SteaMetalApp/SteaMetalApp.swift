@@ -24,6 +24,11 @@ struct SteaMetalDesktopApp: App {
                 }
                 .keyboardShortcut("r", modifiers: [.command])
 
+                Button("Open Home Carousel") {
+                    model.openHome()
+                }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
+
                 Button("Simulate Wrong Credentials") {
                     if model.beat != .signIn {
                         model.beginParallelSignIn()
