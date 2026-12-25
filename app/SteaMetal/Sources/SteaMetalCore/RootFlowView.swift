@@ -24,6 +24,9 @@ public final class AppFlowModel {
     public var games: [GameLibraryItem]
     public var activeGameIndex: Int = 0
     public var isHeroInfoExpanded: Bool = false
+    public var isAllGamesOpen: Bool = false
+    public var libraryFilter: GameLibraryFilter = .all
+    public var librarySearchQuery: String = ""
 
     public let setup: SetupCoordinator
     private let authService: any SteamAuthServicing
@@ -84,6 +87,26 @@ public final class AppFlowModel {
     public func setHeroInfoExpanded(_ expanded: Bool) {
         withAnimation(SteaMetalTheme.Motion.glide) {
             isHeroInfoExpanded = expanded
+        }
+    }
+
+    public func openAllGames() {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isAllGamesOpen = true
+        }
+    }
+
+    public func closeAllGames() {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isAllGamesOpen = false
+        }
+    }
+
+    public func pickGameFromAllGames(at index: Int) {
+        guard games.indices.contains(index) else { return }
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            activeGameIndex = index
+            isAllGamesOpen = false
         }
     }
 
@@ -254,7 +277,10 @@ public struct RootFlowView: View {
                 HomeStageView(
                     games: model.games,
                     activeGameIndex: $model.activeGameIndex,
-                    isInfoExpanded: $model.isHeroInfoExpanded
+                    isInfoExpanded: $model.isHeroInfoExpanded,
+                    isAllGamesOpen: $model.isAllGamesOpen,
+                    libraryFilter: $model.libraryFilter,
+                    librarySearchQuery: $model.librarySearchQuery
                 )
                 .transition(.opacity)
             }
