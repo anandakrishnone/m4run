@@ -219,6 +219,25 @@ public final class AppFlowModel {
     }
 
     @discardableResult
+    public func notifySessionExpired(
+        reason: SessionExpiredReason = .expired,
+        onSignIn: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let signInHandler: @MainActor () -> Void
+        if let onSignIn {
+            signInHandler = onSignIn
+        } else {
+            signInHandler = { [weak self] in
+                self?.beginParallelSignIn()
+            }
+        }
+        return toastCenter.presentSessionExpiredToast(
+            reason: reason,
+            onSignIn: signInHandler
+        )
+    }
+
+    @discardableResult
     public func notifyProgress(
         id: UUID = UUID(),
         task: ProgressToastTask,
