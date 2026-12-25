@@ -153,6 +153,32 @@ public struct SteaMetalTheme: Sendable, Equatable {
         isDark ? Color.white : Color(hex: 0x101217)
     }
 
+    public var filterToggleActiveFill: Color {
+        isDark ? Color.white.opacity(0.14) : Color(hex: 0x101217)
+    }
+
+    public var filterToggleActiveInk: Color {
+        Color.white
+    }
+
+    public func searchFieldFill(isFocused: Bool) -> Color {
+        if isDark {
+            return Color.white.opacity(isFocused ? 0.09 : 0.06)
+        }
+        return isFocused ? Color.white : Color(hex: 0x101217).opacity(0.05)
+    }
+
+    public func searchFieldBorder(isFocused: Bool) -> Color {
+        if isDark {
+            return Color.white.opacity(isFocused ? 0.26 : 0.09)
+        }
+        return Color(hex: 0x101217).opacity(isFocused ? 0.26 : 0.09)
+    }
+
+    public var libraryCardSelectedBorder: Color {
+        isDark ? Color(hex: 0xF4F5F7, opacity: 0.88) : Color(hex: 0x101217)
+    }
+
     // MARK: - Apple Spring Constants
 
     public enum Motion {
