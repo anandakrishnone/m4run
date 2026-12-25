@@ -282,6 +282,47 @@ private struct SnapshotRunner {
             theme: .light,
             filename: "home_2_games_right_light.png"
         )
+
+        // Locked Bottom-Right Slide-In Popup System: Steam Navy (#162A45) + 360-Degree Live Ring Timer
+        let popupCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem(
+                    kind: .controller,
+                    title: "Xbox Wireless connected",
+                    subtitle: "Player 1 · 84% · XInput",
+                    actionLabel: "Setup",
+                    progress: 0.74
+                ),
+                PopupToastItem(
+                    kind: .sync,
+                    title: "Library synced",
+                    subtitle: "12 Steam games up to date",
+                    progress: 0.58
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: popupCenter
+            ),
+            theme: .dark,
+            filename: "home_popup_steam_navy_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: popupCenter
+            ),
+            theme: .light,
+            filename: "home_popup_steam_navy_light.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
