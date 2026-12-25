@@ -2824,7 +2824,7 @@
                   <span>USB-C</span>
                 </button>
               </div>
-              <div class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium">
+              <div id="psBattControl" class="glass px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-medium transition-opacity duration-200">
                 <span class="muted">Battery</span>
                 <input id="psBattSlider" type="range" min="10" max="100" step="1" value="84" oninput="setPopStudioBatt(parseInt(this.value,10))" class="w-24 accent-white cursor-pointer" />
                 <span id="psBattReadout" class="font-semibold tabular-nums w-8 text-right">84%</span>
@@ -4439,8 +4439,37 @@
     }
 
     function renderCtrlMetaBlock(ctrlName, pct, isWired, sepIdx) {
-      const battSvg = renderPolishedBatterySVG(pct, isWired);
-      const isLow = pct < 20 && !isWired;
+      // Wired USB-C controllers are powered directly by the Mac (and many lack/hide a battery),
+      // so skip the battery readout completely on USB-C and show a clean USB-C Connected state.
+      if (isWired) {
+        if (sepIdx === 4) {
+          return `
+            <div class="flex items-center gap-1.5 min-w-0">
+              <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+              <span class="opacity-75 inline-flex items-center shrink-0">${renderConnSymbolSVG(true, 0.88)}</span>
+            </div>
+            <p class="pop-sub text-[12px] font-medium leading-snug mt-0.5 inline-flex items-center">
+              <span>Connected</span>
+            </p>`;
+        }
+        if (sepIdx === 2) {
+          return `
+            <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+            <p class="pop-sub text-[12px] font-medium leading-snug mt-0.5 inline-flex items-center gap-2">
+              <span class="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-white/[0.12]">${renderConnSymbolSVG(true, 0.84)}</span>
+              <span>Connected</span>
+            </p>`;
+        }
+        return `
+          <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
+          <p class="pop-sub text-[12px] font-medium leading-snug mt-0.5 inline-flex items-center gap-2">
+            ${renderConnSymbolSVG(true, 1)}
+            <span>Connected</span>
+          </p>`;
+      }
+
+      const battSvg = renderPolishedBatterySVG(pct, false);
+      const isLow = pct < 20;
       const pctCls = isLow ? "text-[#ff9ba3]" : "";
       const battGroup = `<span class="inline-flex items-center gap-[5px]">${battSvg}<span class="${pctCls}">${pct}%</span></span>`;
 
@@ -4450,7 +4479,7 @@
           <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
           <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[10px]">
             ${battGroup}
-            ${renderConnSymbolSVG(isWired, 1)}
+            ${renderConnSymbolSVG(false, 1)}
           </p>`;
       }
       if (sepIdx === 1) {
@@ -4460,7 +4489,7 @@
           <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-2">
             ${battGroup}
             <span class="w-[1px] h-[10px] rounded-full bg-white/[0.24] inline-block shrink-0" aria-hidden="true"></span>
-            ${renderConnSymbolSVG(isWired, 1)}
+            ${renderConnSymbolSVG(false, 1)}
           </p>`;
       }
       if (sepIdx === 2) {
@@ -4469,7 +4498,7 @@
           <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
           <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-2">
             ${battGroup}
-            <span class="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-white/[0.12]">${renderConnSymbolSVG(isWired, 0.84)}</span>
+            <span class="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-white/[0.12]">${renderConnSymbolSVG(false, 0.84)}</span>
           </p>`;
       }
       if (sepIdx === 3) {
@@ -4479,7 +4508,7 @@
           <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[7px]">
             ${battGroup}
             <svg width="6" height="10" viewBox="0 0 6 10" fill="none" class="inline-block shrink-0" aria-hidden="true"><path d="M4.6 1.1L1.4 8.9" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.28"/></svg>
-            ${renderConnSymbolSVG(isWired, 1)}
+            ${renderConnSymbolSVG(false, 1)}
           </p>`;
       }
       if (sepIdx === 4) {
@@ -4487,7 +4516,7 @@
         return `
           <div class="flex items-center gap-1.5 min-w-0">
             <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
-            <span class="opacity-70 inline-flex items-center shrink-0">${renderConnSymbolSVG(isWired, 0.88)}</span>
+            <span class="opacity-70 inline-flex items-center shrink-0">${renderConnSymbolSVG(false, 0.88)}</span>
           </div>
           <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center">
             ${battGroup}
@@ -4497,7 +4526,7 @@
       return `
         <p class="text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${ctrlName}</p>
         <p class="pop-sub text-[12px] font-medium tabular-nums leading-snug mt-0.5 inline-flex items-center gap-[9px]">
-          ${renderConnSymbolSVG(isWired, 1)}
+          ${renderConnSymbolSVG(false, 1)}
           ${battGroup}
         </p>`;
     }
@@ -4623,9 +4652,14 @@
     function syncPopStudioConnPills() {
       const b0 = document.getElementById("psConnBtn-0");
       const b1 = document.getElementById("psConnBtn-1");
+      const battCtrl = document.getElementById("psBattControl");
       const isBt = popStudioConn === "Bluetooth";
       if (b0) { b0.classList.toggle("is-on", isBt); b0.classList.toggle("muted", !isBt); }
       if (b1) { b1.classList.toggle("is-on", !isBt); b1.classList.toggle("muted", isBt); }
+      if (battCtrl) {
+        battCtrl.classList.toggle("opacity-35", !isBt);
+        battCtrl.classList.toggle("pointer-events-none", !isBt);
+      }
     }
 
     function setPopStudioConn(conn) {
