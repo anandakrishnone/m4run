@@ -1399,15 +1399,39 @@
     .empty-ghost-card {
       border-radius: 28px;
       border: 1.5px dashed;
-      transition: background-color 260ms ease, border-color 260ms ease;
+      cursor: pointer;
+      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
     }
+    .empty-ghost-card:hover { transform: translateY(-2px) scale(1.008); }
+    .empty-ghost-card:active { transform: scale(0.985); }
     .theme-dark .empty-ghost-card {
       background: rgba(255, 255, 255, 0.024);
-      border-color: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .theme-dark .empty-ghost-card:hover {
+      background: rgba(255, 255, 255, 0.048);
+      border-color: rgba(255, 255, 255, 0.22);
     }
     .theme-light .empty-ghost-card {
       background: rgba(16, 18, 23, 0.025);
-      border-color: rgba(16, 18, 23, 0.13);
+      border-color: rgba(16, 18, 23, 0.14);
+    }
+    .theme-light .empty-ghost-card:hover {
+      background: rgba(16, 18, 23, 0.05);
+      border-color: rgba(16, 18, 23, 0.25);
+    }
+
+    .empty-plus-glyph {
+      opacity: 0.42;
+      transition: opacity 240ms ease, transform 300ms var(--spring-glide);
+    }
+    .empty-ghost-card:hover .empty-plus-glyph,
+    .phantom-center-btn:hover .empty-plus-glyph,
+    .empty-circle-btn:hover .empty-plus-glyph,
+    .empty-squircle-btn:hover .empty-plus-glyph,
+    .empty-bare-btn:hover .empty-plus-glyph {
+      opacity: 0.92;
+      transform: scale(1.06);
     }
 
     .phantom-stage {
@@ -1423,15 +1447,23 @@
       top: 50%;
       border-radius: 26px;
       border: 1px solid;
-      transition: background-color 260ms ease, border-color 260ms ease;
+      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
     }
     .theme-dark .phantom-plane {
-      background: rgba(255, 255, 255, 0.032);
-      border-color: rgba(255, 255, 255, 0.085);
+      background: rgba(255, 255, 255, 0.036);
+      border-color: rgba(255, 255, 255, 0.095);
+    }
+    .theme-dark .phantom-center-btn:hover {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: rgba(255, 255, 255, 0.2);
     }
     .theme-light .phantom-plane {
       background: rgba(16, 18, 23, 0.035);
-      border-color: rgba(16, 18, 23, 0.09);
+      border-color: rgba(16, 18, 23, 0.095);
+    }
+    .theme-light .phantom-center-btn:hover {
+      background: rgba(16, 18, 23, 0.065);
+      border-color: rgba(16, 18, 23, 0.2);
     }
     .theme-dark .phantom-plane.is-side {
       background: rgba(255, 255, 255, 0.018);
@@ -1442,50 +1474,92 @@
       border-color: rgba(16, 18, 23, 0.055);
     }
 
-    .empty-path-tile {
-      border-radius: 24px;
+    .empty-circle-btn {
+      width: 118px;
+      height: 118px;
+      border-radius: 9999px;
       border: 1px solid;
-      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: background-color 220ms ease, border-color 220ms ease, transform 260ms var(--spring-tactile);
+      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
     }
-    .empty-path-tile:hover { transform: translateY(-2px); }
-    .empty-path-tile:active { transform: scale(0.985); }
-    .theme-dark .empty-path-tile {
-      background: rgba(255, 255, 255, 0.042);
-      border-color: rgba(255, 255, 255, 0.09);
+    .empty-circle-btn:hover { transform: scale(1.035); }
+    .empty-circle-btn:active { transform: scale(0.95); }
+    .theme-dark .empty-circle-btn {
+      background: rgba(255, 255, 255, 0.052);
+      border-color: rgba(255, 255, 255, 0.11);
     }
-    .theme-dark .empty-path-tile:hover {
-      background: rgba(255, 255, 255, 0.075);
-      border-color: rgba(255, 255, 255, 0.16);
+    .theme-dark .empty-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
     }
-    .theme-light .empty-path-tile {
-      background: rgba(16, 18, 23, 0.035);
-      border-color: rgba(16, 18, 23, 0.085);
+    .theme-light .empty-circle-btn {
+      background: rgba(16, 18, 23, 0.045);
+      border-color: rgba(16, 18, 23, 0.10);
     }
-    .theme-light .empty-path-tile:hover {
-      background: rgba(16, 18, 23, 0.068);
-      border-color: rgba(16, 18, 23, 0.16);
+    .theme-light .empty-circle-btn:hover {
+      background: rgba(16, 18, 23, 0.085);
+      border-color: rgba(16, 18, 23, 0.20);
     }
 
-    .empty-emblem-disc {
-      width: 62px;
-      height: 62px;
+    .empty-solid-disc {
+      width: 98px;
+      height: 98px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: transform 280ms var(--spring-tactile), opacity 220ms ease;
+    }
+    .empty-solid-disc:hover { transform: scale(1.045); }
+    .empty-solid-disc:active { transform: scale(0.94); }
+    .theme-dark .empty-solid-disc { background: #f4f5f7; color: #0a0b0e; }
+    .theme-light .empty-solid-disc { background: #101217; color: #f5f6f9; }
+
+    .empty-squircle-btn {
+      width: 132px;
+      height: 132px;
+      border-radius: 36px;
       border: 1px solid;
-      transition: background-color 240ms ease, border-color 240ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
     }
-    .theme-dark .empty-emblem-disc {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.09);
+    .empty-squircle-btn:hover { transform: translateY(-2px) scale(1.03); }
+    .empty-squircle-btn:active { transform: scale(0.95); }
+    .theme-dark .empty-squircle-btn {
+      background: rgba(255, 255, 255, 0.048);
+      border-color: rgba(255, 255, 255, 0.11);
     }
-    .theme-light .empty-emblem-disc {
-      background: rgba(16, 18, 23, 0.045);
-      border-color: rgba(16, 18, 23, 0.09);
+    .theme-dark .empty-squircle-btn:hover {
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.22);
     }
+    .theme-light .empty-squircle-btn {
+      background: rgba(16, 18, 23, 0.042);
+      border-color: rgba(16, 18, 23, 0.10);
+    }
+    .theme-light .empty-squircle-btn:hover {
+      background: rgba(16, 18, 23, 0.08);
+      border-color: rgba(16, 18, 23, 0.20);
+    }
+
+    .empty-bare-btn {
+      width: 108px;
+      height: 108px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 280ms var(--spring-tactile);
+    }
+    .empty-bare-btn:active { transform: scale(0.92); }
 
     .empty-dir-bar {
       transition: opacity 260ms ease, transform 320ms var(--spring-glide);
@@ -2077,12 +2151,12 @@
         </div>
 
         <div id="emptyDirBar" class="empty-dir-bar glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Silhouette</button>
-          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Spatial</button>
-          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Phantom</button>
-          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Free Picks</button>
-          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Dual Path</button>
-          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Emblem</button>
+          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Ghost Card</button>
+          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Phantom</button>
+          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Circle</button>
+          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Solid Disc</button>
+          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Squircle</button>
+          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Bare Plus</button>
         </div>
       </div>
 
@@ -2183,15 +2257,15 @@
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="relative flex-1 w-full min-h-0">
 
-              <!-- STATE 0 GAMES: 6 Pure Flat 2D No-Games Design Iterations -->
+              <!-- STATE 0 GAMES: 6 Pure Flat 2D Big Rounded '+' No-Games Iterations -->
               <div id="homeEmptyStage" class="home-substage is-on flex flex-col items-center justify-center">
                 <div class="relative flex-1 w-full min-h-0">
 
-                  <!-- 01 · Quiet Silhouette (Single 16:9 Ghost Hero Frame in Exact Carousel Rhythm) -->
+                  <!-- 01 · Ghost Card (16:9 Dashed Hero Frame + Big Rounded '+') -->
                   <div id="emptyVar-0" class="empty-variant is-on flex flex-col items-center justify-center text-center px-6">
-                    <div class="empty-ghost-card flex items-center justify-center" style="width:min(490px, 74vw); height:min(274px, 41vw);">
-                      <div class="js-empty-steam-mark w-12 h-12 opacity-20"></div>
-                    </div>
+                    <button onclick="triggerEmptyStore()" class="empty-ghost-card flex items-center justify-center" style="width:min(490px, 74vw); height:min(274px, 41vw);" aria-label="Add games from Steam">
+                      <div class="js-rounded-plus empty-plus-glyph w-16 h-16"></div>
+                    </button>
                     <div class="mt-7 flex flex-col items-center">
                       <h2 class="text-[34px] sm:text-[40px] font-semibold tracking-[-0.042em] leading-none">
                         No games yet.
@@ -2214,36 +2288,14 @@
                     </div>
                   </div>
 
-                  <!-- 02 · Spatial Type (Left-Aligned Monumental Welcome DNA) -->
-                  <div id="emptyVar-1" class="empty-variant flex flex-col justify-center">
-                    <div class="max-w-5xl w-full mx-auto px-4 sm:px-8 space-y-8">
-                      <h2 class="text-[44px] sm:text-[64px] font-semibold tracking-[-0.045em] leading-[1.0] max-w-4xl">
-                        <span class="block">Your library is empty.</span>
-                        <span class="block muted">Games you own on Steam appear here.</span>
-                      </h2>
-                      <div class="flex flex-wrap items-center gap-3">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3.5 rounded-full text-[15px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                          </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 03 · Phantom Deck (3-Card Ghost Carousel Horizon) -->
-                  <div id="emptyVar-2" class="empty-variant flex flex-col items-center justify-center text-center">
+                  <!-- 02 · Phantom Shelf (3-Card Ghost Carousel Horizon + Big Rounded '+' Center) -->
+                  <div id="emptyVar-1" class="empty-variant flex flex-col items-center justify-center text-center">
                     <div class="phantom-stage h-[268px] sm:h-[306px]">
                       <div class="phantom-plane is-side" style="width:min(440px, 68vw); height:min(246px, 38vw); transform:translate(-50%, -50%) translate3d(-296px, 6px, 0) scale(0.82); opacity:0.7;"></div>
                       <div class="phantom-plane is-side" style="width:min(440px, 68vw); height:min(246px, 38vw); transform:translate(-50%, -50%) translate3d(296px, 6px, 0) scale(0.82); opacity:0.7;"></div>
-                      <div class="phantom-plane flex items-center justify-center" style="width:min(460px, 70vw); height:min(258px, 39vw); transform:translate(-50%, -50%) translate3d(0, -2px, 0) scale(1); z-index:2;">
-                        <div class="js-empty-steam-mark w-11 h-11 opacity-24"></div>
-                      </div>
+                      <button onclick="triggerEmptyStore()" class="phantom-plane phantom-center-btn flex items-center justify-center cursor-pointer" style="width:min(460px, 70vw); height:min(258px, 39vw); transform:translate(-50%, -50%) translate3d(0, -2px, 0) scale(1); z-index:2;" aria-label="Add games from Steam">
+                        <div class="js-rounded-plus empty-plus-glyph w-16 h-16"></div>
+                      </button>
                     </div>
                     <div class="mt-4 px-6 flex flex-col items-center">
                       <h2 class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.042em] leading-none">
@@ -2267,90 +2319,17 @@
                     </div>
                   </div>
 
-                  <!-- 04 · Free Picks (Zero-Friction Verified Free-to-Play Starter Strip) -->
-                  <div id="emptyVar-3" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <div class="max-w-3xl w-full mx-auto flex flex-col items-center">
-                      <h2 class="text-[32px] sm:text-[40px] font-semibold tracking-[-0.042em] leading-none">
-                        Your library is empty.
-                      </h2>
-                      <p class="text-[14.5px] muted mt-2.5 max-w-md">
-                        Browse Steam, or start right away with a verified free title.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                          </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
-                        </button>
-                      </div>
-
-                      <div class="w-full mt-9">
-                        <p class="text-[11px] font-medium uppercase tracking-[0.14em] muted text-left px-1 mb-3">Free to Play on Steam</p>
-                        <div id="emptyFreeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-left"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 05 · Dual Path (Store vs Scan Local Folder / External SSD) -->
-                  <div id="emptyVar-4" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <div class="max-w-2xl w-full mx-auto flex flex-col items-center">
-                      <h2 class="text-[36px] sm:text-[44px] font-semibold tracking-[-0.042em] leading-none">
-                        No games found.
-                      </h2>
-                      <p class="text-[15px] muted mt-3 max-w-md">
-                        Add games on Steam or point SteaMetal to an existing folder.
-                      </p>
-
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full mt-8">
-                        <button onclick="triggerEmptyStore()" class="empty-path-tile p-5 flex items-start gap-4">
-                          <div class="home-pill-surface w-11 h-11 rounded-full shrink-0 flex items-center justify-center">
-                            <div class="js-empty-steam-mark w-5 h-5"></div>
-                          </div>
-                          <div class="min-w-0">
-                            <p class="text-[15px] font-semibold tracking-[-0.015em]">Browse Steam Store</p>
-                            <p class="text-[12.5px] muted mt-1 leading-snug">Discover and add games to your Steam account</p>
-                          </div>
-                        </button>
-
-                        <button onclick="triggerEmptyLocalFolder()" class="empty-path-tile p-5 flex items-start gap-4">
-                          <div class="home-pill-surface w-11 h-11 rounded-full shrink-0 flex items-center justify-center">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-                              <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.6a2 2 0 0 1 1.48.66L12.4 7H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
-                            </svg>
-                          </div>
-                          <div class="min-w-0">
-                            <p class="text-[15px] font-semibold tracking-[-0.015em]">Scan Local Folder</p>
-                            <p class="text-[12.5px] muted mt-1 leading-snug">Import from Mac storage or an external SSD</p>
-                          </div>
-                        </button>
-                      </div>
-
-                      <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-5 py-2.5 mt-5 rounded-full text-[13.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                          <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                          <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <span class="js-empty-sync-lbl">Sync Library</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- 06 · Pure Emblem (Sign-In Monolith DNA + Switch Account) -->
-                  <div id="emptyVar-5" class="empty-variant flex flex-col items-center justify-center text-center px-6">
+                  <!-- 03 · Pure Circle (Monumental 118px Tonal Round Button + Big Rounded '+') -->
+                  <div id="emptyVar-2" class="empty-variant flex flex-col items-center justify-center text-center px-6">
                     <div class="max-w-md w-full mx-auto flex flex-col items-center">
-                      <div class="empty-emblem-disc">
-                        <div class="js-empty-steam-mark w-7 h-7 opacity-85"></div>
-                      </div>
-                      <h2 class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.042em] leading-tight mt-5">
-                        No games in this account.
+                      <button onclick="triggerEmptyStore()" class="empty-circle-btn" aria-label="Add your first game">
+                        <div class="js-rounded-plus empty-plus-glyph w-12 h-12 !opacity-80"></div>
+                      </button>
+                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
+                        Add your first game.
                       </h2>
-                      <p class="text-[14.5px] muted mt-2.5 max-w-sm leading-relaxed">
-                        Add games on Steam, or sign in with another account.
+                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
+                        Browse Steam or sync your existing library.
                       </p>
                       <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
                         <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
@@ -2364,10 +2343,84 @@
                           <span class="js-empty-sync-lbl">Sync Library</span>
                         </button>
                       </div>
-                      <div class="div-short !w-11 my-5 opacity-55"></div>
-                      <button onclick="triggerEmptySwitchAccount()" class="tactile text-xs font-medium muted hover:opacity-100 cursor-pointer py-1 px-3 rounded-full">
-                        Switch Steam Account
+                    </div>
+                  </div>
+
+                  <!-- 04 · Solid Disc (High-Contrast Inverted Round '+' Primary CTA) -->
+                  <div id="emptyVar-3" class="empty-variant flex flex-col items-center justify-center text-center px-6">
+                    <div class="max-w-md w-full mx-auto flex flex-col items-center">
+                      <button onclick="triggerEmptyStore()" class="empty-solid-disc" aria-label="Browse Steam Store">
+                        <div class="js-rounded-plus-bold w-11 h-11"></div>
                       </button>
+                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
+                        No games yet.
+                      </h2>
+                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
+                        Browse the Steam Store to add games, or sync your account.
+                      </p>
+                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-2.5 rounded-full text-[14px] font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 05 · Squircle Tile (132px Continuous Rounded Square + Big Rounded '+') -->
+                  <div id="emptyVar-4" class="empty-variant flex flex-col items-center justify-center text-center px-6">
+                    <div class="max-w-md w-full mx-auto flex flex-col items-center">
+                      <button onclick="triggerEmptyStore()" class="empty-squircle-btn" aria-label="Add games from Steam">
+                        <div class="js-rounded-plus empty-plus-glyph w-14 h-14 !opacity-75"></div>
+                      </button>
+                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
+                        Your library is empty.
+                      </h2>
+                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
+                        Games you own on Steam appear here automatically.
+                      </p>
+                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
+                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
+                          Browse Steam Store
+                        </button>
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 06 · Bare Plus (Zero Box, Pure Floating Sculptural Rounded '+') -->
+                  <div id="emptyVar-5" class="empty-variant flex flex-col items-center justify-center text-center px-6">
+                    <div class="max-w-md w-full mx-auto flex flex-col items-center">
+                      <button onclick="triggerEmptyStore()" class="empty-bare-btn" aria-label="Add games from Steam">
+                        <div class="js-rounded-plus-bold empty-plus-glyph w-20 h-20 !opacity-75"></div>
+                      </button>
+                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-4">
+                        No games yet.
+                      </h2>
+                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
+                        Add games on Steam to start playing natively.
+                      </p>
+                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
+                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
+                          Browse Steam Store
+                        </button>
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -4155,38 +4208,13 @@
       nextBtn.classList.toggle("is-dim", isBounded && activeGame === n - 1);
     }
 
-    const STEAM_ARM_MONO = "M30.31 23.985l.003.158-7.83 11.375c-1.268-.058-2.54.165-3.748.662a8.14 8.14 0 0 0-1.498.8L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016c.6 2.728 2.48 5.12 5.242 6.27a8.88 8.88 0 0 0 11.603-4.782 8.89 8.89 0 0 0 .684-3.656L42.18 36.16l.275.005c6.705 0 12.155-5.466 12.155-12.18s-5.44-12.16-12.155-12.174c-6.702 0-12.155 5.46-12.155 12.174zm-1.88 23.05c-1.454 3.5-5.466 5.147-8.953 3.694a6.84 6.84 0 0 1-3.524-3.362l3.957 1.64a5.04 5.04 0 0 0 6.591-2.719 5.05 5.05 0 0 0-2.715-6.601l-4.1-1.695c1.578-.6 3.372-.62 5.05.077 1.7.703 3 2.027 3.696 3.72s.692 3.56-.01 5.246M42.466 32.1a8.12 8.12 0 0 1-8.098-8.113 8.12 8.12 0 0 1 8.098-8.111 8.12 8.12 0 0 1 8.1 8.111 8.12 8.12 0 0 1-8.1 8.113m-6.068-8.126a6.09 6.09 0 0 1 6.08-6.095c3.355 0 6.084 2.73 6.084 6.095a6.09 6.09 0 0 1-6.084 6.093 6.09 6.09 0 0 1-6.081-6.093z";
-
-    const FREE_STARTER_PICKS = [
-      { title: "Counter-Strike 2", sub: "Free · DXMT + MSync", art: makeCoverArt("#171411", "#261c12", "#f5a623", "#ff7b29", "prism") },
-      { title: "Dota 2", sub: "Free · Native Metal", art: makeCoverArt("#1a0e10", "#291216", "#e0463a", "#ff8a5b", "ring") },
-      { title: "Path of Exile", sub: "Free · DXMT + MSync", art: makeCoverArt("#0f1419", "#1d1a16", "#d9b46c", "#6ea8c9", "peak") }
-    ];
-
     function buildEmptyStageAssets() {
-      const monoSteam = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><path d="${STEAM_ARM_MONO}" fill="currentColor"/></svg>`;
-      document.querySelectorAll(".js-empty-steam-mark").forEach(el => {
-        el.innerHTML = monoSteam;
-      });
+      // Soft-rounded pill-bar '+' SVGs (true semicircular rounded ends, crisp at every Retina scale)
+      const plusRegular = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="28.75" y="10" width="6.5" height="44" rx="3.25" fill="currentColor"/><rect x="10" y="28.75" width="44" height="6.5" rx="3.25" fill="currentColor"/></svg>`;
+      const plusBold = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="27.5" y="9" width="9" height="46" rx="4.5" fill="currentColor"/><rect x="9" y="27.5" width="46" height="9" rx="4.5" fill="currentColor"/></svg>`;
 
-      const freeGrid = document.getElementById("emptyFreeGrid");
-      if (freeGrid) {
-        freeGrid.innerHTML = FREE_STARTER_PICKS.map((p, idx) => `
-          <div onclick="triggerEmptyFreePick(${idx})" class="lib-card aspect-[16/10] flex flex-col justify-end p-3.5 text-white">
-            <img src="${p.art}" alt="${p.title}" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/88 via-black/26 to-black/8"></div>
-            <div class="relative z-10 flex items-end justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-[10.5px] font-medium text-white/65 truncate">${p.sub}</p>
-                <h3 class="text-[14px] font-semibold tracking-[-0.02em] leading-snug truncate mt-0.5">${p.title}</h3>
-              </div>
-              <span class="lib-card-cta shrink-0 px-3 py-1 rounded-full bg-white text-[#0b0d11] text-[11px] font-semibold">
-                Get
-              </span>
-            </div>
-          </div>
-        `).join("");
-      }
+      document.querySelectorAll(".js-rounded-plus").forEach(el => { el.innerHTML = plusRegular; });
+      document.querySelectorAll(".js-rounded-plus-bold").forEach(el => { el.innerHTML = plusBold; });
     }
 
     function selectEmptyVariant(idx) {
