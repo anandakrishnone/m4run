@@ -583,6 +583,49 @@ private struct SnapshotRunner {
             theme: .dark,
             filename: "popup_offline_vectors_dark.png"
         )
+
+        // Card 07 Launch Failed (Art Coral Ring + Soft Retry) Gallery: It Takes Two, Hades II, Hollow Knight
+        let launchFailedGalleryCenter = PopupToastCenter(
+            initialItems: [
+                PopupToastItem.launchFailed(
+                    game: itTakesTwo,
+                    reason: .couldNotLaunch,
+                    progress: 0.78
+                ),
+                PopupToastItem.launchFailed(
+                    game: hades2,
+                    reason: .closedUnexpectedly,
+                    progress: 0.60
+                ),
+                PopupToastItem.launchFailed(
+                    game: hollowKnight,
+                    reason: .couldNotLaunch,
+                    progress: 0.44
+                )
+            ],
+            autoScheduleTimers: false
+        )
+
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: launchFailedGalleryCenter
+            ),
+            theme: .dark,
+            filename: "popup_launch_failed_gallery_dark.png"
+        )
+        try render(
+            HomeStageView(
+                games: snapshotGames,
+                activeGameIndex: .constant(0),
+                isInfoExpanded: .constant(false),
+                toastCenter: launchFailedGalleryCenter
+            ),
+            theme: .light,
+            filename: "popup_launch_failed_gallery_light.png"
+        )
     }
 
     private func render<V: View>(_ view: V, theme: SteaMetalTheme, filename: String) throws {
