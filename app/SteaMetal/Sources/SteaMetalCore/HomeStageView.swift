@@ -19,8 +19,11 @@ public struct HomeStageView: View {
     @Binding public var isControllersPanelOpen: Bool
     @Binding public var libraryFilter: GameLibraryFilter
     @Binding public var librarySearchQuery: String
+    public let isLibrarySyncing: Bool
     public var onPlayGame: ((GameLibraryItem) -> Void)?
     public var onTuneGame: ((GameLibraryItem) -> Void)?
+    public var onBrowseSteam: (() -> Void)?
+    public var onSyncLibrary: (() -> Void)?
 
     @State private var activeTab: HomeNavTab = .library
     @State private var stageBounceOffset: CGFloat = 0
@@ -34,8 +37,11 @@ public struct HomeStageView: View {
         isControllersPanelOpen: Binding<Bool> = .constant(false),
         libraryFilter: Binding<GameLibraryFilter> = .constant(.all),
         librarySearchQuery: Binding<String> = .constant(""),
+        isLibrarySyncing: Bool = false,
         onPlayGame: ((GameLibraryItem) -> Void)? = nil,
-        onTuneGame: ((GameLibraryItem) -> Void)? = nil
+        onTuneGame: ((GameLibraryItem) -> Void)? = nil,
+        onBrowseSteam: (() -> Void)? = nil,
+        onSyncLibrary: (() -> Void)? = nil
     ) {
         self.games = games
         self._activeGameIndex = activeGameIndex
@@ -44,8 +50,11 @@ public struct HomeStageView: View {
         self._isControllersPanelOpen = isControllersPanelOpen
         self._libraryFilter = libraryFilter
         self._librarySearchQuery = librarySearchQuery
+        self.isLibrarySyncing = isLibrarySyncing
         self.onPlayGame = onPlayGame
         self.onTuneGame = onTuneGame
+        self.onBrowseSteam = onBrowseSteam
+        self.onSyncLibrary = onSyncLibrary
     }
 
     private var clampedActiveIndex: Int {
@@ -193,18 +202,12 @@ public struct HomeStageView: View {
                     .padding(.top, -8)
                 }
             } else {
-                // Provisional minimal 0-game branch until 0-game state design is locked
-                VStack(spacing: 10) {
-                    Text("Your library is empty.")
-                        .font(.system(size: 40, weight: .semibold))
-                        .tracking(-1.70)
-                        .foregroundStyle(theme.primaryInk)
-                    Text("Games you own on Steam appear here automatically.")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(theme.mutedInk)
-                }
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 44)
+                // Locked 0-Games Empty Library State: Crosshair + Satin Ribbon + Orbit Ring
+                EmptyLibraryView(
+                    isSyncing: isLibrarySyncing,
+                    onBrowseSteam: { onBrowseSteam?() },
+                    onSyncLibrary: { onSyncLibrary?() }
+                )
             }
 
             Spacer(minLength: 10)
