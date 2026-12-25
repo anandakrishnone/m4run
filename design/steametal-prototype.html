@@ -1381,7 +1381,7 @@
       margin-top: 16px;
     }
 
-    /* 0 Games Iteration Variants (Pure Flat 2D, Zero Shadows) */
+    /* 0 Games Luxury Sculptural '+' Concepts (Zero Dashed Uploader Boxes) */
     .empty-variant {
       position: absolute;
       inset: 0;
@@ -1396,170 +1396,253 @@
       transform: translateY(0) scale(1);
     }
 
-    .empty-ghost-card {
-      border-radius: 28px;
-      border: 1.5px dashed;
-      cursor: pointer;
-      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
-    }
-    .empty-ghost-card:hover { transform: translateY(-2px) scale(1.008); }
-    .empty-ghost-card:active { transform: scale(0.985); }
-    .theme-dark .empty-ghost-card {
-      background: rgba(255, 255, 255, 0.024);
-      border-color: rgba(255, 255, 255, 0.12);
-    }
-    .theme-dark .empty-ghost-card:hover {
-      background: rgba(255, 255, 255, 0.048);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-    .theme-light .empty-ghost-card {
-      background: rgba(16, 18, 23, 0.025);
-      border-color: rgba(16, 18, 23, 0.14);
-    }
-    .theme-light .empty-ghost-card:hover {
-      background: rgba(16, 18, 23, 0.05);
-      border-color: rgba(16, 18, 23, 0.25);
-    }
-
-    .empty-plus-glyph {
-      opacity: 0.42;
-      transition: opacity 240ms ease, transform 300ms var(--spring-glide);
-    }
-    .empty-ghost-card:hover .empty-plus-glyph,
-    .phantom-center-btn:hover .empty-plus-glyph,
-    .empty-circle-btn:hover .empty-plus-glyph,
-    .empty-squircle-btn:hover .empty-plus-glyph,
-    .empty-bare-btn:hover .empty-plus-glyph {
-      opacity: 0.92;
-      transform: scale(1.06);
-    }
-
-    .phantom-stage {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    }
-    .phantom-plane {
+    /* Concept 01: Stage Depth (Exact Locked Center Stage + Soft Focus + Deep Cast Empty Monolith) */
+    .empty-stage-flank {
       position: absolute;
       left: 50%;
-      top: 50%;
-      border-radius: 26px;
-      border: 1px solid;
-      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
+      top: 44%;
+      border-radius: 28px;
+      overflow: hidden;
+      pointer-events: none;
+      border: 1px solid transparent;
     }
-    .theme-dark .phantom-plane {
-      background: rgba(255, 255, 255, 0.036);
-      border-color: rgba(255, 255, 255, 0.095);
+    .theme-dark .empty-stage-flank {
+      background: linear-gradient(155deg, #141720 0%, #0d0f14 100%);
+      border-color: rgba(255, 255, 255, 0.045);
     }
-    .theme-dark .phantom-center-btn:hover {
-      background: rgba(255, 255, 255, 0.065);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-    .theme-light .phantom-plane {
-      background: rgba(16, 18, 23, 0.035);
-      border-color: rgba(16, 18, 23, 0.095);
-    }
-    .theme-light .phantom-center-btn:hover {
-      background: rgba(16, 18, 23, 0.065);
-      border-color: rgba(16, 18, 23, 0.2);
-    }
-    .theme-dark .phantom-plane.is-side {
-      background: rgba(255, 255, 255, 0.018);
-      border-color: rgba(255, 255, 255, 0.05);
-    }
-    .theme-light .phantom-plane.is-side {
-      background: rgba(16, 18, 23, 0.02);
-      border-color: rgba(16, 18, 23, 0.055);
+    .theme-light .empty-stage-flank {
+      background: linear-gradient(155deg, #eaedf4 0%, #dfe3ec 100%);
+      border-color: rgba(16, 18, 23, 0.05);
     }
 
-    .empty-circle-btn {
-      width: 118px;
-      height: 118px;
+    .cc-card.empty-hero-monolith {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%) translate3d(0, -4px, 0);
+    }
+    .theme-dark .cc-card.empty-hero-monolith {
+      background: radial-gradient(ellipse 76% 86% at 50% 42%, #1b1f29 0%, #12141b 60%, #0d0f14 100%);
+    }
+    .theme-light .cc-card.empty-hero-monolith {
+      background: radial-gradient(ellipse 76% 86% at 50% 42%, #ffffff 0%, #f1f3f8 66%, #e7eaf1 100%);
+    }
+    .cc-card.empty-hero-monolith:hover {
+      transform: translate(-50%, -50%) translate3d(0, -6px, 0) scale(1.008);
+    }
+    .cc-card.empty-hero-monolith:active {
+      transform: translate(-50%, -50%) translate3d(0, -3px, 0) scale(0.99);
+    }
+
+    .empty-lens-ring {
+      width: 106px;
+      height: 106px;
       border-radius: 9999px;
       border: 1px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 360ms var(--spring-glide), border-color 260ms ease, background-color 260ms ease;
+    }
+    .theme-dark .empty-lens-ring {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.11);
+    }
+    .theme-light .empty-lens-ring {
+      background: rgba(16, 18, 23, 0.025);
+      border-color: rgba(16, 18, 23, 0.10);
+    }
+    .empty-hero-monolith:hover .empty-lens-ring {
+      transform: scale(1.06);
+    }
+    .theme-dark .empty-hero-monolith:hover .empty-lens-ring {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .theme-light .empty-hero-monolith:hover .empty-lens-ring {
+      background: rgba(16, 18, 23, 0.045);
+      border-color: rgba(16, 18, 23, 0.22);
+    }
+
+    /* Concept 02: Machined Monolith Slab (Solid Matte Surface + Leica Corner Ticks, Zero Dashes) */
+    .empty-machined-slab {
+      position: relative;
+      border-radius: 28px;
+      border: 1px solid;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 320ms var(--spring-glide), border-color 240ms ease, background-color 240ms ease;
+    }
+    .empty-machined-slab:hover { transform: translateY(-2px) scale(1.007); }
+    .empty-machined-slab:active { transform: scale(0.99); }
+    .theme-dark .empty-machined-slab {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.018) 54%, rgba(255, 255, 255, 0.036) 100%);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .theme-dark .empty-machined-slab:hover { border-color: rgba(255, 255, 255, 0.20); }
+    .theme-light .empty-machined-slab {
+      background: linear-gradient(155deg, #ffffff 0%, #eff1f6 58%, #f6f7fa 100%);
+      border-color: rgba(16, 18, 23, 0.09);
+    }
+    .theme-light .empty-machined-slab:hover { border-color: rgba(16, 18, 23, 0.19); }
+
+    .slab-tick {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      opacity: 0.22;
+      transition: opacity 260ms ease, transform 320ms var(--spring-glide);
+    }
+    .empty-machined-slab:hover .slab-tick { opacity: 0.44; }
+    .theme-dark .slab-tick { border-color: #f4f5f7; }
+    .theme-light .slab-tick { border-color: #101217; }
+    .slab-tick.tl { top: 18px; left: 18px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 5px; }
+    .slab-tick.tr { top: 18px; right: 18px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 5px; }
+    .slab-tick.bl { bottom: 18px; left: 18px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 5px; }
+    .slab-tick.br { bottom: 18px; right: 18px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 5px; }
+
+    /* Concept 03: Concentric Optical Aperture (Zero Card Box) */
+    .aperture-wrap {
+      position: relative;
+      width: 224px;
+      height: 224px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
     }
-    .empty-circle-btn:hover { transform: scale(1.035); }
-    .empty-circle-btn:active { transform: scale(0.95); }
-    .theme-dark .empty-circle-btn {
-      background: rgba(255, 255, 255, 0.052);
-      border-color: rgba(255, 255, 255, 0.11);
+    .aperture-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid;
+      pointer-events: none;
+      transition: transform 420ms var(--spring-glide), border-color 280ms ease;
     }
-    .theme-dark .empty-circle-btn:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-    .theme-light .empty-circle-btn {
-      background: rgba(16, 18, 23, 0.045);
-      border-color: rgba(16, 18, 23, 0.10);
-    }
-    .theme-light .empty-circle-btn:hover {
-      background: rgba(16, 18, 23, 0.085);
-      border-color: rgba(16, 18, 23, 0.20);
-    }
-
-    .empty-solid-disc {
+    .theme-dark .aperture-ring.r1 { width: 224px; height: 224px; border-color: rgba(255, 255, 255, 0.055); }
+    .theme-dark .aperture-ring.r2 { width: 158px; height: 158px; border-color: rgba(255, 255, 255, 0.105); }
+    .theme-light .aperture-ring.r1 { width: 224px; height: 224px; border-color: rgba(16, 18, 23, 0.06); }
+    .theme-light .aperture-ring.r2 { width: 158px; height: 158px; border-color: rgba(16, 18, 23, 0.11); }
+    .aperture-core {
       width: 98px;
       height: 98px;
       border-radius: 9999px;
-      display: inline-flex;
+      border: 1px solid;
+      display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: transform 280ms var(--spring-tactile), opacity 220ms ease;
+      transition: transform 340ms var(--spring-glide), background-color 240ms ease, border-color 240ms ease;
     }
-    .empty-solid-disc:hover { transform: scale(1.045); }
-    .empty-solid-disc:active { transform: scale(0.94); }
-    .theme-dark .empty-solid-disc { background: #f4f5f7; color: #0a0b0e; }
-    .theme-light .empty-solid-disc { background: #101217; color: #f5f6f9; }
+    .theme-dark .aperture-core {
+      background: rgba(255, 255, 255, 0.052);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .theme-light .aperture-core {
+      background: #ffffff;
+      border-color: rgba(16, 18, 23, 0.11);
+    }
+    .aperture-wrap:hover .aperture-ring.r1 { transform: scale(1.045); }
+    .aperture-wrap:hover .aperture-ring.r2 { transform: scale(1.06); }
+    .aperture-wrap:hover .aperture-core { transform: scale(1.05); }
+    .aperture-wrap:active .aperture-core { transform: scale(0.94); }
 
-    .empty-squircle-btn {
-      width: 132px;
-      height: 132px;
-      border-radius: 36px;
+    /* Concept 04: Architectural Horizontal Capsule (Braun / Teenage Engineering) */
+    .empty-capsule-btn {
+      width: 224px;
+      height: 112px;
+      border-radius: 9999px;
       border: 1px solid;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 240ms ease, border-color 240ms ease, transform 280ms var(--spring-tactile);
+      transition: transform 320ms var(--spring-glide), background-color 240ms ease, border-color 240ms ease;
     }
-    .empty-squircle-btn:hover { transform: translateY(-2px) scale(1.03); }
-    .empty-squircle-btn:active { transform: scale(0.95); }
-    .theme-dark .empty-squircle-btn {
-      background: rgba(255, 255, 255, 0.048);
-      border-color: rgba(255, 255, 255, 0.11);
+    .empty-capsule-btn:hover { transform: scale(1.03); }
+    .empty-capsule-btn:active { transform: scale(0.96); }
+    .theme-dark .empty-capsule-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.032) 100%);
+      border-color: rgba(255, 255, 255, 0.13);
     }
-    .theme-dark .empty-squircle-btn:hover {
-      background: rgba(255, 255, 255, 0.085);
-      border-color: rgba(255, 255, 255, 0.22);
+    .theme-dark .empty-capsule-btn:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
     }
-    .theme-light .empty-squircle-btn {
-      background: rgba(16, 18, 23, 0.042);
-      border-color: rgba(16, 18, 23, 0.10);
+    .theme-light .empty-capsule-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #eef0f6 100%);
+      border-color: rgba(16, 18, 23, 0.11);
     }
-    .theme-light .empty-squircle-btn:hover {
-      background: rgba(16, 18, 23, 0.08);
-      border-color: rgba(16, 18, 23, 0.20);
+    .theme-light .empty-capsule-btn:hover {
+      border-color: rgba(16, 18, 23, 0.22);
     }
 
-    .empty-bare-btn {
-      width: 108px;
-      height: 108px;
+    /* Concept 05: Negative Cutout Monolith (Inverted Solid Core + Orbit Ring) */
+    .empty-cutout-orbit {
+      width: 126px;
+      height: 126px;
+      border-radius: 9999px;
+      border: 1px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 360ms var(--spring-glide), border-color 260ms ease;
+    }
+    .theme-dark .empty-cutout-orbit { border-color: rgba(255, 255, 255, 0.12); }
+    .theme-light .empty-cutout-orbit { border-color: rgba(16, 18, 23, 0.11); }
+    .empty-cutout-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 300ms var(--spring-tactile);
+    }
+    .theme-dark .empty-cutout-core { background: #f4f5f7; color: #0a0b0e; }
+    .theme-light .empty-cutout-core { background: #101217; color: #f5f6f9; }
+    .empty-machined-slab:hover .empty-cutout-orbit { transform: scale(1.06); }
+    .empty-machined-slab:hover .empty-cutout-core { transform: scale(1.04); }
+    .empty-machined-slab:active .empty-cutout-core { transform: scale(0.94); }
+
+    /* Concept 06: Swiss Gallery Hairline Cross */
+    .gallery-ring-btn {
+      position: relative;
+      width: 196px;
+      height: 196px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 280ms var(--spring-tactile);
     }
-    .empty-bare-btn:active { transform: scale(0.92); }
+    .gallery-ring-stroke {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1px solid;
+      transition: transform 420ms var(--spring-glide), border-color 280ms ease;
+    }
+    .theme-dark .gallery-ring-stroke { border-color: rgba(255, 255, 255, 0.10); }
+    .theme-light .gallery-ring-stroke { border-color: rgba(16, 18, 23, 0.11); }
+    .gallery-ring-btn:hover .gallery-ring-stroke { transform: scale(0.94); }
+    .theme-dark .gallery-ring-btn:hover .gallery-ring-stroke { border-color: rgba(255, 255, 255, 0.24); }
+    .theme-light .gallery-ring-btn:hover .gallery-ring-stroke { border-color: rgba(16, 18, 23, 0.26); }
+    .gallery-ring-btn:active .gallery-ring-stroke { transform: scale(0.90); }
+
+    .empty-plus-glyph {
+      opacity: 0.72;
+      transition: opacity 240ms ease, transform 340ms var(--spring-glide);
+    }
+    .empty-hero-monolith:hover .empty-plus-glyph,
+    .empty-machined-slab:hover .empty-plus-glyph,
+    .aperture-wrap:hover .empty-plus-glyph,
+    .empty-capsule-btn:hover .empty-plus-glyph,
+    .gallery-ring-btn:hover .empty-plus-glyph {
+      opacity: 1;
+      transform: scale(1.08);
+    }
 
     .empty-dir-bar {
       transition: opacity 260ms ease, transform 320ms var(--spring-glide);
@@ -2151,12 +2234,12 @@
         </div>
 
         <div id="emptyDirBar" class="empty-dir-bar glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Ghost Card</button>
-          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Phantom</button>
-          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Circle</button>
-          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Solid Disc</button>
-          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Squircle</button>
-          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Bare Plus</button>
+          <button id="eDirBtn-0" onclick="selectEmptyVariant(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Stage Depth</button>
+          <button id="eDirBtn-1" onclick="selectEmptyVariant(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Monolith</button>
+          <button id="eDirBtn-2" onclick="selectEmptyVariant(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Aperture</button>
+          <button id="eDirBtn-3" onclick="selectEmptyVariant(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Capsule</button>
+          <button id="eDirBtn-4" onclick="selectEmptyVariant(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Cutout</button>
+          <button id="eDirBtn-5" onclick="selectEmptyVariant(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Hairline</button>
         </div>
       </div>
 
@@ -2257,168 +2340,186 @@
           <div id="psCarouselView" class="ps-view is-on flex flex-col justify-between items-center">
             <div class="relative flex-1 w-full min-h-0">
 
-              <!-- STATE 0 GAMES: 6 Pure Flat 2D Big Rounded '+' No-Games Iterations -->
+              <!-- STATE 0 GAMES: 6 Luxury Sculptural Rounded '+' Concepts -->
               <div id="homeEmptyStage" class="home-substage is-on flex flex-col items-center justify-center">
                 <div class="relative flex-1 w-full min-h-0">
 
-                  <!-- 01 · Ghost Card (16:9 Dashed Hero Frame + Big Rounded '+') -->
-                  <div id="emptyVar-0" class="empty-variant is-on flex flex-col items-center justify-center text-center px-6">
-                    <button onclick="triggerEmptyStore()" class="empty-ghost-card flex items-center justify-center" style="width:min(490px, 74vw); height:min(274px, 41vw);" aria-label="Add games from Steam">
-                      <div class="js-rounded-plus empty-plus-glyph w-16 h-16"></div>
-                    </button>
-                    <div class="mt-7 flex flex-col items-center">
-                      <h2 class="text-[34px] sm:text-[40px] font-semibold tracking-[-0.042em] leading-none">
-                        No games yet.
-                      </h2>
-                      <p class="text-[14.5px] muted mt-3 max-w-md">
-                        Add a game on Steam to start playing on Apple Silicon.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                          </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 02 · Phantom Shelf (3-Card Ghost Carousel Horizon + Big Rounded '+' Center) -->
-                  <div id="emptyVar-1" class="empty-variant flex flex-col items-center justify-center text-center">
-                    <div class="phantom-stage h-[268px] sm:h-[306px]">
-                      <div class="phantom-plane is-side" style="width:min(440px, 68vw); height:min(246px, 38vw); transform:translate(-50%, -50%) translate3d(-296px, 6px, 0) scale(0.82); opacity:0.7;"></div>
-                      <div class="phantom-plane is-side" style="width:min(440px, 68vw); height:min(246px, 38vw); transform:translate(-50%, -50%) translate3d(296px, 6px, 0) scale(0.82); opacity:0.7;"></div>
-                      <button onclick="triggerEmptyStore()" class="phantom-plane phantom-center-btn flex items-center justify-center cursor-pointer" style="width:min(460px, 70vw); height:min(258px, 39vw); transform:translate(-50%, -50%) translate3d(0, -2px, 0) scale(1); z-index:2;" aria-label="Add games from Steam">
-                        <div class="js-rounded-plus empty-plus-glyph w-16 h-16"></div>
+                  <!-- 01 · Stage Depth (Locked Center Stage + Soft Focus + Deep Cast Empty Hero Monolith) -->
+                  <div id="emptyVar-0" class="empty-variant is-on flex flex-col items-center justify-center">
+                    <div class="cc-stage h-[364px] sm:h-[404px]">
+                      <div class="empty-stage-flank" style="width:min(532px, 76vw); height:min(298px, 42vw); transform:translate(-50%, -50%) translate3d(-330px, 4px, 0) scale(0.84); opacity:0.65; filter:blur(1.4px); z-index:10;"></div>
+                      <div class="empty-stage-flank" style="width:min(532px, 76vw); height:min(298px, 42vw); transform:translate(-50%, -50%) translate3d(330px, 4px, 0) scale(0.84); opacity:0.65; filter:blur(1.4px); z-index:10;"></div>
+                      <button onclick="triggerEmptyStore()" class="cc-card is-active empty-hero-monolith" style="width:min(532px, 76vw); height:min(298px, 42vw); z-index:30;" aria-label="Add your first game">
+                        <div class="empty-lens-ring">
+                          <div class="js-plus-arch empty-plus-glyph w-12 h-12"></div>
+                        </div>
                       </button>
                     </div>
-                    <div class="mt-4 px-6 flex flex-col items-center">
-                      <h2 class="text-[32px] sm:text-[38px] font-semibold tracking-[-0.042em] leading-none">
-                        Your shelf is open.
-                      </h2>
-                      <p class="text-[14.5px] muted mt-2.5 max-w-md">
-                        Steam games you own appear here automatically.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                    <div class="hero-bar-wrap -mt-2">
+                      <div class="flex flex-col items-center text-center space-y-4">
+                        <h2 class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">Add a Game</h2>
+                        <div class="flex items-center justify-center gap-2.5">
+                          <button onclick="triggerEmptySync()" class="js-empty-sync-btn hero-icon-btn cta-soft" aria-label="Sync library" title="Sync Library">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                              <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                              <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button onclick="triggerEmptyStore()" class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer">
+                            Browse Steam
+                          </button>
+                          <button onclick="triggerEmptyLocalFolder()" class="hero-icon-btn cta-soft" aria-label="Scan local folder" title="Scan Local Folder">
+                            <svg width="16.5" height="16.5" viewBox="0 0 24 24" fill="none">
+                              <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5a2 2 0 0 1 1.48.66L12.3 7H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 02 · Machined Monolith (Solid Matte 16:9 Slab + Precision Corner Ticks, Zero Dashes) -->
+                  <div id="emptyVar-1" class="empty-variant flex flex-col items-center justify-center text-center px-6">
+                    <button onclick="triggerEmptyStore()" class="empty-machined-slab" style="width:min(516px, 76vw); height:min(288px, 42vw);" aria-label="Add a game">
+                      <span class="slab-tick tl"></span>
+                      <span class="slab-tick tr"></span>
+                      <span class="slab-tick bl"></span>
+                      <span class="slab-tick br"></span>
+                      <div class="js-plus-med empty-plus-glyph w-16 h-16"></div>
+                    </button>
+                    <div class="mt-8 flex flex-col items-center space-y-4">
+                      <h2 class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none">Add a Game</h2>
+                      <div class="flex items-center justify-center gap-2.5">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn hero-icon-btn cta-soft" aria-label="Sync library" title="Sync Library">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer">
+                          Browse Steam
+                        </button>
+                        <button onclick="triggerEmptyLocalFolder()" class="hero-icon-btn cta-soft" aria-label="Scan local folder" title="Scan Local Folder">
+                          <svg width="16.5" height="16.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5a2 2 0 0 1 1.48.66L12.3 7H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                          </svg>
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 03 · Pure Circle (Monumental 118px Tonal Round Button + Big Rounded '+') -->
+                  <!-- 03 · Concentric Aperture (Optical Lens Rings + Crisp Pill-Rounded '+') -->
                   <div id="emptyVar-2" class="empty-variant flex flex-col items-center justify-center text-center px-6">
                     <div class="max-w-md w-full mx-auto flex flex-col items-center">
-                      <button onclick="triggerEmptyStore()" class="empty-circle-btn" aria-label="Add your first game">
-                        <div class="js-rounded-plus empty-plus-glyph w-12 h-12 !opacity-80"></div>
+                      <button onclick="triggerEmptyStore()" class="aperture-wrap" aria-label="Add your first game">
+                        <span class="aperture-ring r1"></span>
+                        <span class="aperture-ring r2"></span>
+                        <span class="aperture-core">
+                          <div class="js-plus-arch empty-plus-glyph w-11 h-11"></div>
+                        </span>
                       </button>
-                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
-                        Add your first game.
+                      <h2 class="text-[34px] sm:text-[40px] font-semibold tracking-[-0.042em] leading-none mt-6">
+                        Ready for your first game.
                       </h2>
-                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
-                        Browse Steam or sync your existing library.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                      <div class="flex items-center justify-center gap-2.5 mt-6">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn hero-icon-btn cta-soft" aria-label="Sync library" title="Sync Library">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer">
+                          Open Steam Store
+                        </button>
+                        <button onclick="triggerEmptyLocalFolder()" class="hero-icon-btn cta-soft" aria-label="Scan local folder" title="Scan Local Folder">
+                          <svg width="16.5" height="16.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5a2 2 0 0 1 1.48.66L12.3 7H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                          </svg>
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 04 · Solid Disc (High-Contrast Inverted Round '+' Primary CTA) -->
+                  <!-- 04 · Architectural Capsule (Monumental Pill '+' IS the Primary CTA) -->
                   <div id="emptyVar-3" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <div class="max-w-md w-full mx-auto flex flex-col items-center">
-                      <button onclick="triggerEmptyStore()" class="empty-solid-disc" aria-label="Browse Steam Store">
-                        <div class="js-rounded-plus-bold w-11 h-11"></div>
+                    <div class="max-w-lg w-full mx-auto flex flex-col items-center">
+                      <button onclick="triggerEmptyStore()" class="empty-capsule-btn" aria-label="Browse Steam Store">
+                        <div class="js-plus-med empty-plus-glyph w-14 h-14"></div>
                       </button>
-                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
-                        No games yet.
+                      <h2 class="text-[36px] sm:text-[44px] font-semibold tracking-[-0.044em] leading-[1.06] mt-8">
+                        <span class="block">No games yet.</span>
+                        <span class="block muted">Steam library ready.</span>
                       </h2>
-                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
-                        Browse the Steam Store to add games, or sync your account.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-2.5 rounded-full text-[14px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                      <div class="flex items-center justify-center gap-2.5 mt-7">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-5 py-2.5 rounded-full text-[13.5px] font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
                           <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                        <button onclick="triggerEmptyLocalFolder()" class="tactile cta-soft px-5 py-2.5 rounded-full text-[13.5px] font-medium cursor-pointer">
+                          Scan Folder
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 05 · Squircle Tile (132px Continuous Rounded Square + Big Rounded '+') -->
+                  <!-- 05 · Negative Cutout (Machined Monolith + High-Contrast Carved Inverted '+') -->
                   <div id="emptyVar-4" class="empty-variant flex flex-col items-center justify-center text-center px-6">
-                    <div class="max-w-md w-full mx-auto flex flex-col items-center">
-                      <button onclick="triggerEmptyStore()" class="empty-squircle-btn" aria-label="Add games from Steam">
-                        <div class="js-rounded-plus empty-plus-glyph w-14 h-14 !opacity-75"></div>
-                      </button>
-                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-7">
-                        Your library is empty.
+                    <button onclick="triggerEmptyStore()" class="empty-machined-slab" style="width:min(496px, 75vw); height:min(278px, 41vw);" aria-label="Browse Steam Store">
+                      <div class="empty-cutout-orbit">
+                        <div class="empty-cutout-core">
+                          <div class="js-plus-med w-10 h-10"></div>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="mt-8 flex flex-col items-center">
+                      <h2 class="text-[34px] sm:text-[40px] font-semibold tracking-[-0.042em] leading-none">
+                        Start your collection.
                       </h2>
-                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
-                        Games you own on Steam appear here automatically.
+                      <p class="text-[14.5px] muted mt-3 max-w-sm">
+                        Games added on Steam sync here automatically.
                       </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                      <div class="flex items-center justify-center gap-2.5 mt-6">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-5 py-2.5 rounded-full text-[13.5px] font-medium cursor-pointer inline-flex items-center gap-2">
+                          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
                           <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                        <button onclick="triggerEmptyLocalFolder()" class="tactile cta-soft px-5 py-2.5 rounded-full text-[13.5px] font-medium cursor-pointer">
+                          Scan Folder
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 06 · Bare Plus (Zero Box, Pure Floating Sculptural Rounded '+') -->
+                  <!-- 06 · Swiss Hairline Cross (Zero Box, Monumental Slender '+' Inside Breathing Ring) -->
                   <div id="emptyVar-5" class="empty-variant flex flex-col items-center justify-center text-center px-6">
                     <div class="max-w-md w-full mx-auto flex flex-col items-center">
-                      <button onclick="triggerEmptyStore()" class="empty-bare-btn" aria-label="Add games from Steam">
-                        <div class="js-rounded-plus-bold empty-plus-glyph w-20 h-20 !opacity-75"></div>
+                      <button onclick="triggerEmptyStore()" class="gallery-ring-btn" aria-label="Add your first game">
+                        <span class="gallery-ring-stroke"></span>
+                        <div class="js-plus-hair empty-plus-glyph w-24 h-24"></div>
                       </button>
-                      <h2 class="text-[34px] sm:text-[42px] font-semibold tracking-[-0.042em] leading-none mt-4">
+                      <h2 class="text-[36px] sm:text-[42px] font-semibold tracking-[-0.044em] leading-none mt-7">
                         No games yet.
                       </h2>
-                      <p class="text-[15px] muted mt-3 max-w-sm leading-relaxed">
-                        Add games on Steam to start playing natively.
-                      </p>
-                      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-7">
-                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-7 py-3 rounded-full text-[14.5px] font-semibold cursor-pointer">
-                          Browse Steam Store
-                        </button>
-                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn tactile cta-soft px-6 py-3 rounded-full text-[14.5px] font-medium cursor-pointer inline-flex items-center gap-2">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
-                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                      <div class="flex items-center justify-center gap-2.5 mt-6">
+                        <button onclick="triggerEmptySync()" class="js-empty-sync-btn hero-icon-btn cta-soft" aria-label="Sync library" title="Sync Library">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                           </svg>
-                          <span class="js-empty-sync-lbl">Sync Library</span>
+                        </button>
+                        <button onclick="triggerEmptyStore()" class="tactile cta-solid px-8 py-3 rounded-full text-[15px] font-semibold cursor-pointer">
+                          Browse Steam
+                        </button>
+                        <button onclick="triggerEmptyLocalFolder()" class="hero-icon-btn cta-soft" aria-label="Scan local folder" title="Scan Local Folder">
+                          <svg width="16.5" height="16.5" viewBox="0 0 24 24" fill="none">
+                            <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5a2 2 0 0 1 1.48.66L12.3 7H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                          </svg>
                         </button>
                       </div>
                     </div>
@@ -4209,12 +4310,14 @@
     }
 
     function buildEmptyStageAssets() {
-      // Soft-rounded pill-bar '+' SVGs (true semicircular rounded ends, crisp at every Retina scale)
-      const plusRegular = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="28.75" y="10" width="6.5" height="44" rx="3.25" fill="currentColor"/><rect x="10" y="28.75" width="44" height="6.5" rx="3.25" fill="currentColor"/></svg>`;
-      const plusBold = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="27.5" y="9" width="9" height="46" rx="4.5" fill="currentColor"/><rect x="9" y="27.5" width="46" height="9" rx="4.5" fill="currentColor"/></svg>`;
+      // Three precision architectural rounded '+' weights (true semicircular pill caps, never clunky)
+      const plusArch = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="29.8" y="10" width="4.4" height="44" rx="2.2" fill="currentColor"/><rect x="10" y="29.8" width="44" height="4.4" rx="2.2" fill="currentColor"/></svg>`;
+      const plusMed = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="29.2" y="10" width="5.6" height="44" rx="2.8" fill="currentColor"/><rect x="10" y="29.2" width="44" height="5.6" rx="2.8" fill="currentColor"/></svg>`;
+      const plusHair = `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><rect x="30.4" y="8" width="3.2" height="48" rx="1.6" fill="currentColor"/><rect x="8" y="30.4" width="48" height="3.2" rx="1.6" fill="currentColor"/></svg>`;
 
-      document.querySelectorAll(".js-rounded-plus").forEach(el => { el.innerHTML = plusRegular; });
-      document.querySelectorAll(".js-rounded-plus-bold").forEach(el => { el.innerHTML = plusBold; });
+      document.querySelectorAll(".js-plus-arch").forEach(el => { el.innerHTML = plusArch; });
+      document.querySelectorAll(".js-plus-med").forEach(el => { el.innerHTML = plusMed; });
+      document.querySelectorAll(".js-plus-hair").forEach(el => { el.innerHTML = plusHair; });
     }
 
     function selectEmptyVariant(idx) {
