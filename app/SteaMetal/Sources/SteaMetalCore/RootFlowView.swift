@@ -130,6 +130,23 @@ public final class AppFlowModel {
         )
     }
 
+    public func notifyControllerConnected(
+        controller: HardwareControllerKind,
+        batteryPercent: Int,
+        connection: ControllerConnectionType,
+        separator: ControllerMetaSeparator = .cleanBreath
+    ) {
+        toastCenter.enqueueController(
+            controller: controller,
+            batteryPercent: batteryPercent,
+            connection: connection,
+            separator: separator,
+            actionLabel: "Setup"
+        ) { [weak self] in
+            self?.isControllersPanelOpen = true
+        }
+    }
+
     public func launchGame(_ game: GameLibraryItem) {
         let title = game.installed ? "Launching \(game.title)" : "Installing \(game.title)"
         let subtitle = game.installed
