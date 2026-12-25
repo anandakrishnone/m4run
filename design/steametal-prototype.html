@@ -1011,27 +1011,25 @@
       <!-- DIRECTION 04: SPATIAL TYPE (ENHANCED - PURE FLAT, ONLY > CTAs) -->
       <!-- ============================================================== -->
       <div id="onbDir3" class="onb-variant is-active">
-        <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 pt-24 pb-11 flex flex-col justify-between">
-
-          <!-- Persistent Top Spatial Brand Anchor (Never jumps across beats) -->
-          <div class="flex items-center">
-            <button onclick="triggerIconAssembly('c3Icon')" class="tactile flex items-center gap-3.5 cursor-pointer text-left" title="Click to assemble SteaMetal mark">
-              <div id="c3Icon" class="w-10 h-10 rounded-full overflow-hidden shrink-0"></div>
-              <span class="text-[17px] font-semibold tracking-[-0.02em]">SteaMetal</span>
-            </button>
-          </div>
+        <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 pt-16 pb-11 flex flex-col justify-between">
 
           <!-- Center Open Borderless Stage -->
           <div class="relative flex-1 min-h-[380px] flex items-center">
 
             <!-- Beat 0: Masked Typographic Arrival -->
-            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-9">
-              <h1 class="text-[48px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-4xl">
-                <span class="line-mask"><span class="line-inner ld1">Your Steam library.</span></span>
-                <span class="line-mask"><span class="line-inner ld2 muted">Native to Apple Silicon.</span></span>
-              </h1>
+            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-7">
+              <div class="space-y-6">
+                <button onclick="triggerIconAssembly('c3Icon')" class="k-rise kd1 tactile inline-flex items-center gap-3.5 cursor-pointer text-left" title="Click to assemble SteaMetal mark">
+                  <div id="c3Icon" class="w-11 h-11 rounded-full overflow-hidden shrink-0"></div>
+                  <span class="text-[19px] font-semibold tracking-[-0.025em]">SteaMetal</span>
+                </button>
+                <h1 class="text-[48px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-4xl">
+                  <span class="line-mask"><span class="line-inner ld1">Your Steam library.</span></span>
+                  <span class="line-mask"><span class="line-inner ld2 muted">Native to Apple Silicon.</span></span>
+                </h1>
+              </div>
 
-              <div class="k-rise kd3 flex flex-wrap items-center gap-3 pt-1">
+              <div class="k-rise kd3 flex flex-wrap items-center gap-3 pt-2">
                 <button onclick="startClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
                   Continue
                 </button>
