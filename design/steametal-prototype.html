@@ -2355,8 +2355,8 @@
         const e = t === 1 ? 1 : 1 - Math.pow(2, -9 * t);
         eyeSlashVal = from + (to - from) * e;
         const v = eyeSlashVal.toFixed(2);
-        maskLine.setAttribute("stroke-dashoffset", v);
-        fgLine.setAttribute("stroke-dashoffset", v);
+        maskLine.style.strokeDashoffset = v;
+        fgLine.style.strokeDashoffset = v;
         fgLine.style.opacity = eyeSlashVal > 25.4 ? "0" : "1";
         if (t < 1) {
           eyeAnimRaf = requestAnimationFrame(stepEye);
