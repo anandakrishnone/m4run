@@ -62,6 +62,16 @@ public enum SteamNavyPopupSpec {
     public static let batteryLowMaxPercent: Int = 19
     public static let batteryCriticalThreshold: Int = 5
 
+    // Locked Card 06 (Steam Offline - Solid Cut + Soft Retry) tokens
+    public static let offlineDuration: TimeInterval = 5.2
+    public static let offlineCloudSize: CGFloat = 21.5
+    public static let softRetryFillOpacity: Double = 0.13
+    public static let softRetryHoverOpacity: Double = 0.21
+    public static let softRetryFill = Color.white.opacity(softRetryFillOpacity)
+    public static let softRetryHoverFill = Color.white.opacity(softRetryHoverOpacity)
+    public static let softRetryCTAHeight: CGFloat = 30.0
+    public static let softRetryCTAHorizontalPadding: CGFloat = 14.0
+
     public static let cardWidth: CGFloat = 334.0
     public static let minHorizontalMargin: CGFloat = 40.0
     public static let cardCornerRadius: CGFloat = 22.0
@@ -360,6 +370,44 @@ public struct BatteryLowToastMetadata: Sendable, Equatable {
     }
 }
 
+// MARK: - Locked Card 06: Steam Offline (Solid Cut Cloud + Soft Retry) Metadata
+
+public enum OfflineToastReason: String, Sendable, Equatable, CaseIterable, Identifiable {
+    case connection
+    case cloudSavesPaused
+
+    public var id: String { rawValue }
+
+    public var subtitle: String {
+        switch self {
+        case .connection:
+            return "Check your connection"
+        case .cloudSavesPaused:
+            return "Cloud saves paused"
+        }
+    }
+}
+
+public struct OfflineToastMetadata: Sendable, Equatable {
+    public let reason: OfflineToastReason
+
+    public init(reason: OfflineToastReason = .connection) {
+        self.reason = reason
+    }
+
+    public var title: String {
+        "Steam offline"
+    }
+
+    public var subtitle: String {
+        reason.subtitle
+    }
+
+    public var actionLabel: String {
+        "Retry"
+    }
+}
+
 public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let id: UUID
     public let kind: PopupToastKind
@@ -380,6 +428,8 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
     public let syncMetadata: SyncToastMetadata?
     /// Optional Card 05 structured low-battery warning payload (Coral Controller ring + quiet dismiss X).
     public let batteryLowMetadata: BatteryLowToastMetadata?
+    /// Optional Card 06 structured offline warning payload (Solid Cut cloud + Soft Retry pill).
+    public let offlineMetadata: OfflineToastMetadata?
     public var isPaused: Bool
     public var remainingDuration: TimeInterval
     public var resumedAt: Date?
@@ -398,29 +448,34 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         launchMetadata: LaunchToastMetadata? = nil,
         syncMetadata: SyncToastMetadata? = nil,
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
+        offlineMetadata: OfflineToastMetadata? = nil,
         isPaused: Bool = false,
         remainingDuration: TimeInterval? = nil,
         resumedAt: Date? = Date()
     ) {
         self.id = id
         self.kind = kind
-        self.title = batteryLowMetadata?.displayTitle
+        self.title = offlineMetadata?.title
+            ?? batteryLowMetadata?.displayTitle
             ?? syncMetadata?.title
             ?? launchMetadata?.gameTitle
             ?? progressMetadata?.displayTitle
             ?? controllerMetadata?.displayTitle
             ?? title
-        self.subtitle = batteryLowMetadata?.remainingLabel
+        self.subtitle = offlineMetadata?.subtitle
+            ?? batteryLowMetadata?.remainingLabel
             ?? syncMetadata?.subtitle
             ?? launchMetadata?.subtitle
             ?? progressMetadata?.subject
             ?? subtitle
         self.actionLabel = (batteryLowMetadata != nil || syncMetadata != nil)
             ? nil
-            : (launchMetadata?.actionLabel
+            : (offlineMetadata?.actionLabel
+                ?? launchMetadata?.actionLabel
                 ?? progressMetadata.map { $0.isComplete ? $0.doneActionLabel : nil }
                 ?? actionLabel)
         self.isWarning = isWarning
+            || (offlineMetadata != nil)
             || (batteryLowMetadata != nil)
             || (controllerMetadata?.isLowBattery ?? false)
         self.duration = max(0.1, duration)
@@ -432,6 +487,7 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         self.launchMetadata = launchMetadata
         self.syncMetadata = syncMetadata
         self.batteryLowMetadata = batteryLowMetadata
+        self.offlineMetadata = offlineMetadata
         self.isPaused = isPaused
         self.remainingDuration = max(0, remainingDuration ?? max(0.1, duration))
         self.resumedAt = isPaused ? nil : resumedAt
@@ -574,6 +630,31 @@ public struct PopupToastItem: Identifiable, Sendable, Equatable {
         )
     }
 
+    /// Convenience initializer for locked Card 06 (`Steam Offline` - Solid Cut + Soft Retry) popups.
+    public static func steamOffline(
+        id: UUID = UUID(),
+        reason: OfflineToastReason = .connection,
+        duration: TimeInterval = SteamNavyPopupSpec.offlineDuration,
+        progress: Double? = nil,
+        now: Date = Date()
+    ) -> PopupToastItem {
+        let meta = OfflineToastMetadata(reason: reason)
+        return PopupToastItem(
+            id: id,
+            kind: .warning,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            offlineMetadata: meta,
+            isPaused: false,
+            remainingDuration: duration,
+            resumedAt: now
+        )
+    }
+
     public func currentRemainingFraction(at now: Date = Date()) -> Double {
         if let progress {
             return max(0.0, min(1.0, progress))
@@ -623,6 +704,7 @@ public final class PopupToastCenter {
         controllerMetadata: ControllerToastMetadata? = nil,
         syncMetadata: SyncToastMetadata? = nil,
         batteryLowMetadata: BatteryLowToastMetadata? = nil,
+        offlineMetadata: OfflineToastMetadata? = nil,
         now: Date = Date(),
         onAction: (@MainActor () -> Void)? = nil
     ) -> PopupToastItem {
@@ -646,6 +728,7 @@ public final class PopupToastCenter {
             controllerMetadata: controllerMetadata,
             syncMetadata: syncMetadata,
             batteryLowMetadata: batteryLowMetadata,
+            offlineMetadata: offlineMetadata,
             isPaused: false,
             remainingDuration: duration,
             resumedAt: now
@@ -706,6 +789,29 @@ public final class PopupToastCenter {
             progress: progress,
             batteryLowMetadata: meta,
             now: now
+        )
+    }
+
+    @discardableResult
+    public func presentOfflineToast(
+        reason: OfflineToastReason = .connection,
+        duration: TimeInterval = SteamNavyPopupSpec.offlineDuration,
+        progress: Double? = nil,
+        now: Date = Date(),
+        onRetry: (@MainActor () -> Void)? = nil
+    ) -> PopupToastItem {
+        let meta = OfflineToastMetadata(reason: reason)
+        return enqueue(
+            kind: .warning,
+            title: meta.title,
+            subtitle: meta.subtitle,
+            actionLabel: meta.actionLabel,
+            isWarning: true,
+            duration: duration,
+            progress: progress,
+            offlineMetadata: meta,
+            now: now,
+            onAction: onRetry
         )
     }
 
@@ -1118,7 +1224,7 @@ public struct SteamNavyPopupCardView: View {
     }
 
     private var glyphColor: Color {
-        if item.controllerMetadata != nil || item.batteryLowMetadata != nil {
+        if item.controllerMetadata != nil || item.batteryLowMetadata != nil || item.offlineMetadata != nil {
             return SteamNavyPopupSpec.primaryInk
         }
         return item.isWarning ? SteamNavyPopupSpec.warningAccent : SteamNavyPopupSpec.primaryInk
@@ -1130,7 +1236,9 @@ public struct SteamNavyPopupCardView: View {
         HStack(spacing: SteamNavyPopupSpec.contentSpacing) {
             ringTimerVessel
 
-            if let batteryLowMeta = item.batteryLowMetadata {
+            if let offlineMeta = item.offlineMetadata {
+                offlineCopyColumn(offlineMeta)
+            } else if let batteryLowMeta = item.batteryLowMetadata {
                 batteryLowCopyColumn(batteryLowMeta)
             } else if let syncMeta = item.syncMetadata {
                 syncCopyColumn(syncMeta)
@@ -1160,6 +1268,22 @@ public struct SteamNavyPopupCardView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title), \(item.subtitle)")
+    }
+
+    private func offlineCopyColumn(_ meta: OfflineToastMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(meta.title)
+                .font(.system(size: SteamNavyPopupSpec.titleFontSize, weight: .semibold))
+                .tracking(SteamNavyPopupSpec.titleTracking)
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .lineLimit(1)
+
+            Text(meta.subtitle)
+                .font(.system(size: SteamNavyPopupSpec.subtitleFontSize, weight: .medium))
+                .foregroundStyle(SteamNavyPopupSpec.progressSubjectInk)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func batteryLowCopyColumn(_ meta: BatteryLowToastMetadata) -> some View {
@@ -1528,7 +1652,9 @@ public struct SteamNavyPopupCardView: View {
                 )
                 .frame(width: 15, height: 15)
         case .warning:
-            if let meta = item.batteryLowMetadata {
+            if item.offlineMetadata != nil {
+                SolidCutCloudIconView(size: SteamNavyPopupSpec.offlineCloudSize)
+            } else if let meta = item.batteryLowMetadata {
                 HardwareControllerIconView(kind: meta.controller, baseWidth: 23.0)
                     .foregroundStyle(SteamNavyPopupSpec.primaryInk)
             } else {
@@ -1542,7 +1668,9 @@ public struct SteamNavyPopupCardView: View {
 
     @ViewBuilder
     private var trailingControl: some View {
-        if let launchMeta = item.launchMetadata {
+        if let offlineMeta = item.offlineMetadata {
+            softRetryCTAButton(label: offlineMeta.actionLabel)
+        } else if let launchMeta = item.launchMetadata {
             coralStopCTAButton(label: launchMeta.actionLabel)
         } else if let progressMeta = item.progressMetadata {
             if progressMeta.isComplete {
@@ -1616,6 +1744,31 @@ public struct SteamNavyPopupCardView: View {
         }
     }
 
+    private func softRetryCTAButton(label: String) -> some View {
+        Button(action: onAction) {
+            Text(label)
+                .font(.system(size: SteamNavyPopupSpec.actionFontSize, weight: .semibold))
+                .foregroundStyle(SteamNavyPopupSpec.primaryInk)
+                .padding(.horizontal, SteamNavyPopupSpec.softRetryCTAHorizontalPadding)
+                .frame(height: SteamNavyPopupSpec.softRetryCTAHeight)
+                .background(
+                    Capsule()
+                        .fill(
+                            isActionHovered
+                                ? SteamNavyPopupSpec.softRetryHoverFill
+                                : SteamNavyPopupSpec.softRetryFill
+                        )
+                )
+        }
+        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
+        .onHover { hovering in
+            guard !isSnapshot else { return }
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isActionHovered = hovering
+            }
+        }
+    }
+
     private func coralStopCTAButton(label: String) -> some View {
         Button(action: onAction) {
             Text(label)
@@ -1664,6 +1817,67 @@ public struct SteamNavyPopupCardView: View {
                 isActionHovered = hovering
             }
         }
+    }
+}
+
+/// Exact 24x24 sculpted cloud silhouette + diagonal knockout slash for Card 06 (`Steam Offline`).
+/// Zero red inside the icon: pure #FFFFFF cloud and slash with transparent destinationOut moat.
+public enum SolidCutCloudGeometry {
+    public static let cloudSVGPath =
+        "M6.6 18.25 H17.6 C19.75 18.25 21.5 16.55 21.5 14.45 C21.5 12.55 20.08 10.98 18.24 10.71 C17.88 7.55 15.22 5.1 11.98 5.1 C9.26 5.1 6.94 6.84 6.08 9.26 C3.96 9.56 2.35 11.38 2.35 13.58 C2.35 16.16 4.25 18.25 6.6 18.25 Z"
+    public static let knockoutSVGPath = "M4.5 4.5 L19.5 19.5"
+    public static let slashSVGPath = "M5.15 5.15 L18.85 18.85"
+    public static let knockoutStrokeWidth: CGFloat = 3.7
+    public static let slashStrokeWidth: CGFloat = 1.75
+
+    public static let cloudPath: Path = SVGPathParser.parse(cloudSVGPath)
+    public static let knockoutPath: Path = SVGPathParser.parse(knockoutSVGPath)
+    public static let slashPath: Path = SVGPathParser.parse(slashSVGPath)
+}
+
+public struct SolidCutCloudIconView: View {
+    public let size: CGFloat
+
+    public init(size: CGFloat = SteamNavyPopupSpec.offlineCloudSize) {
+        self.size = size
+    }
+
+    public var body: some View {
+        Canvas { context, canvasSize in
+            let side = min(canvasSize.width, canvasSize.height)
+            let scale = side / 24.0
+            let dx = (canvasSize.width - side) * 0.5
+            let dy = (canvasSize.height - side) * 0.5
+
+            context.drawLayer { layer in
+                layer.translateBy(x: dx, y: dy)
+                layer.scaleBy(x: scale, y: scale)
+
+                layer.fill(SolidCutCloudGeometry.cloudPath, with: .color(.white))
+
+                layer.blendMode = .destinationOut
+                layer.stroke(
+                    SolidCutCloudGeometry.knockoutPath,
+                    with: .color(.black),
+                    style: StrokeStyle(
+                        lineWidth: SolidCutCloudGeometry.knockoutStrokeWidth,
+                        lineCap: .round
+                    )
+                )
+
+                layer.blendMode = .normal
+                layer.stroke(
+                    SolidCutCloudGeometry.slashPath,
+                    with: .color(.white),
+                    style: StrokeStyle(
+                        lineWidth: SolidCutCloudGeometry.slashStrokeWidth,
+                        lineCap: .round
+                    )
+                )
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
