@@ -1256,26 +1256,24 @@
     <!-- ================================================================ -->
     <div id="sceneOnboarding" class="scene is-live">
 
-      <!-- Floating Flat 5-Eye Iteration Switcher + Live 2x Loupe (top-left) -->
+      <!-- Floating Flat 100%-to-Tick Animation Switcher (Final First-Launch Polish) -->
       <div id="onbDirBar" class="fixed top-4 left-5 z-50 flex flex-wrap items-center gap-1.5">
         <div class="flex items-center p-1 rounded-full glass">
-          <button onclick="selectEyeStyle(0)" id="eyeBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
-            01 Living Lid
+          <button onclick="selectDoneAnim(0)" id="animBtn0" class="dir-pill is-on px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+            01 Ring Draw
           </button>
-          <button onclick="selectEyeStyle(1)" id="eyeBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            02 Solid Fill
+          <button onclick="selectDoneAnim(1)" id="animBtn1" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            02 Inline Swap
           </button>
-          <button onclick="selectEyeStyle(2)" id="eyeBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            03 Aperture
+          <button onclick="selectDoneAnim(2)" id="animBtn2" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            03 Capsule
           </button>
-          <button onclick="selectEyeStyle(3)" id="eyeBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            04 Wire Slash
-          </button>
-          <button onclick="selectEyeStyle(4)" id="eyeBtn4" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
-            05 Tuck Lid
+          <button onclick="selectDoneAnim(3)" id="animBtn3" class="dir-pill px-3 py-1.5 rounded-full text-xs font-medium muted cursor-pointer">
+            04 Mask Wipe
           </button>
         </div>
-        <button id="eyeLoupe" type="button" onmousedown="event.preventDefault()" onclick="togglePassVis('si0Pass')" class="eye-loupe glass cursor-pointer" title="2x live eye preview (click to animate)">
+        <button onclick="previewDoneAnim()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium cursor-pointer" title="Preview 89% -> 100% -> tick -> gone">
+          Test 100%
         </button>
         <button onclick="replayFromWelcome()" class="tactile glass px-3 py-2 rounded-full text-xs font-medium muted cursor-pointer" title="Play full 17s flow from Welcome (R)">
           From Welcome
@@ -2225,8 +2223,8 @@
         if (e.key === "ArrowRight") selectQrPreset((cur + 1) % QR_PRESETS.length);
         if (e.key === "ArrowLeft") selectQrPreset((cur + QR_PRESETS.length - 1) % QR_PRESETS.length);
       } else if (activeStage === 2) {
-        if (e.key === "ArrowRight") selectEyeStyle((activeEyeStyle + 1) % 5);
-        if (e.key === "ArrowLeft") selectEyeStyle((activeEyeStyle + 4) % 5);
+        if (e.key === "ArrowRight") selectDoneAnim((activeDoneAnim + 1) % 4);
+        if (e.key === "ArrowLeft") selectDoneAnim((activeDoneAnim + 3) % 4);
         if (e.key === "r" || e.key === "R") replayFromWelcome();
         if (e.key === "Enter") {
           if (c3CurrentPhase === 0) startParallelSignIn();
@@ -2289,87 +2287,14 @@
     }
 
     // =========================================================================
-    // 5 CONTINUOUS 60FPS PASSWORD EYE ITERATIONS (openT: 0 = hidden, 1 = visible)
+    // LOCKED PASSWORD EYE: 05 TUCK LID (60fps Continuous Resting-Lash Morph)
     // =========================================================================
-    let activeEyeStyle = 0; // 0: Living Lid, 1: Solid Fill, 2: Aperture, 3: Wire Slash, 4: Tuck Lid
-    let eyeOpenVal = 0; // 0 = password hidden (closed/slashed), 1 = password revealed (open)
+    let eyeOpenVal = 0; // 0 = hidden (resting lid + 3 delicate lashes), 1 = visible (open eye)
     let eyeAnimRaf = null;
 
-    function renderEyeSVG(styleIdx, t, size, uid) {
+    function renderTuckLidEye(t, size) {
       const c = Math.max(0, Math.min(1, t));
-      const s = 1 - c; // slash progress: 1 = hidden/slashed, 0 = open
-
-      if (styleIdx === 0) {
-        // 01 LIVING LID: Zero slash! Upper lid gracefully opens from closed sleeping arc into open eye
-        const upperY = 17.6 - 12.0 * c; // 17.6 (closed) -> 5.6 (open)
-        const irisT = Math.max(0, (c - 0.18) / 0.82);
-        const irisR = (2.45 * irisT).toFixed(2);
-        const irisCy = (13.4 - 1.4 * irisT).toFixed(2);
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <path d="M2.6 12Q12 17.6 21.4 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-          <path d="M2.6 12Q12 ${upperY.toFixed(2)} 21.4 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-          ${irisT > 0.02 ? `<circle cx="12" cy="${irisCy}" r="${irisR}" fill="currentColor" opacity="${Math.min(1, irisT * 1.2).toFixed(2)}"/>` : ""}
-        </svg>`;
-      }
-
-      if (styleIdx === 1) {
-        // 02 SOLID FILL: Official Apple eye.fill silhouette with carved pupil + 60fps masked slash
-        const sx2 = (3.6 + 16.8 * s).toFixed(2);
-        const sy2 = (3.6 + 16.8 * s).toFixed(2);
-        const fx2 = (4.1 + 15.8 * s).toFixed(2);
-        const fy2 = (4.1 + 15.8 * s).toFixed(2);
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <defs>
-            <mask id="esolid_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-              <rect width="24" height="24" fill="white"/>
-              <circle cx="12" cy="12" r="3.6" fill="black"/>
-              ${s > 0.02 ? `<line x1="3.6" y1="3.6" x2="${sx2}" y2="${sy2}" stroke="black" stroke-width="4.4" stroke-linecap="round"/>` : ""}
-            </mask>
-            <mask id="esolid_dot_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-              <rect width="24" height="24" fill="white"/>
-              ${s > 0.02 ? `<line x1="3.6" y1="3.6" x2="${sx2}" y2="${sy2}" stroke="black" stroke-width="4.4" stroke-linecap="round"/>` : ""}
-            </mask>
-          </defs>
-          <path mask="url(#esolid_${uid})" d="M2.2 12.28a.85.85 0 0 1 0-.56C4.05 8.05 7.65 5.9 12 5.9s7.95 2.15 9.8 5.82a.85.85 0 0 1 0 .56C19.95 15.95 16.35 18.1 12 18.1s-7.95-2.15-9.8-5.82Z" fill="currentColor"/>
-          <circle cx="12" cy="12" r="${(1.75 * (0.82 + 0.18 * c)).toFixed(2)}" fill="currentColor" mask="url(#esolid_dot_${uid})"/>
-          ${s > 0.02 ? `<line x1="4.1" y1="4.1" x2="${fx2}" y2="${fy2}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>` : ""}
-        </svg>`;
-      }
-
-      if (styleIdx === 2) {
-        // 03 APERTURE: Braun / Leica geometric shutter opening symmetrically with concentric iris ring
-        const dy = 0.2 + 6.1 * c;
-        const ringR = (3.3 * c).toFixed(2);
-        const dotR = (1.15 * Math.max(0.55, c)).toFixed(2);
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <path d="M2.6 12Q12 ${(12 - dy).toFixed(2)} 21.4 12Q12 ${(12 + dy).toFixed(2)} 2.6 12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
-          ${c > 0.14 ? `<circle cx="12" cy="12" r="${ringR}" stroke="currentColor" stroke-width="1.45" opacity="${Math.min(1, c * 1.25).toFixed(2)}"/>` : ""}
-          <circle cx="12" cy="12" r="${dotR}" fill="currentColor" opacity="${(0.35 + 0.65 * c).toFixed(2)}"/>
-        </svg>`;
-      }
-
-      if (styleIdx === 3) {
-        // 04 WIRE SLASH: Crisp SF-Symbols outline eye with live 60fps masked slash draw
-        const sx2 = (3.6 + 16.8 * s).toFixed(2);
-        const sy2 = (3.6 + 16.8 * s).toFixed(2);
-        const fx2 = (4.1 + 15.8 * s).toFixed(2);
-        const fy2 = (4.1 + 15.8 * s).toFixed(2);
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <defs>
-            <mask id="ewire_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-              <rect width="24" height="24" fill="white"/>
-              ${s > 0.02 ? `<line x1="3.6" y1="3.6" x2="${sx2}" y2="${sy2}" stroke="black" stroke-width="4.4" stroke-linecap="round"/>` : ""}
-            </mask>
-          </defs>
-          <g mask="url(#ewire_${uid})">
-            <path d="M2.25 12.28a.8.8 0 0 1 0-.56C4.05 8.1 7.65 6 12 6s7.95 2.1 9.75 5.72a.8.8 0 0 1 0 .56C19.95 15.9 16.35 18 12 18s-7.95-2.1-9.75-5.72Z" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="${(1.85 + 0.45 * c).toFixed(2)}" fill="currentColor"/>
-          </g>
-          ${s > 0.02 ? `<line x1="4.1" y1="4.1" x2="${fx2}" y2="${fy2}" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>` : ""}
-        </svg>`;
-      }
-
-      // 05 TUCK LID: Calm resting curve + 3 ultra-delicate minimal lashes that fan out when closed
+      const s = 1 - c;
       const upperY = 16.6 - 11.1 * c; // 16.6 -> 5.5
       const lowerY = 16.6 + 1.8 * c;  // 16.6 -> 18.4
       const endY = 10.6 + 1.4 * c;    // 10.6 -> 12.0
@@ -2389,9 +2314,7 @@
 
     function paintEyes(t) {
       const btn = document.getElementById("si0Eye");
-      const loupe = document.getElementById("eyeLoupe");
-      if (btn) btn.innerHTML = renderEyeSVG(activeEyeStyle, t, 18, "f");
-      if (loupe) loupe.innerHTML = renderEyeSVG(activeEyeStyle, t, 22, "l");
+      if (btn) btn.innerHTML = renderTuckLidEye(t, 18);
     }
 
     function animateEyeTo(targetT) {
@@ -2402,7 +2325,6 @@
 
       function step(now) {
         const raw = Math.min(1, (now - start) / dur);
-        // Smooth organic cubic-out glide
         const e = 1 - Math.pow(1 - raw, 3);
         eyeOpenVal = from + (targetT - from) * e;
         paintEyes(eyeOpenVal);
@@ -2428,22 +2350,20 @@
       animateEyeTo(willShow ? 1 : 0);
     }
 
-    function selectEyeStyle(idx) {
-      activeEyeStyle = idx;
-      [0, 1, 2, 3, 4].forEach(i => {
-        const btn = document.getElementById("eyeBtn" + i);
+    function selectDoneAnim(idx) {
+      activeDoneAnim = idx;
+      const bgWrap = document.getElementById("c3BgBarWrap");
+      bgWrap.classList.remove("anim-0", "anim-1", "anim-2", "anim-3");
+      bgWrap.classList.add("anim-" + idx);
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById("animBtn" + i);
         btn.classList.toggle("is-on", i === idx);
         btn.classList.toggle("muted", i !== idx);
       });
-      paintEyes(eyeOpenVal);
-      // Play a crisp live open/close toggle demo so you feel the animation immediately!
-      const pass = document.getElementById("si0Pass");
-      const target = eyeOpenVal > 0.5 ? 0 : 1;
-      pass.type = target === 1 ? "text" : "password";
-      animateEyeTo(target);
+      previewDoneAnim();
     }
 
-    // Paint initial eye right on load
+    // Paint initial locked Tuck Lid eye right on load
     paintEyes(0);
 
     function previewDoneAnim() {
