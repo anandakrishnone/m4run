@@ -129,10 +129,27 @@ public struct SteaMetalTheme: Sendable, Equatable {
         isDark ? Color.white.opacity(0.075) : Color(hex: 0x101217).opacity(0.065)
     }
 
+    public var pillSurfaceFill: Color {
+        isDark ? Color.white.opacity(0.055) : Color(hex: 0x101217).opacity(0.045)
+    }
+
+    public var pillSurfaceBorder: Color {
+        isDark ? Color.white.opacity(0.09) : Color(hex: 0x101217).opacity(0.09)
+    }
+
+    public var navThumbFill: Color {
+        isDark ? Color.white.opacity(0.13) : Color(hex: 0x101217).opacity(0.09)
+    }
+
+    public var softActionFill: Color {
+        isDark ? Color.white.opacity(0.085) : Color(hex: 0x101217).opacity(0.065)
+    }
+
     // MARK: - Apple Spring Constants
 
     public enum Motion {
         public static let glide = Animation.spring(response: 0.48, dampingFraction: 0.88, blendDuration: 0)
+        public static let carouselGlide = Animation.spring(response: 0.54, dampingFraction: 0.88, blendDuration: 0)
         public static let expand = Animation.spring(response: 0.40, dampingFraction: 0.90, blendDuration: 0)
         public static let tactile = Animation.spring(response: 0.26, dampingFraction: 0.68, blendDuration: 0)
         public static let assembly = Animation.spring(response: 0.56, dampingFraction: 0.82, blendDuration: 0)
