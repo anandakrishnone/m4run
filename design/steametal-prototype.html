@@ -1014,35 +1014,26 @@
         <div class="relative z-10 w-full h-full max-w-5xl mx-auto px-8 sm:px-14 pt-24 pb-11 flex flex-col justify-between">
 
           <!-- Persistent Top Spatial Brand Anchor (Never jumps across beats) -->
-          <div class="flex items-center justify-between">
+          <div class="flex items-center">
             <button onclick="triggerIconAssembly('c3Icon')" class="tactile flex items-center gap-3.5 cursor-pointer text-left" title="Click to assemble SteaMetal mark">
               <div id="c3Icon" class="w-10 h-10 rounded-full overflow-hidden shrink-0"></div>
               <span class="text-[17px] font-semibold tracking-[-0.02em]">SteaMetal</span>
             </button>
-            <span id="c3TopPhase" class="text-xs font-medium tracking-[0.14em] uppercase muted">01 · Welcome</span>
           </div>
 
           <!-- Center Open Borderless Stage -->
           <div class="relative flex-1 min-h-[380px] flex items-center">
 
             <!-- Beat 0: Masked Typographic Arrival -->
-            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-8">
-              <div class="space-y-4">
-                <h1 class="text-[48px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-4xl">
-                  <span class="line-mask"><span class="line-inner ld1">Your Steam library.</span></span>
-                  <span class="line-mask"><span class="line-inner ld2 muted">Native to Apple Silicon.</span></span>
-                </h1>
-                <p class="k-rise kd3 text-[16px] sm:text-[17px] muted max-w-md leading-relaxed">
-                  Metal graphics, controllers, and Steam setup in one quiet step.
-                </p>
-              </div>
+            <div id="c3Phase0" class="phase-pane is-on flex flex-col justify-center space-y-9">
+              <h1 class="text-[48px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98] max-w-4xl">
+                <span class="line-mask"><span class="line-inner ld1">Your Steam library.</span></span>
+                <span class="line-mask"><span class="line-inner ld2 muted">Native to Apple Silicon.</span></span>
+              </h1>
 
-              <div class="k-rise kd4 flex flex-wrap items-center gap-3 pt-1">
-                <button onclick="startClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer inline-flex items-center gap-2">
-                  <span>Continue</span>
-                  <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+              <div class="k-rise kd3 flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="startClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-[15px] font-semibold cursor-pointer">
+                  Continue
                 </button>
                 <button onclick="enterHome()" class="tactile btn-chev flat-ghost px-5 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
                   <span>Skip</span>
@@ -1110,11 +1101,8 @@
 
                 <!-- QR Mode Actions -->
                 <div id="c3QrControls" class="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button onclick="completeClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
-                    <span>Continue</span>
-                    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                  <button onclick="completeClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-sm font-semibold cursor-pointer">
+                    Continue
                   </button>
                   <button onclick="toggleC3AuthMode(true)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
                     <span>Use password</span>
@@ -1137,11 +1125,8 @@
                     <input type="password" placeholder="Password" class="sp-input" autocomplete="off" />
                   </div>
                   <div class="flex flex-wrap items-center gap-2.5 pt-2">
-                    <button onclick="completeClean3()" class="tactile btn-chev cta-solid pl-7 pr-6 py-3.5 rounded-full text-sm font-semibold cursor-pointer inline-flex items-center gap-2">
-                      <span>Sign in</span>
-                      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
+                    <button onclick="completeClean3()" class="tactile cta-solid px-8 py-3.5 rounded-full text-sm font-semibold cursor-pointer">
+                      Sign in
                     </button>
                     <button onclick="toggleC3AuthMode(false)" class="tactile btn-chev flat-secondary pl-5 pr-4 py-3.5 rounded-full text-sm font-medium cursor-pointer inline-flex items-center gap-1.5">
                       <span>Use QR code</span>
@@ -1181,15 +1166,12 @@
           </div>
 
           <!-- Persistent Bottom Spatial Rail (Pure Flat Hairlines, Zero Dots) -->
-          <div class="flex items-center justify-between pt-6">
+          <div class="flex items-center pt-6">
             <div class="flex items-center gap-2.5">
               <button onclick="jumpC3Phase(0)" id="c3Seg0" class="sp-seg is-current" aria-label="Welcome"></button>
               <button onclick="jumpC3Phase(1)" id="c3Seg1" class="sp-seg" aria-label="Setup"></button>
               <button onclick="jumpC3Phase(2)" id="c3Seg2" class="sp-seg" aria-label="Steam"></button>
             </div>
-            <button id="c3RailHint" onclick="advanceC3()" class="tactile btn-chev text-xs font-medium muted inline-flex items-center gap-1 cursor-pointer">
-              <span>Apple Silicon · macOS</span>
-            </button>
           </div>
 
         </div>
@@ -1766,12 +1748,9 @@
     }
 
     // Direction 04: Enhanced Spatial Type (Dieter Rams / Pure Flat Architecture)
-    const C3_LABELS = ["01 · Welcome", "02 · Setup", "03 · Steam", "Ready"];
-
     function setClean3Phase(p) {
       c3CurrentPhase = p;
       [0, 1, 2, 3].forEach(i => document.getElementById("c3Phase" + i).classList.toggle("is-on", i === p));
-      document.getElementById("c3TopPhase").textContent = C3_LABELS[p] || "";
       [0, 1, 2].forEach(i => {
         const seg = document.getElementById("c3Seg" + i);
         seg.classList.toggle("is-current", i === Math.min(p, 2));
