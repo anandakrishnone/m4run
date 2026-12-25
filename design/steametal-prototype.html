@@ -1770,31 +1770,30 @@
     <!-- ================================================================ -->
     <div id="sceneHome" class="scene is-live">
 
-      <!-- Home Element 03c: Controller Icon Iterations Inside Locked Icon Circle (keys 1-6) -->
+      <!-- Home Element 03c: SNES Dogbone Controller SVG Studies Inside Locked Icon Circle (keys 1-5) -->
       <div class="fixed top-4 left-5 z-50 flex flex-col items-start gap-2">
         <div class="glass p-1 rounded-full flex flex-wrap items-center gap-0.5 text-xs font-medium">
-          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">Apple Solid</button>
-          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">DualSense</button>
-          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Xbox</button>
-          <button id="hDirBtn3" onclick="selectHomeDir(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Two-Tone</button>
-          <button id="hDirBtn4" onclick="selectHomeDir(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Braun Pill</button>
-          <button id="hDirBtn5" onclick="selectHomeDir(5)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">Sculpted Line</button>
+          <button id="hDirBtn0" onclick="selectHomeDir(0)" class="pill-toggle is-on px-2.5 py-1.5 rounded-full cursor-pointer">SNES Classic</button>
+          <button id="hDirBtn1" onclick="selectHomeDir(1)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">SNES Pure</button>
+          <button id="hDirBtn2" onclick="selectHomeDir(2)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">SNES Two-Tone</button>
+          <button id="hDirBtn3" onclick="selectHomeDir(3)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">SNES Line</button>
+          <button id="hDirBtn4" onclick="selectHomeDir(4)" class="pill-toggle muted px-2.5 py-1.5 rounded-full cursor-pointer">SNES Tilted</button>
         </div>
 
-        <!-- Quiet Macro Detail Preview + Live Zoomer for Active Controller Icon inside 36px Icon Circle -->
+        <!-- Quiet Macro Detail Preview + Full-Range Live Zoomer for SNES Controller Icon -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="glass px-3 py-1.5 rounded-full flex items-center gap-3">
             <div id="ctrlMacroIcon" class="home-pill-surface w-11 h-11 rounded-full flex items-center justify-center shrink-0 overflow-hidden"></div>
             <div class="pr-1.5 leading-tight">
-              <p id="ctrlMacroTitle" class="text-xs font-semibold">Apple Solid</p>
-              <p id="ctrlMacroNote" class="text-[11px] muted">Filled ergonomic shell with crisp cutouts</p>
+              <p id="ctrlMacroTitle" class="text-xs font-semibold">SNES Classic</p>
+              <p id="ctrlMacroNote" class="text-[11px] muted">Exact dogbone shell, D-pad, Select/Start pills & 4-button diamond</p>
             </div>
           </div>
 
           <div class="glass px-3.5 py-2 rounded-full flex items-center gap-2.5">
             <span class="text-xs font-medium muted">Zoom</span>
-            <input id="ctrlZoomSlider" type="range" min="0.85" max="1.60" step="0.01" value="1.18" oninput="setCtrlZoom(parseFloat(this.value))" class="w-28 accent-white cursor-pointer" />
-            <span id="ctrlZoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.18x</span>
+            <input id="ctrlZoomSlider" type="range" min="1.00" max="2.20" step="0.01" value="1.56" oninput="setCtrlZoom(parseFloat(this.value))" class="w-28 accent-white cursor-pointer" />
+            <span id="ctrlZoomReadout" class="text-xs font-semibold tabular-nums w-10 text-right">1.56x</span>
           </div>
         </div>
       </div>
@@ -2088,8 +2087,8 @@
     let thugalRafId = null;
     let shakeRafId = null;
     let c3CurrentPhase = 0; // 0: Welcome, 2: Unified Sign In, 2.5: Locked Spatial Catch-Up, 3: Connected
-    let activeHomeDir = 0; // Home Element 03c Controller Icon inside Locked Icon Circle (0..5)
-    let ctrlIconZoom = 1.18;
+    let activeHomeDir = 0; // Home Element 03c SNES Dogbone Controller SVG Studies (0..4)
+    let ctrlIconZoom = 1.56;
     let heroInfoOpen = false;
     let ctrlPopoverOpen = false;
     let ctrlSwapped = false;
@@ -2747,7 +2746,6 @@
         if (e.key === "3") selectHomeDir(2);
         if (e.key === "4") selectHomeDir(3);
         if (e.key === "5") selectHomeDir(4);
-        if (e.key === "6") selectHomeDir(5);
         if (e.key === "i" || e.key === "I") toggleHeroInfo();
         if (e.key === "c" || e.key === "C") toggleControllerPanel();
         if (!homeBrowseOpen) {
@@ -3475,94 +3473,100 @@
       document.getElementById("heroInfoBtn")?.classList.toggle("is-on", heroInfoOpen);
     }
 
+    const SNES_SHELL_PATH = "M6.3 7.1H17.7A5.1 5.1 0 1 1 14.3 16.0C13.4 15.1 12.9 14.8 12.0 14.8C11.1 14.8 10.6 15.1 9.7 16.0A5.1 5.1 0 1 1 6.3 7.1Z";
+
     const CTRL_ICONS = [
       {
-        name: "Apple Solid",
-        note: "Filled ergonomic shell with crisp negative-space cutouts",
+        name: "SNES Classic",
+        note: "Solid dogbone silhouette with D-pad, Select/Start pills & 4-button diamond",
         render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
           <defs>
             <mask id="cm_${uid}">
               <rect width="24" height="24" fill="white"/>
-              <rect x="6.55" y="9.1" width="1.5" height="4.2" rx="0.75" fill="black"/>
-              <rect x="5.2" y="10.45" width="4.2" height="1.5" rx="0.75" fill="black"/>
-              <circle cx="17.3" cy="10.1" r="1.05" fill="black"/>
-              <circle cx="15.1" cy="12.2" r="1.05" fill="black"/>
+              <rect x="5.5" y="9.7" width="1.6" height="5.0" rx="0.55" fill="black"/>
+              <rect x="3.8" y="11.4" width="5.0" height="1.6" rx="0.55" fill="black"/>
+              <rect x="9.6" y="12.15" width="2.0" height="0.86" rx="0.43" fill="black" transform="rotate(-32 10.6 12.58)"/>
+              <rect x="12.15" y="12.15" width="2.0" height="0.86" rx="0.43" fill="black" transform="rotate(-32 13.15 12.58)"/>
+              <circle cx="17.7" cy="10.2" r="0.9" fill="black"/>
+              <circle cx="19.7" cy="12.2" r="0.9" fill="black"/>
+              <circle cx="17.7" cy="14.2" r="0.9" fill="black"/>
+              <circle cx="15.7" cy="12.2" r="0.9" fill="black"/>
             </mask>
           </defs>
-          <path mask="url(#cm_${uid})" fill="currentColor" d="M7.1 6.9C8.6 6.9 9.7 7.5 12 7.5C14.3 7.5 15.4 6.9 16.9 6.9C19.6 6.9 21.3 9.0 21.8 12.6L22.2 15.5C22.4 17.3 21.1 18.8 19.3 18.8C18.1 18.8 17.1 18.1 16.5 17.0L15.4 15.0C15.0 14.3 14.4 14.1 13.6 14.1H10.4C9.6 14.1 9.0 14.3 8.6 15.0L7.5 17.0C6.9 18.1 5.9 18.8 4.7 18.8C2.9 18.8 1.6 17.3 1.8 15.5L2.2 12.6C2.7 9.0 4.4 6.9 7.1 6.9Z"/>
+          <path mask="url(#cm_${uid})" fill="currentColor" d="${SNES_SHELL_PATH}"/>
         </svg>`
       },
       {
-        name: "DualSense",
-        note: "Sculpted winged grips with recessed center touchpad slit",
+        name: "SNES Pure",
+        note: "Cleanest at small scale: bold D-pad and 4-button diamond only",
         render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
           <defs>
             <mask id="cm_${uid}">
               <rect width="24" height="24" fill="white"/>
-              <path d="M9.1 6.8L9.7 11.1H14.3L14.9 6.8" stroke="black" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
-              <rect x="6.05" y="9.1" width="1.3" height="3.6" rx="0.65" fill="black"/>
-              <rect x="4.9" y="10.25" width="3.6" height="1.3" rx="0.65" fill="black"/>
-              <circle cx="17.8" cy="10.0" r="0.92" fill="black"/>
-              <circle cx="16.1" cy="11.7" r="0.92" fill="black"/>
+              <rect x="5.45" y="9.6" width="1.7" height="5.2" rx="0.6" fill="black"/>
+              <rect x="3.7" y="11.35" width="5.2" height="1.7" rx="0.6" fill="black"/>
+              <circle cx="17.7" cy="10.1" r="0.96" fill="black"/>
+              <circle cx="19.8" cy="12.2" r="0.96" fill="black"/>
+              <circle cx="17.7" cy="14.3" r="0.96" fill="black"/>
+              <circle cx="15.6" cy="12.2" r="0.96" fill="black"/>
             </mask>
           </defs>
-          <path mask="url(#cm_${uid})" fill="currentColor" d="M6.4 6.6H8.8L9.5 7.4H14.5L15.2 6.6H17.6C19.9 6.6 21.4 8.6 21.9 12.3L22.4 16.3C22.6 17.9 21.5 19.1 20.1 19.1C19.1 19.1 18.3 18.5 17.8 17.6L16.0 14.3H8.0L6.2 17.6C5.7 18.5 4.9 19.1 3.9 19.1C2.5 19.1 1.4 17.9 1.6 16.3L2.1 12.3C2.6 8.6 4.1 6.6 6.4 6.6Z"/>
+          <path mask="url(#cm_${uid})" fill="currentColor" d="${SNES_SHELL_PATH}"/>
         </svg>`
       },
       {
-        name: "Xbox",
-        note: "Full-palm ergonomic shell with nexus dot and offset stick",
+        name: "SNES Two-Tone",
+        note: "Layered dogbone body, recessed right button disc & bright solid controls",
+        render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.15" d="${SNES_SHELL_PATH}"/>
+          <circle cx="17.7" cy="12.2" r="3.65" fill="currentColor" fill-opacity="0.22"/>
+          <rect x="5.5" y="9.7" width="1.6" height="5.0" rx="0.55" fill="currentColor"/>
+          <rect x="3.8" y="11.4" width="5.0" height="1.6" rx="0.55" fill="currentColor"/>
+          <rect x="9.65" y="12.2" width="1.95" height="0.82" rx="0.41" fill="currentColor" opacity="0.72" transform="rotate(-32 10.62 12.61)"/>
+          <rect x="12.15" y="12.2" width="1.95" height="0.82" rx="0.41" fill="currentColor" opacity="0.72" transform="rotate(-32 13.12 12.61)"/>
+          <circle cx="17.7" cy="10.25" r="0.88" fill="currentColor"/>
+          <circle cx="19.65" cy="12.2" r="0.88" fill="currentColor"/>
+          <circle cx="17.7" cy="14.15" r="0.88" fill="currentColor"/>
+          <circle cx="15.75" cy="12.2" r="0.88" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        name: "SNES Line",
+        note: "Architectural contoured SNES outline with crisp solid controls",
+        render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="${SNES_SHELL_PATH}"/>
+          <rect x="5.55" y="9.9" width="1.5" height="4.6" rx="0.5" fill="currentColor"/>
+          <rect x="4.0" y="11.45" width="4.6" height="1.5" rx="0.5" fill="currentColor"/>
+          <rect x="9.7" y="12.2" width="1.8" height="0.78" rx="0.39" fill="currentColor" opacity="0.78" transform="rotate(-32 10.6 12.59)"/>
+          <rect x="12.15" y="12.2" width="1.8" height="0.78" rx="0.39" fill="currentColor" opacity="0.78" transform="rotate(-32 13.05 12.59)"/>
+          <circle cx="17.7" cy="10.4" r="0.82" fill="currentColor"/>
+          <circle cx="19.5" cy="12.2" r="0.82" fill="currentColor"/>
+          <circle cx="17.7" cy="14.0" r="0.82" fill="currentColor"/>
+          <circle cx="15.9" cy="12.2" r="0.82" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        name: "SNES Tilted",
+        note: "Classic -14 deg SNES silhouette angled dynamically inside the circle",
         render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
           <defs>
             <mask id="cm_${uid}">
               <rect width="24" height="24" fill="white"/>
-              <circle cx="12" cy="9.2" r="1.05" fill="black"/>
-              <circle cx="7.1" cy="10.8" r="2.0" fill="black"/>
-              <circle cx="7.1" cy="10.8" r="0.95" fill="white"/>
-              <circle cx="16.8" cy="9.4" r="0.72" fill="black"/>
-              <circle cx="18.2" cy="10.8" r="0.72" fill="black"/>
-              <circle cx="16.8" cy="12.2" r="0.72" fill="black"/>
-              <circle cx="15.4" cy="10.8" r="0.72" fill="black"/>
+              <g transform="rotate(-14 12 12.2)">
+                <rect x="5.5" y="9.7" width="1.6" height="5.0" rx="0.55" fill="black"/>
+                <rect x="3.8" y="11.4" width="5.0" height="1.6" rx="0.55" fill="black"/>
+                <rect x="9.6" y="12.15" width="2.0" height="0.86" rx="0.43" fill="black" transform="rotate(-32 10.6 12.58)"/>
+                <rect x="12.15" y="12.15" width="2.0" height="0.86" rx="0.43" fill="black" transform="rotate(-32 13.15 12.58)"/>
+                <circle cx="17.7" cy="10.2" r="0.9" fill="black"/>
+                <circle cx="19.7" cy="12.2" r="0.9" fill="black"/>
+                <circle cx="17.7" cy="14.2" r="0.9" fill="black"/>
+                <circle cx="15.7" cy="12.2" r="0.9" fill="black"/>
+              </g>
             </mask>
           </defs>
-          <path mask="url(#cm_${uid})" fill="currentColor" d="M7.5 6.4C9.2 6.4 10.1 7.1 12 7.1C13.9 7.1 14.8 6.4 16.5 6.4C19.5 6.4 21.4 8.8 21.8 12.6L22.1 15.8C22.3 17.7 20.9 19.1 19.0 19.1C17.8 19.1 16.8 18.4 16.1 17.2L15.0 15.3C14.5 14.6 13.9 14.4 13.1 14.4H10.9C10.1 14.4 9.5 14.6 9.0 15.3L7.9 17.2C7.2 18.4 6.2 19.1 5.0 19.1C3.1 19.1 1.7 17.7 1.9 15.8L2.2 12.6C2.6 8.8 4.5 6.4 7.5 6.4Z"/>
-        </svg>`
-      },
-      {
-        name: "Two-Tone",
-        note: "Translucent shell with bright floating controls matching logo",
-        render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <path fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.62" stroke-width="1.35" stroke-linejoin="round" d="M7.1 7.0C8.6 7.0 9.7 7.6 12 7.6C14.3 7.6 15.4 7.0 16.9 7.0C19.5 7.0 21.1 9.0 21.6 12.5L22.0 15.4C22.2 17.1 20.9 18.5 19.2 18.5C18.0 18.5 17.1 17.8 16.5 16.8L15.4 14.9C15.0 14.3 14.4 14.1 13.6 14.1H10.4C9.6 14.1 9.0 14.3 8.6 14.9L7.5 16.8C6.9 17.8 6.0 18.5 4.8 18.5C3.1 18.5 1.8 17.1 2.0 15.4L2.4 12.5C2.9 9.0 4.5 7.0 7.1 7.0Z"/>
-          <path d="M7.4 9.4V13.0M5.6 11.2H9.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-          <circle cx="17.2" cy="10.2" r="1.0" fill="currentColor"/>
-          <circle cx="15.2" cy="12.1" r="1.0" fill="currentColor"/>
-        </svg>`
-      },
-      {
-        name: "Braun Pill",
-        note: "Dieter Rams stadium capsule with shoulder triggers",
-        render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <defs>
-            <mask id="cm_${uid}">
-              <rect width="24" height="24" fill="white"/>
-              <rect x="6.5" y="9.8" width="1.5" height="4.4" rx="0.75" fill="black"/>
-              <rect x="5.05" y="11.25" width="4.4" height="1.5" rx="0.75" fill="black"/>
-              <circle cx="17.5" cy="11.1" r="1.1" fill="black"/>
-              <circle cx="15.1" cy="13.0" r="1.1" fill="black"/>
-            </mask>
-          </defs>
-          <path d="M5.6 6.2H9.0M15.0 6.2H18.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
-          <rect x="2.0" y="7.5" width="20.0" height="9.2" rx="4.6" fill="currentColor" mask="url(#cm_${uid})"/>
-        </svg>`
-      },
-      {
-        name: "Sculpted Line",
-        note: "Precision contoured stroke with solid thumb domes",
-        render: (uid, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-          <path d="M7.2 7.2C8.8 7.2 9.8 7.8 12 7.8C14.2 7.8 15.2 7.2 16.8 7.2C19.3 7.2 20.9 9.1 21.4 12.5L21.8 15.3C22.0 17.0 20.8 18.4 19.1 18.4C17.9 18.4 17.0 17.7 16.4 16.7L15.3 14.9C14.9 14.3 14.3 14.1 13.5 14.1H10.5C9.7 14.1 9.1 14.3 8.7 14.9L7.6 16.7C7.0 17.7 6.1 18.4 4.9 18.4C3.2 18.4 2.0 17.0 2.2 15.3L2.6 12.5C3.1 9.1 4.7 7.2 7.2 7.2Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
-          <path d="M7.6 9.7V12.9M6.0 11.3H9.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
-          <circle cx="17.0" cy="10.4" r="1.05" fill="currentColor"/>
-          <circle cx="15.0" cy="12.2" r="1.05" fill="currentColor"/>
+          <g transform="rotate(-14 12 12.2)">
+            <path mask="url(#cm_${uid})" fill="currentColor" d="${SNES_SHELL_PATH}"/>
+          </g>
         </svg>`
       }
     ];
@@ -3635,7 +3639,7 @@
 
     function selectHomeDir(idx) {
       activeHomeDir = idx;
-      [0, 1, 2, 3, 4, 5].forEach(i => {
+      [0, 1, 2, 3, 4].forEach(i => {
         const on = i === idx;
         const btn = document.getElementById("hDirBtn" + i);
         if (btn) {
