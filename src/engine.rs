@@ -70,7 +70,7 @@ impl RuntimePaths {
         let root = home.join(".m4run");
 
         let wine_raw_root = root.join("engines/wine-raw/Wine Staging.app/Contents/Resources/wine");
-        let wine_dxmt_root = root.join("engines/wine-cx24/wswine.bundle");
+        let wine_dxmt_root = root.join("engines/wine-sk10/wswine.bundle");
         let wine_cx_frameworks =
             root.join("engines/wine-cx-fw/Template-1.0.31.app/Contents/Frameworks");
         let gptk3_root =
@@ -589,6 +589,43 @@ pub fn init_prefix(paths: &RuntimePaths, mode: RunMode) -> Result<(), String> {
             "REG_SZ",
             "/d",
             "",
+            "/f",
+        ],
+        // Native macOS SDL/XInput controller mapping for Xbox & PlayStation controllers
+        &[
+            "reg",
+            "add",
+            "HKLM\\System\\CurrentControlSet\\Services\\winebus",
+            "/v",
+            "Enable SDL",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ],
+        &[
+            "reg",
+            "add",
+            "HKLM\\System\\CurrentControlSet\\Services\\winebus",
+            "/v",
+            "Map Controllers",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ],
+        &[
+            "reg",
+            "add",
+            "HKLM\\System\\CurrentControlSet\\Services\\winebus",
+            "/v",
+            "DisableHidraw",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "0",
             "/f",
         ],
     ];
