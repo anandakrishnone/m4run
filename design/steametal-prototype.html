@@ -2821,7 +2821,7 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- SCENE 5: POPUP CARD STUDIO (Card 07: Launch Failed - 2 of 3)     -->
+    <!-- SCENE 5: POPUP CARD STUDIO (Card 08: Sign in Again - Final Card) -->
     <!-- ================================================================ -->
     <div id="scenePopups" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-9 gap-8">
@@ -2831,46 +2831,43 @@
           <div id="popStudioTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
           <div class="flex items-baseline gap-2.5">
             <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
-            <span class="text-xs muted">Popup Studio · Card 07: Launch Failed (2 of 3 Error Cards)</span>
+            <span class="text-xs muted">Popup Studio · Card 08: Sign in Again (3 of 3 Error Cards · Final)</span>
           </div>
         </div>
 
         <!-- Centerpiece Full-Clarity Inspection Stage -->
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 my-auto py-2">
 
-          <!-- Left 6 cols: Magnified Hero Card + Failure Copy & Action Controls -->
+          <!-- Left 6 cols: Magnified Hero Card + Session Controls -->
           <div class="lg:col-span-6 flex flex-col items-center gap-5">
             <div class="w-full min-h-[168px] flex items-center justify-center px-2">
               <div id="popStudioHeroMount" class="pop-studio-zoom hero-icon-swap"></div>
             </div>
 
-            <!-- Interactive Reason + Test Slide-In -->
+            <!-- Interactive Copy Mode + Test Slide-In -->
             <div class="flex flex-wrap items-center justify-center gap-2">
               <div class="glass p-1 rounded-full flex items-center gap-0.5 text-xs font-medium">
-                <button id="psFailCopy-0" onclick="setFailCopyMode(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Couldn't launch</button>
-                <button id="psFailCopy-1" onclick="setFailCopyMode(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Closed unexpectedly</button>
+                <button id="psSessCopy-0" onclick="setSessCopyMode(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Session expired</button>
+                <button id="psSessCopy-1" onclick="setSessCopyMode(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Confirm in Steam</button>
               </div>
               <button onclick="testPopStudioSlideIn()" class="tactile glass px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer" title="Fire live bottom-right slide-in (Space)">
                 Test Slide-In
               </button>
             </div>
 
-            <!-- Game Artwork + Retry Button Style Switchers -->
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <div id="psFailGamePicker" class="glass p-1 rounded-full flex flex-wrap items-center justify-center gap-0.5 text-[11px] font-medium"></div>
-              <div class="glass p-1 rounded-full flex items-center gap-0.5 text-[11px] font-medium">
-                <button id="psFailBtn-0" onclick="setFailBtnMode(0)" class="pill-toggle is-on px-2.5 py-1 rounded-full cursor-pointer">Soft Retry</button>
-                <button id="psFailBtn-1" onclick="setFailBtnMode(1)" class="pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">Solid Retry</button>
-                <button id="psFailBtn-2" onclick="setFailBtnMode(2)" class="pill-toggle muted px-2.5 py-1 rounded-full cursor-pointer">Coral Retry</button>
-              </div>
+            <!-- Right-Side Sign in CTA Style Switcher -->
+            <div class="glass p-1 rounded-full flex items-center gap-0.5 text-[11px] font-medium">
+              <button id="psSessBtn-0" onclick="setSessBtnMode(0)" class="pill-toggle is-on px-3 py-1 rounded-full cursor-pointer">Solid Sign in</button>
+              <button id="psSessBtn-1" onclick="setSessBtnMode(1)" class="pill-toggle muted px-3 py-1 rounded-full cursor-pointer">Soft Sign in</button>
+              <button id="psSessBtn-2" onclick="setSessBtnMode(2)" class="pill-toggle muted px-3 py-1 rounded-full cursor-pointer">Coral Sign in</button>
             </div>
           </div>
 
           <!-- Right 6 cols: Variant Title, Craft Notes, Exact 1:1 Size & Preview in Home -->
           <div class="lg:col-span-6 space-y-6">
             <div class="space-y-2.5">
-              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Steam Navy (#162A45) + Coral Ring</p>
-              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Art Coral Ring</h1>
+              <p id="popStudioIndex" class="text-xs font-medium uppercase tracking-[0.16em] muted">Variant 01 of 06 · Pure White Icon + Coral Ring</p>
+              <h1 id="popStudioTitle" class="text-[38px] sm:text-[44px] font-semibold tracking-[-0.032em] leading-[1.06]">Steam Coral</h1>
               <p id="popStudioDesc" class="text-[15px] muted leading-relaxed max-w-lg"></p>
             </div>
 
@@ -2991,16 +2988,15 @@
     let ctrlMapping = "XInput";
     let ctrlDeadzone = 8;
     let libCount = 12; // All Home count states locked: 0 (Crosshair + Satin Ribbon + Orbit Ring), 1/2/3/12
-    let activePopupCard = 6; // Cards 01..06 LOCKED (Card 06 = Solid Cut + Soft Retry); iterating Card 07 Launch Failed
+    let activePopupCard = 7; // Cards 01..07 LOCKED (Card 07 = Art Coral Ring + Soft Retry); iterating final Card 08 Sign in Again
     let activeCtrlPopVar = 0; // Locked Card 01 controller demo index
     let activeCtrlSepVar = 4; // LOCKED Card 01 separator: 05 Beside Title
     let popStudioConn = "Bluetooth"; // Bluetooth | USB-C
     let popStudioBatt = 84; // Live proportional battery % (Bluetooth only)
     let activeProgTask = 0; // Locked Card 02 demo task
-    let activeFailVar = 0; // Card 07 Launch Failed Studio variation 0..5
-    let activeFailGame = 0; // 0: It Takes Two, 1: Hollow Knight, 2: Hades II, 3: Ori
-    let failCopyMode = 0; // 0: "Couldn't launch", 1: "Closed unexpectedly"
-    let failBtnMode = 0; // 0: Soft Retry, 1: Solid Retry, 2: Coral Retry
+    let activeSessVar = 0; // Card 08 Sign in Again Studio variation 0..5
+    let sessCopyMode = 0; // 0: "Your Steam session expired", 1: "Confirm in Steam app"
+    let sessBtnMode = 0; // 0: Solid Sign in, 1: Soft Sign in, 2: Coral Sign in
     let popAllPinned = false;
     let popSeq = 0;
     let emptySyncTimer = null;
@@ -3692,14 +3688,14 @@
         if (e.key === "5") selectCtrlIcon(4);
         if (e.key === "6") selectCtrlIcon(5);
       } else if (activeStage === 5) {
-        if (e.key === "ArrowRight") selectFailVar((activeFailVar + 1) % 6);
-        if (e.key === "ArrowLeft") selectFailVar((activeFailVar + 5) % 6);
-        if (e.key === "1") selectFailVar(0);
-        if (e.key === "2") selectFailVar(1);
-        if (e.key === "3") selectFailVar(2);
-        if (e.key === "4") selectFailVar(3);
-        if (e.key === "5") selectFailVar(4);
-        if (e.key === "6") selectFailVar(5);
+        if (e.key === "ArrowRight") selectSessVar((activeSessVar + 1) % 6);
+        if (e.key === "ArrowLeft") selectSessVar((activeSessVar + 5) % 6);
+        if (e.key === "1") selectSessVar(0);
+        if (e.key === "2") selectSessVar(1);
+        if (e.key === "3") selectSessVar(2);
+        if (e.key === "4") selectSessVar(3);
+        if (e.key === "5") selectSessVar(4);
+        if (e.key === "6") selectSessVar(5);
         if (e.key === " " || e.key === "t" || e.key === "T") {
           e.preventDefault();
           testPopStudioSlideIn();
@@ -4738,171 +4734,152 @@
     }
 
     // =========================================================================
-    // POPUP STUDIO CARD 07: LAUNCH FAILED (Dedicated 2 of 3 Error Cards)
+    // LOCKED POPUP CARD 07: LAUNCH FAILED (Art Coral Ring + Soft Retry)
     // =========================================================================
-    const FAIL_GAMES = [
-      { title: "It Takes Two", short: "It Takes Two", art: ART_1426210 },
-      { title: "Hollow Knight", short: "Hollow Knight", art: ART_HOLLOW },
-      { title: "Hades II", short: "Hades II", art: ART_HADES2 },
-      { title: "Ori and the Will of the Wisps", short: "Ori", art: ART_894020 }
-    ];
-
-    const FAIL_COPIES = ["Couldn't launch", "Closed unexpectedly"];
-
-    const FAIL_POP_VARS = [
-      {
-        id: "art-coral-ring",
-        index: "01",
-        name: "Art Coral Ring",
-        short: "Art Coral Ring",
-        desc: "Crisp circular game cover art framed solely by the coral Ring Timer (matching Card 02, Card 03, and Card 05 restraint) with clean retry recovery."
-      },
-      {
-        id: "dimmed-alert",
-        index: "02",
-        name: "Dimmed Alert",
-        short: "Dimmed Alert",
-        desc: "Gently dims the circular game cover art under a crisp pure white exclamation mark inside the coral ring, echoing Card 02's dimmed completion art."
-      },
-      {
-        id: "play-cut",
-        index: "03",
-        name: "Play Cut",
-        short: "Play Cut",
-        desc: "Sculpted pure white Play triangle bisected by a Steam Navy knockout channel and pure white slash, mirroring our locked Solid Cut cloud."
-      },
-      {
-        id: "dim-slash",
-        index: "04",
-        name: "Dimmed Cut",
-        short: "Dimmed Cut",
-        desc: "Circular game cover art dimmed cleanly behind a pure white diagonal slash inside the coral ring, combining game recognition with an instant stopped cue."
-      },
-      {
-        id: "retry-tune",
-        index: "05",
-        name: "Retry + Tune",
-        short: "Retry + Tune",
-        desc: "Pairs a quiet circular Tune icon button beside Soft Retry so you can switch graphics backend (DXMT / D3DMetal) in one click after a crash."
-      },
-      {
-        id: "quiet-dismiss",
-        index: "06",
-        name: "Quiet Dismiss",
-        short: "Quiet Dismiss",
-        desc: "Pure non-intrusive crash notice: circular cover art in the coral Ring Timer, game title, failure reason, and quiet dismiss cross."
-      }
-    ];
-
-    function renderPlayCutSVG(size = 21) {
-      const cut = "var(--pop-cut,#162a45)";
-      const tri = "M8.4 5.45C7.45 4.88 6.25 5.56 6.25 6.67V17.33C6.25 18.44 7.45 19.12 8.4 18.55L17.35 13.22C18.28 12.66 18.28 11.34 17.35 10.78L8.4 5.45Z";
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="${tri}" fill="#ffffff"/>
-        <path d="M4.6 4.6L19.4 19.4" stroke="${cut}" stroke-width="3.7" stroke-linecap="round"/>
-        <path d="M5.2 5.2L18.8 18.8" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function renderWhiteBangSVG(size = 15) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 6.8V13.4" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round"/>
-        <circle cx="12" cy="17.2" r="1.35" fill="#ffffff"/>
-      </svg>`;
-    }
-
-    function renderTuneCircleBtn() {
-      return `<button class="pop-tune-btn pop-stop-circle" aria-label="Tune game settings" title="Tune settings"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg></button>`;
-    }
-
-    function renderFailRetryBtn(btnMode) {
-      if (btnMode === 1) return `<button class="pop-act pop-act-solid">Retry</button>`;
-      if (btnMode === 2) return `<button class="pop-act pop-act-coral">Retry</button>`;
-      return `<button class="pop-act">Retry</button>`;
-    }
-
-    function buildFailCardInnerHTML(varIdx, gameIdx, subCopy, durationMs = 5200, btnMode = failBtnMode) {
-      const g = FAIL_GAMES[gameIdx] || FAIL_GAMES[0];
-      const closeBtn = `<button class="pop-close" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>`;
-
-      const coralRingWrap = (core) => `
+    function buildLockedLaunchFailedCardInnerHTML(title, art, subCopy = "Couldn't launch", durationMs = 5200) {
+      return `
         <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
             <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
             <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="stroke:#f26d78;animation-duration:${durationMs}ms"/>
           </svg>
-          <span class="flex items-center justify-center">${core}</span>
-        </span>`;
-
-      const fullArtCore = `<span class="w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover"/></span>`;
-
-      if (varIdx === 0) {
-        // 01 Art Coral Ring
-        return `
-          ${coralRingWrap(fullArtCore)}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
-          </div>
-          ${renderFailRetryBtn(btnMode)}`;
-      }
-      if (varIdx === 1) {
-        // 02 Dimmed Alert (dimmed art + crisp pure white !)
-        const core = `<span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover opacity-35"/><span class="absolute inset-0 flex items-center justify-center">${renderWhiteBangSVG(15)}</span></span>`;
-        return `
-          ${coralRingWrap(core)}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${subCopy}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${g.title}</p>
-          </div>
-          ${renderFailRetryBtn(btnMode)}`;
-      }
-      if (varIdx === 2) {
-        // 03 Play Cut (pure white Play triangle with knockout diagonal slash)
-        return `
-          ${coralRingWrap(renderPlayCutSVG(21))}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
-          </div>
-          ${renderFailRetryBtn(btnMode)}`;
-      }
-      if (varIdx === 3) {
-        // 04 Dimmed Cut (dimmed art + crisp pure white diagonal slash)
-        const core = `<span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover opacity-35"/><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="absolute"><path d="M5.5 5.5L18.5 18.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/></svg></span>`;
-        return `
-          ${coralRingWrap(core)}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
-          </div>
-          ${renderFailRetryBtn(btnMode)}`;
-      }
-      if (varIdx === 4) {
-        // 05 Retry + Tune
-        return `
-          ${coralRingWrap(fullArtCore)}
-          <div class="min-w-0 flex-1">
-            <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
-            <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">${renderTuneCircleBtn()}${renderFailRetryBtn(btnMode)}</div>`;
-      }
-      // 06 Quiet Dismiss
-      return `
-        ${coralRingWrap(fullArtCore)}
+          <span class="w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${art}" alt="" class="w-full h-full object-cover"/></span>
+        </span>
         <div class="min-w-0 flex-1">
-          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${g.title}</p>
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">${title}</p>
           <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
         </div>
-        ${closeBtn}`;
+        <button class="pop-act">Retry</button>`;
+    }
+
+    // =========================================================================
+    // POPUP STUDIO CARD 08: SIGN IN AGAIN (Final Error Card - 3 of 3)
+    // =========================================================================
+    const SESS_COPIES = ["Your Steam session expired", "Confirm in Steam app"];
+
+    const SESS_POP_VARS = [
+      {
+        id: "steam-coral",
+        index: "01",
+        name: "Steam Coral",
+        short: "Steam Coral",
+        desc: "Intact official monochrome Valve Steam mark inside the coral Ring Timer, matching the pure-subject restraint of Cards 04, 05, and 07."
+      },
+      {
+        id: "solid-lock",
+        index: "02",
+        name: "Solid Lock",
+        short: "Solid Lock",
+        desc: "Sculpted pure white padlock with a crisp Steam Navy keyhole cutout inside the coral Ring Timer. Zero red inside; only the ring signals expiry."
+      },
+      {
+        id: "lock-cut",
+        index: "03",
+        name: "Lock Cut",
+        short: "Lock Cut",
+        desc: "Pure white sculpted padlock bisected cleanly by a Steam Navy knockout channel and pure white slash, mirroring your locked Solid Cut cloud."
+      },
+      {
+        id: "sculpted-key",
+        index: "04",
+        name: "Sculpted Key",
+        short: "Sculpted Key",
+        desc: "Crisp 45-degree pure white geometric key with a Steam Navy bow cutout inside the coral Ring Timer for a warm, non-alarmist sign-in cue."
+      },
+      {
+        id: "steam-cut",
+        index: "05",
+        name: "Steam Cut",
+        short: "Steam Cut",
+        desc: "Official monochrome Valve Steam mark bisected by the exact Solid Cut knockout diagonal slash inside the coral Ring Timer."
+      },
+      {
+        id: "account-bust",
+        index: "06",
+        name: "Account Bust",
+        short: "Account Bust",
+        desc: "Clean pure white profile silhouette inside the coral Ring Timer so the alert immediately reads as an account re-authentication prompt."
+      }
+    ];
+
+    function renderSessionIconSVG(varIdx, size = 21) {
+      const cut = "var(--pop-cut,#162a45)";
+      if (varIdx === 0) {
+        return renderMonoSteamSVG(20);
+      }
+      if (varIdx === 1) {
+        // 02 Solid Lock
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8.1 10.4V7.85A3.9 3.9 0 0 1 15.9 7.85V10.4" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          <rect x="5.2" y="10.1" width="13.6" height="10.2" rx="3.1" fill="#ffffff"/>
+          <circle cx="12" cy="14.2" r="1.45" fill="${cut}"/>
+          <path d="M12 14.8V17.45" stroke="${cut}" stroke-width="1.65" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (varIdx === 2) {
+        // 03 Lock Cut
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8.1 10.4V7.85A3.9 3.9 0 0 1 15.9 7.85V10.4" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          <rect x="5.2" y="10.1" width="13.6" height="10.2" rx="3.1" fill="#ffffff"/>
+          <path d="M4.5 4.5L19.5 19.5" stroke="${cut}" stroke-width="3.7" stroke-linecap="round"/>
+          <path d="M5.15 5.15L18.85 18.85" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (varIdx === 3) {
+        // 04 Sculpted Key
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="8.6" cy="15.4" r="4.6" fill="#ffffff"/>
+          <circle cx="8.2" cy="15.8" r="1.75" fill="${cut}"/>
+          <path d="M11.6 12.4L18.6 5.4M16.2 7.8L18.4 10.0M18.4 5.6L20.3 7.5" stroke="#ffffff" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (varIdx === 4) {
+        // 05 Steam Cut (official 64x64 Steam mark + knockout diagonal slash)
+        const disc = "M1.305 41.202C5.259 54.386 17.488 64 31.959 64c17.673 0 32-14.327 32-32s-14.327-32-32-32C15.001 0 1.124 13.193.028 29.874c2.074 3.477 2.879 5.628 1.275 11.328z";
+        const arm = "M30.31 23.985l.003.158-7.83 11.375c-1.268-.058-2.54.165-3.748.662a8.14 8.14 0 0 0-1.498.8L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016c.6 2.728 2.48 5.12 5.242 6.27a8.88 8.88 0 0 0 11.603-4.782 8.89 8.89 0 0 0 .684-3.656L42.18 36.16l.275.005c6.705 0 12.155-5.466 12.155-12.18s-5.44-12.16-12.155-12.174c-6.702 0-12.155 5.46-12.155 12.174zm-1.88 23.05c-1.454 3.5-5.466 5.147-8.953 3.694a6.84 6.84 0 0 1-3.524-3.362l3.957 1.64a5.04 5.04 0 0 0 6.591-2.719 5.05 5.05 0 0 0-2.715-6.601l-4.1-1.695c1.578-.6 3.372-.62 5.05.077 1.7.703 3 2.027 3.696 3.72s.692 3.56-.01 5.246M42.466 32.1a8.12 8.12 0 0 1-8.098-8.113 8.12 8.12 0 0 1 8.098-8.111 8.12 8.12 0 0 1 8.1 8.111 8.12 8.12 0 0 1-8.1 8.113m-6.068-8.126a6.09 6.09 0 0 1 6.08-6.095c3.355 0 6.084 2.73 6.084 6.095a6.09 6.09 0 0 1-6.084 6.093 6.09 6.09 0 0 1-6.081-6.093z";
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <g transform="translate(2.5,2.5) scale(0.296875)">
+            <path d="${disc}" fill="#ffffff"/>
+            <path d="${arm}" fill="${cut}"/>
+          </g>
+          <path d="M4.2 4.2L19.8 19.8" stroke="${cut}" stroke-width="3.7" stroke-linecap="round"/>
+          <path d="M4.85 4.85L19.15 19.15" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>`;
+      }
+      // 06 Account Bust
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="8.1" r="3.6" fill="#ffffff"/>
+        <path d="M5.1 19.1C5.1 15.65 8.15 13.3 12 13.3C15.85 13.3 18.9 15.65 18.9 19.1C18.9 19.65 18.45 20.1 17.9 20.1H6.1C5.55 20.1 5.1 19.65 5.1 19.1Z" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function renderSessActionBtn(btnMode) {
+      if (btnMode === 1) return `<button class="pop-act">Sign in</button>`;
+      if (btnMode === 2) return `<button class="pop-act pop-act-coral">Sign in</button>`;
+      return `<button class="pop-act pop-act-solid">Sign in</button>`;
+    }
+
+    function buildSessCardInnerHTML(varIdx, subCopy, durationMs = 5600, btnMode = sessBtnMode) {
+      return `
+        <span class="pop-ring-wrap">
+          <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.75"/>
+            <circle class="pop-ring-fg" cx="19" cy="19" r="16.5" stroke-width="1.75" stroke-linecap="round" style="stroke:#f26d78;animation-duration:${durationMs}ms"/>
+          </svg>
+          <span class="flex items-center justify-center">${renderSessionIconSVG(varIdx, 21)}</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="js-pop-title text-[13.5px] font-semibold tracking-[-0.018em] leading-snug truncate">Sign in again</p>
+          <p class="js-pop-sub pop-sub text-[12px] font-medium leading-snug truncate mt-0.5">${subCopy}</p>
+        </div>
+        ${renderSessActionBtn(btnMode)}`;
     }
 
     function buildPopStudioStrip() {
       const strip = document.getElementById("popStudioStrip");
       if (strip) {
-        strip.innerHTML = FAIL_POP_VARS.map((v, idx) => `
-          <button id="popVarCard-${idx}" onclick="selectFailVar(${idx})" class="concept-card ${idx === activeFailVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
+        strip.innerHTML = SESS_POP_VARS.map((v, idx) => `
+          <button id="popVarCard-${idx}" onclick="selectSessVar(${idx})" class="concept-card ${idx === activeSessVar ? "is-active" : ""} flex flex-col items-center gap-3 p-3.5 text-center">
             <div id="popVarMini-${idx}" class="w-full h-16 rounded-2xl bg-[#162a45] text-white flex items-center justify-center px-2 overflow-hidden" style="--pop-cut:#162a45"></div>
             <div class="min-w-0 w-full">
               <p class="text-[11px] muted leading-none mb-1">${v.index}</p>
@@ -4911,82 +4888,60 @@
           </button>
         `).join("");
       }
-      const gamePicker = document.getElementById("psFailGamePicker");
-      if (gamePicker) {
-        gamePicker.innerHTML = FAIL_GAMES.map((g, idx) => `
-          <button id="psFailGameBtn-${idx}" onclick="selectFailGame(${idx})" class="pill-toggle ${idx === activeFailGame ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">${g.short}</button>
-        `).join("");
-      }
     }
 
-    function renderFailMiniPreview(idx) {
-      const g = FAIL_GAMES[activeFailGame] || FAIL_GAMES[0];
-      const miniRing = (core) => `
-        <span class="pop-ring-wrap" style="transform:scale(0.84)">
+    function renderSessMiniPreview(idx) {
+      return `
+        <span class="pop-ring-wrap">
           <svg class="pop-ring-svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
-            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.9"/>
-            <circle cx="19" cy="19" r="16.5" stroke="#f26d78" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="76 104"/>
+            <circle class="pop-ring-bg" cx="19" cy="19" r="16.5" stroke-width="1.85"/>
+            <circle cx="19" cy="19" r="16.5" stroke="#f26d78" stroke-width="1.85" stroke-linecap="round" stroke-dasharray="76 104"/>
           </svg>
-          <span class="flex items-center justify-center">${core}</span>
+          <span class="flex items-center justify-center">${renderSessionIconSVG(idx, 21)}</span>
         </span>`;
-      const fullArt = `<span class="w-[26px] h-[26px] rounded-full overflow-hidden"><img src="${g.art}" alt="" class="w-full h-full object-cover"/></span>`;
-
-      if (idx === 0) return `<div class="flex items-center gap-2">${miniRing(fullArt)}<span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Retry</span></div>`;
-      if (idx === 1) return `<div class="flex items-center gap-2">${miniRing(`<span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover opacity-35"/><span class="absolute inset-0 flex items-center justify-center">${renderWhiteBangSVG(14)}</span></span>`)}<span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Retry</span></div>`;
-      if (idx === 2) return `<div class="flex items-center gap-2">${miniRing(renderPlayCutSVG(21))}<span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Retry</span></div>`;
-      if (idx === 3) return `<div class="flex items-center gap-2">${miniRing(`<span class="relative w-[26px] h-[26px] rounded-full overflow-hidden flex items-center justify-center bg-[#0d1a2d]"><img src="${g.art}" alt="" class="w-full h-full object-cover opacity-35"/><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="absolute"><path d="M5.5 5.5L18.5 18.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/></svg></span>`)}<span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">Retry</span></div>`;
-      if (idx === 4) return `<div class="flex items-center gap-1.5">${miniRing(fullArt)}<span class="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="px-1.5 py-0.5 rounded-full bg-white/15 text-[9.5px] font-semibold">Retry</span></div>`;
-      return `<div class="flex items-center gap-2">${miniRing(fullArt)}<span class="text-[12px] text-white/60">×</span></div>`;
     }
 
     function syncPopStudioRender(animate = false) {
-      const v = FAIL_POP_VARS[activeFailVar] || FAIL_POP_VARS[0];
-      const subCopy = FAIL_COPIES[failCopyMode] || FAIL_COPIES[0];
+      const v = SESS_POP_VARS[activeSessVar] || SESS_POP_VARS[0];
+      const subCopy = SESS_COPIES[sessCopyMode] || SESS_COPIES[0];
       const heroMount = document.getElementById("popStudioHeroMount");
       const actualMount = document.getElementById("popStudioActualMount");
 
       const apply = () => {
         if (heroMount) {
-          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildFailCardInnerHTML(activeFailVar, activeFailGame, subCopy, 5200, failBtnMode)}</div>`;
+          heroMount.innerHTML = `<div class="pop-studio-card cursor-pointer" onclick="testPopStudioSlideIn()">${buildSessCardInnerHTML(activeSessVar, subCopy, 5600, sessBtnMode)}</div>`;
         }
         if (actualMount) {
-          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildFailCardInnerHTML(activeFailVar, activeFailGame, subCopy, 5200, failBtnMode)}</div>`;
+          actualMount.innerHTML = `<div class="pop-studio-card is-live-ring cursor-pointer" onclick="testPopStudioSlideIn()">${buildSessCardInnerHTML(activeSessVar, subCopy, 5600, sessBtnMode)}</div>`;
         }
 
         const idxEl = document.getElementById("popStudioIndex");
-        if (idxEl) idxEl.textContent = `Variant ${v.index} of 06 · Steam Navy (#162A45) + Coral Ring`;
+        if (idxEl) idxEl.textContent = `Variant ${v.index} of 06 · Pure White Icon + Coral Ring`;
         const titleEl = document.getElementById("popStudioTitle");
         if (titleEl) titleEl.textContent = v.name;
         const descEl = document.getElementById("popStudioDesc");
         if (descEl) descEl.textContent = v.desc;
 
         [0, 1].forEach((i) => {
-          const btn = document.getElementById("psFailCopy-" + i);
+          const btn = document.getElementById("psSessCopy-" + i);
           if (btn) {
-            btn.classList.toggle("is-on", failCopyMode === i);
-            btn.classList.toggle("muted", failCopyMode !== i);
+            btn.classList.toggle("is-on", sessCopyMode === i);
+            btn.classList.toggle("muted", sessCopyMode !== i);
           }
         });
         [0, 1, 2].forEach((i) => {
-          const btn = document.getElementById("psFailBtn-" + i);
+          const btn = document.getElementById("psSessBtn-" + i);
           if (btn) {
-            btn.classList.toggle("is-on", failBtnMode === i);
-            btn.classList.toggle("muted", failBtnMode !== i);
-          }
-        });
-        FAIL_GAMES.forEach((_, idx) => {
-          const btn = document.getElementById("psFailGameBtn-" + idx);
-          if (btn) {
-            btn.classList.toggle("is-on", idx === activeFailGame);
-            btn.classList.toggle("muted", idx !== activeFailGame);
+            btn.classList.toggle("is-on", sessBtnMode === i);
+            btn.classList.toggle("muted", sessBtnMode !== i);
           }
         });
 
-        FAIL_POP_VARS.forEach((_, idx) => {
+        SESS_POP_VARS.forEach((_, idx) => {
           const card = document.getElementById("popVarCard-" + idx);
-          if (card) card.classList.toggle("is-active", idx === activeFailVar);
+          if (card) card.classList.toggle("is-active", idx === activeSessVar);
           const mini = document.getElementById("popVarMini-" + idx);
-          if (mini) mini.innerHTML = renderFailMiniPreview(idx);
+          if (mini) mini.innerHTML = renderSessMiniPreview(idx);
         });
       };
 
@@ -5001,39 +4956,33 @@
       }, 120);
     }
 
-    function selectFailVar(idx) {
-      activeFailVar = idx;
+    function selectSessVar(idx) {
+      activeSessVar = idx;
       syncPopStudioRender(true);
     }
 
-    function selectFailGame(idx) {
-      activeFailGame = idx;
+    function setSessCopyMode(idx) {
+      sessCopyMode = idx;
       syncPopStudioRender(false);
     }
 
-    function setFailCopyMode(idx) {
-      failCopyMode = idx;
-      syncPopStudioRender(false);
-    }
-
-    function setFailBtnMode(idx) {
-      failBtnMode = idx;
+    function setSessBtnMode(idx) {
+      sessBtnMode = idx;
       syncPopStudioRender(false);
     }
 
     function testPopStudioSlideIn() {
-      const g = FAIL_GAMES[activeFailGame] || FAIL_GAMES[0];
-      const subCopy = FAIL_COPIES[failCopyMode] || FAIL_COPIES[0];
+      const subCopy = SESS_COPIES[sessCopyMode] || SESS_COPIES[0];
       showSlidePopup({
         kind: "error",
         warn: true,
-        customInnerHTML: buildFailCardInnerHTML(activeFailVar, activeFailGame, subCopy, 5200, failBtnMode),
+        customInnerHTML: buildSessCardInnerHTML(activeSessVar, subCopy, 5600, sessBtnMode),
         onAction: () => showSlidePopup({
-          kind: "launch",
-          customInnerHTML: buildLockedLaunchCardInnerHTML(g.title, g.art, "starting"),
-          duration: 3600
+          kind: "sync",
+          customInnerHTML: buildLockedSyncCardInnerHTML("Signed in", "Steam session restored", 3200),
+          duration: 3200
         }),
-        duration: 5200
+        duration: 5600
       });
     }
 
