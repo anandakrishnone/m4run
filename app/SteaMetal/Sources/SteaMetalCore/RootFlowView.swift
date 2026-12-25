@@ -23,6 +23,7 @@ public final class AppFlowModel {
     public var shakeProgress: CGFloat = 0
     public var games: [GameLibraryItem]
     public var activeGameIndex: Int = 0
+    public var isHeroInfoExpanded: Bool = false
 
     public let setup: SetupCoordinator
     private let authService: any SteamAuthServicing
@@ -71,6 +72,18 @@ public final class AppFlowModel {
         transitionTask?.cancel()
         withAnimation(SteaMetalTheme.Motion.glide) {
             beat = .home
+        }
+    }
+
+    public func toggleHeroInfo() {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isHeroInfoExpanded.toggle()
+        }
+    }
+
+    public func setHeroInfoExpanded(_ expanded: Bool) {
+        withAnimation(SteaMetalTheme.Motion.glide) {
+            isHeroInfoExpanded = expanded
         }
     }
 
@@ -240,7 +253,8 @@ public struct RootFlowView: View {
             case .home:
                 HomeStageView(
                     games: model.games,
-                    activeGameIndex: $model.activeGameIndex
+                    activeGameIndex: $model.activeGameIndex,
+                    isInfoExpanded: $model.isHeroInfoExpanded
                 )
                 .transition(.opacity)
             }
