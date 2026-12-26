@@ -5539,7 +5539,7 @@
               </div>
               <div class="mt-0.5">${renderDrawerDeviceMeta(dev, true)}</div>
             </div>
-            <button onclick="${onClickTune}" class="tactile w-[34px] h-[34px] rounded-full bg-white/14 hover:bg-white/22 text-white inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors" aria-label="Tune ${dev.name}" title="Tune ${dev.name}">
+            <button onclick="${onClickTune}" class="tactile w-[34px] h-[34px] rounded-full bg-white/[0.14] hover:bg-white/[0.22] text-white inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors" aria-label="Tune ${dev.name}" title="Tune ${dev.name}">
               ${renderTuneGlyphSVG(15, 1.85)}
             </button>
           </div>`;
@@ -5646,7 +5646,7 @@
         return `<div class="w-full h-14 rounded-xl border border-[var(--drawer-hairline)] flex flex-col justify-center px-2.5 gap-1.5"><div class="flex items-center justify-between gap-1.5">${renderDrawerHwSVG(0, 15, false, "var(--drawer-bg-cut)")}<span class="flex-1 h-1.5 rounded-full bg-current opacity-25"></span><span class="w-5 h-5 rounded-full border border-[var(--drawer-hairline)] flex items-center justify-center">${tune}</span></div><div class="w-full h-[1px] bg-current opacity-12"></div></div>`;
       }
       if (idx === 2) {
-        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex items-center justify-between px-2.5 gap-1.5" style="--pop-cut:#162a45"><span class="w-6 h-6 rounded-full bg-white/12 flex items-center justify-center">${renderDrawerHwSVG(0, 15, true, "#162a45")}</span><span class="flex-1 h-1.5 rounded-full bg-white/35"></span><span class="w-6 h-6 rounded-full bg-white/16 flex items-center justify-center text-white">${tune}</span></div>`;
+        return `<div class="w-full h-14 rounded-xl bg-[#162a45] text-white flex items-center justify-between px-2.5 gap-1.5" style="--pop-cut:#162a45"><span class="w-6 h-6 rounded-full bg-white/[0.12] flex items-center justify-center">${renderDrawerHwSVG(0, 15, true, "#162a45")}</span><span class="flex-1 h-1.5 rounded-full bg-white/35"></span><span class="w-6 h-6 rounded-full bg-white/16 flex items-center justify-center text-white">${tune}</span></div>`;
       }
       if (idx === 3) {
         return `<div class="w-full h-14 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-between px-3 gap-1.5">${renderDrawerHwSVG(0, 16, false, "var(--drawer-stage-cut)")}<span class="flex-1 h-1.5 rounded-full bg-current opacity-25"></span><span class="opacity-65 flex items-center justify-center">${tune}</span></div>`;
@@ -6315,7 +6315,7 @@
               <p class="text-[11px] font-medium text-white/65 tabular-nums truncate">${g.installed ? `${g.fps} · ${g.res}` : `Cloud · ${g.size}`}</p>
               <h3 class="text-[15px] font-semibold tracking-[-0.02em] leading-snug truncate mt-0.5">${g.title}</h3>
             </div>
-            <button onclick="event.stopPropagation(); pickFromLibrary(${g.idx})" class="lib-card-cta tactile shrink-0 px-3.5 py-1.5 rounded-full ${g.installed ? "bg-white text-[#0b0d11]" : "bg-white/18 backdrop-blur-xl text-white"} text-[11px] font-semibold cursor-pointer">
+            <button onclick="event.stopPropagation(); pickFromLibrary(${g.idx})" class="lib-card-cta tactile shrink-0 px-3.5 py-1.5 rounded-full ${g.installed ? "bg-white text-[#0b0d11]" : "bg-white/[0.18] backdrop-blur-xl text-white"} text-[11px] font-semibold cursor-pointer">
               ${g.installed ? "Play" : "Install"}
             </button>
           </div>
@@ -7508,18 +7508,18 @@
               ${["Auto", "Xbox", "PS", "Switch"].map(p => `<button onclick="setOvTestPrompts('${p}')" class="px-2.5 py-1 rounded-full cursor-pointer transition-colors ${ovTestPrompts === p ? "bg-white text-[#162a45] font-semibold" : "text-white/65 hover:text-white"}">${p}</button>`).join("")}
             </div>`;
           const navyVibToggle = `
-            <button onclick="toggleOvTestVib()" class="w-10 h-[22px] rounded-full p-[2px] flex items-center cursor-pointer transition-colors ${ovTestVib ? "bg-white justify-end" : "bg-white/18 justify-start"}" role="switch" aria-checked="${ovTestVib}" aria-label="Vibration">
+            <button onclick="toggleOvTestVib()" class="w-10 h-[22px] rounded-full p-[2px] flex items-center cursor-pointer transition-colors ${ovTestVib ? "bg-white justify-end" : "bg-white/[0.18] justify-start"}" role="switch" aria-checked="${ovTestVib}" aria-label="Vibration">
               <span class="w-[18px] h-[18px] rounded-full ${ovTestVib ? "bg-[#162a45]" : "bg-white/80"}"></span>
             </button>`;
           const navyMotorBtn = (side, text) => {
             const active = ovTestRumbleActive === side;
-            return `<button onclick="triggerOvRumble('${text}')" class="tactile px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${active ? "bg-white text-[#162a45]" : "bg-white/12 text-white hover:bg-white/20"}">${text}</button>`;
+            return `<button onclick="triggerOvRumble('${text}')" class="tactile px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${active ? "bg-white text-[#162a45]" : "bg-white/[0.12] text-white hover:bg-white/20"}">${text}</button>`;
           };
 
           if (mode === "twocol") {
             return `
               <div class="grid grid-cols-1 md:grid-cols-12 gap-6 py-5 text-white">
-                <div class="md:col-span-5 flex flex-col items-center justify-between gap-3 md:border-r md:border-white/12 md:pr-6">
+                <div class="md:col-span-5 flex flex-col items-center justify-between gap-3 md:border-r md:border-white/[0.12] md:pr-6">
                   <div class="w-full flex items-center justify-between text-[12.5px]">
                     <span class="font-semibold">Stick Deadzone</span>
                     <span class="font-semibold tabular-nums text-[#74b8ff]">${ovTestDeadzone}%</span>
@@ -7529,15 +7529,15 @@
                   <p class="text-[11px] text-white/60 text-center">Inner dashed ring previews live center filtering.</p>
                 </div>
                 <div class="md:col-span-7 flex flex-col justify-between">
-                  <div class="pb-4 border-b border-white/12 flex items-center justify-between gap-3">
+                  <div class="pb-4 border-b border-white/[0.12] flex items-center justify-between gap-3">
                     <div><p class="text-[13.5px] font-semibold">Button Prompts</p><p class="text-[11px] text-white/60">In-app and controller legend glyphs</p></div>
                     ${navyPromptPills}
                   </div>
-                  <div class="py-4 border-b border-white/12 flex items-center justify-between gap-3">
+                  <div class="py-4 border-b border-white/[0.12] flex items-center justify-between gap-3">
                     <div><p class="text-[13.5px] font-semibold">Vibration</p><p class="text-[11px] text-white/60">Dual-motor native haptic feedback</p></div>
                     ${navyVibToggle}
                   </div>
-                  <div class="py-4 border-b border-white/12 flex items-center justify-between gap-3">
+                  <div class="py-4 border-b border-white/[0.12] flex items-center justify-between gap-3">
                     <div><p class="text-[13.5px] font-semibold">Rumble Test</p><p class="text-[11px] text-white/60">${ovTestRumbleMsg}</p></div>
                     <div class="flex gap-1.5">${navyMotorBtn("left", "Left")}${navyMotorBtn("right", "Right")}</div>
                   </div>
@@ -7568,7 +7568,7 @@
                   <div class="flex items-center gap-2">${navyMotorBtn("left", "Left")}${navyMotorBtn("right", "Right")}${navyVibToggle}</div>
                 </div>
                 <div class="flex justify-end pt-1">
-                  <button onclick="resetOvCircularity()" class="tactile px-4 py-1.5 rounded-full border border-white/18 text-white/85 hover:text-white text-[11.5px] font-medium cursor-pointer">Calibrate Center</button>
+                  <button onclick="resetOvCircularity()" class="tactile px-4 py-1.5 rounded-full border border-white/[0.18] text-white/85 hover:text-white text-[11.5px] font-medium cursor-pointer">Calibrate Center</button>
                 </div>
               </div>`;
           }
@@ -7584,15 +7584,15 @@
                 </div>
                 <div class="shrink-0">${renderOvRadarSVG(ovTestLeftStick, false, 96, "L", true)}</div>
               </div>
-              <div class="py-3.5 border-t border-white/12 flex items-center justify-between gap-3">
+              <div class="py-3.5 border-t border-white/[0.12] flex items-center justify-between gap-3">
                 <div><p class="text-[13.5px] font-semibold">Button Prompts</p><p class="text-[11.5px] text-white/60">Match Xbox, PlayStation, or Switch glyphs</p></div>
                 ${navyPromptPills}
               </div>
-              <div class="py-3.5 border-t border-white/12 flex items-center justify-between gap-3">
+              <div class="py-3.5 border-t border-white/[0.12] flex items-center justify-between gap-3">
                 <div><p class="text-[13.5px] font-semibold">Haptic Vibration</p><p class="text-[11.5px] text-white/60">${ovTestRumbleMsg}</p></div>
                 <div class="flex items-center gap-2.5">${navyMotorBtn("left", "Left")}${navyMotorBtn("right", "Right")}${navyVibToggle}</div>
               </div>
-              <div class="pt-3.5 pb-1 border-t border-white/12 flex items-center justify-between gap-3">
+              <div class="pt-3.5 pb-1 border-t border-white/[0.12] flex items-center justify-between gap-3">
                 <span class="text-[11.5px] text-white/60">Recenter analog sticks and clear circularity trace</span>
                 <button onclick="resetOvCircularity()" class="tactile px-3.5 py-1.5 rounded-full border border-white/20 text-white text-[11.5px] font-semibold hover:bg-white/10 cursor-pointer">Calibrate Center</button>
               </div>
@@ -7600,7 +7600,7 @@
         };
 
         const renderPanelHeader = (onNavyBg = false, compact = false) => `
-          <div class="${compact ? "pb-3.5" : "pb-4"} border-b ${onNavyBg ? "border-white/12 text-white" : "border-[var(--drawer-hairline)]"} flex items-center justify-between gap-3">
+          <div class="${compact ? "pb-3.5" : "pb-4"} border-b ${onNavyBg ? "border-white/[0.12] text-white" : "border-[var(--drawer-hairline)]"} flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               ${renderDrawerHwSVG(dev.ctrlIdx, compact ? 25 : 28, onNavyBg, onNavyBg ? "#162a45" : "var(--drawer-bg-cut)")}
               <div class="min-w-0">
@@ -7640,7 +7640,7 @@
           // 01 Blueprint + Navy Tune (Neutral Test -> Steam Navy Tune) | 02 Full Steam Navy (Both Pages #162A45)
           const bgNavy = isTune || testOnNavy;
           panelMarkup = `
-            <div class="w-full max-w-[740px] mx-auto rounded-[28px] border ${bgNavy ? "border-white/12 bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${bgNavy ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
+            <div class="w-full max-w-[740px] mx-auto rounded-[28px] border ${bgNavy ? "border-white/[0.12] bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${bgNavy ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
               ${renderPanelHeader(bgNavy, false)}
               ${isTune ? renderSteamNavyTuneBody("hairline") : `
                 <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6 py-5">
@@ -7652,7 +7652,7 @@
                       <span>${lbl.rt} ${ovTestRT.toFixed(2)}</span>
                     </div>
                   </div>
-                  <div class="md:col-span-5 md:border-l ${bgNavy ? "md:border-white/12" : "md:border-[var(--drawer-hairline)]"} md:pl-6 flex flex-col justify-between gap-4">
+                  <div class="md:col-span-5 md:border-l ${bgNavy ? "md:border-white/[0.12]" : "md:border-[var(--drawer-hairline)]"} md:pl-6 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between text-[12px]">
                       <span class="font-semibold">Circularity</span>
                       <button onclick="simulateOvCircularitySweep()" class="text-[11px] font-semibold ${bgNavy ? "text-[#74b8ff]" : "text-[#1c72e2]"} cursor-pointer">Sweep 360°</button>
@@ -7666,7 +7666,7 @@
                           <p class="text-[10.5px] ${bgNavy ? "text-white/50" : "muted"} tabular-nums">${ovTestLeftStick.x.toFixed(2)}, ${ovTestLeftStick.y.toFixed(2)}</p>
                         </div>
                       </div>
-                      <div class="pt-3 border-t ${bgNavy ? "border-white/12" : "border-[var(--drawer-hairline)]"} flex items-center justify-between gap-2">
+                      <div class="pt-3 border-t ${bgNavy ? "border-white/[0.12]" : "border-[var(--drawer-hairline)]"} flex items-center justify-between gap-2">
                         ${renderOvRadarSVG(ovTestRightStick, true, 102, "R", bgNavy)}
                         <div class="text-left flex-1">
                           <p class="text-[12px] font-semibold">Right Stick</p>
@@ -7681,7 +7681,7 @@
         } else if (vIdx === 2) {
           // 03 Navy Crown + Split: Opaque Steam Navy top band always; neutral blueprint Test / full Steam Navy Tune below
           panelMarkup = `
-            <div class="w-full max-w-[740px] mx-auto rounded-[28px] border ${isTune ? "border-white/12 bg-[#162a45]" : "border-[var(--drawer-hairline)]"} overflow-hidden transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
+            <div class="w-full max-w-[740px] mx-auto rounded-[28px] border ${isTune ? "border-white/[0.12] bg-[#162a45]" : "border-[var(--drawer-hairline)]"} overflow-hidden transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
               <div class="bg-[#162a45] text-white px-7 pt-5" style="--pop-cut:#162a45">
                 ${renderPanelHeader(true, false)}
               </div>
@@ -7700,7 +7700,7 @@
         } else if (vIdx === 3) {
           // 04 Twin-Scope Blueprint (3-col bilateral Test, 2-col Steam Navy Tune)
           panelMarkup = `
-            <div class="w-full max-w-[780px] mx-auto rounded-[28px] border ${isTune ? "border-white/12 bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
+            <div class="w-full max-w-[780px] mx-auto rounded-[28px] border ${isTune ? "border-white/[0.12] bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
               ${renderPanelHeader(isTune, false)}
               ${isTune ? renderSteamNavyTuneBody("twocol") : `
                 <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-4 py-5">
@@ -7728,7 +7728,7 @@
           // 05 Companion Wing + Navy Tune (Docked live next to locked Hairline Rows drawer)
           panelMarkup = `
             <div class="w-full max-w-[780px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-              <div class="md:col-span-7 rounded-[28px] border ${isTune ? "border-white/12 bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-6 py-5 flex flex-col justify-between transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
+              <div class="md:col-span-7 rounded-[28px] border ${isTune ? "border-white/[0.12] bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-6 py-5 flex flex-col justify-between transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
                 ${renderPanelHeader(isTune, true)}
                 ${isTune ? renderSteamNavyTuneBody("hairline") : `
                   <div class="py-4 flex flex-col items-center gap-4">
@@ -7764,7 +7764,7 @@
         } else {
           // 06 Pure Blueprint Slate: Oversized 310px Hero Blueprint + Rounded Steam Navy Tune Cards
           panelMarkup = `
-            <div class="w-full max-w-[660px] mx-auto rounded-[28px] border ${isTune ? "border-white/12 bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
+            <div class="w-full max-w-[660px] mx-auto rounded-[28px] border ${isTune ? "border-white/[0.12] bg-[#162a45] text-white" : "border-[var(--drawer-hairline)]"} px-7 py-5 transition-colors duration-200" style="${isTune ? "--pop-cut:#162a45" : "background:var(--drawer-bg-cut)"}">
               ${renderPanelHeader(isTune, false)}
               ${isTune ? renderSteamNavyTuneBody("cards") : `
                 <div class="pt-5 pb-2 flex flex-col items-center gap-4">
