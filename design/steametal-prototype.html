@@ -7210,7 +7210,7 @@
       setLiveScene("sceneOvernight");
       updateStageThumb();
       const topG = document.getElementById("ovTopGlyph");
-      if (topG && !topG.innerHTML) topG.innerHTML = renderLogoSVG(0, "ov_top", 28);
+      if (topG && !topG.innerHTML) topG.innerHTML = renderGlyphSVG("ov_top");
       renderOvernightStudio();
       if (ovActiveTab === 0) replaySplashAnim();
     }
