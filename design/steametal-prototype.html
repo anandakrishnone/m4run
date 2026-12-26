@@ -6797,8 +6797,13 @@
     let ovSplashRaf = null;
     let ovSplashStart = 0;
 
-    // Live Gamepad Tester state (Xbox Series X|S precision focus first)
-    let ovTestDevIdx = 1; // 0: Xbox Wireless (Locked), 1: DualSense (Active Studio)
+    // Live Gamepad Tester state (0: Xbox Locked, 1: DualSense Locked, 2: DualShock 4 Active Studio)
+    const OV_TESTER_DEVICES = [
+      { id: "xbox",       ctrlIdx: 0, name: "Xbox Wireless", short: "Xbox",        conn: "Bluetooth", batt: 84 },
+      { id: "dualsense",  ctrlIdx: 1, name: "DualSense",     short: "DualSense",   conn: "USB-C",     batt: null },
+      { id: "dualshock4", ctrlIdx: 2, name: "DualShock 4",   short: "DualShock 4", conn: "Bluetooth", batt: 78 }
+    ];
+    let ovTestDevIdx = 2; // 0: Xbox Wireless (Locked), 1: DualSense (Locked 03 Classic), 2: DualShock 4 (Active Studio)
     let ovTestSubTab = "test"; // "test" | "tune"
     let ovTestPressed = new Set(["south", "rb"]);
     let ovTestLeftStick = { x: 0, y: 0 };
@@ -6816,11 +6821,11 @@
     let ovTestSelectedInput = {
       id: "rt",
       code: "R2",
-      name: "R2 Adaptive Trigger",
+      name: "R2 Analog Trigger",
       kind: "analog",
       value: 0.82,
       state: "Pulling",
-      detail: "Adaptive Haptic Trigger"
+      detail: "Curved Analog Trigger"
     };
     let ovTestCircL = Array(36).fill(0);
     let ovTestCircR = Array(36).fill(0);
@@ -6855,9 +6860,9 @@
     ];
 
     const OV_TESTER_VARS = [
-      { id: "ds5-midnight", idx: "01", name: "Midnight Black", short: "Midnight Black", desc: "Matte obsidian DualSense matching your locked Xbox Elite Carbon tone, with PlayStation blue Touchpad Lightbar, crisp silver symbols, and concentric sticks." },
-      { id: "ds5-classic-white", idx: "02", name: "Classic Two-Tone", short: "Classic White", desc: "Iconic Sony PS5 Launch White upper shell contrasted with deep matte obsidian lower chin, dark symbols, black thumbsticks, and blue Lightbar." },
-      { id: "ds5-classic-color", idx: "03", name: "Classic Symbols", short: "Classic Color", desc: "Matte Midnight Black DualSense paired with classic PlayStation colored Triangle (green), Circle (red), Cross (blue), and Square (pink) symbols." }
+      { id: "ds4-jet-black", idx: "01", name: "Jet Black", short: "Jet Black", desc: "Signature PS4 CUH-ZCT2 V2 matte Jet Black shell, satin-gloss circular button islands, micro-dot touchpad with top V2 lightbar slit, V-shaped rear lightbar, Micro-USB port, and classic colored PlayStation symbols." },
+      { id: "ds4-glacier-white", idx: "02", name: "Glacier White", short: "Glacier White", desc: "Sony PS4 Glacier White matte front shell paired with cool-white satin islands, deep obsidian thumbsticks, D-Pad, face buttons, V2 touchpad lightbar slit, and classic colored symbols." },
+      { id: "ds4-anniversary", idx: "03", name: "20th Anniversary", short: "20th Anniv.", desc: "Legendary PS1 Classic Cool Gray DualShock 4 shell with warm medium-gray controls, authentic 4-color retro PlayStation emblem on the round PS button, and classic colored symbols." }
     ];
 
     const OV_PLAY_VARS = [
@@ -7136,8 +7141,28 @@
       l3:       { code: "L3",  name: "Left Stick",          kind: "stick",   detail: "Symmetrical Analog Stick" },
       r3:       { code: "R3",  name: "Right Stick",         kind: "stick",   detail: "Symmetrical Analog Stick" }
     };
+    const DS4_INPUT_META = {
+      lt:       { code: "L2",  name: "L2 Analog Trigger",   kind: "analog",  detail: "Curved Analog Trigger" },
+      rt:       { code: "R2",  name: "R2 Analog Trigger",   kind: "analog",  detail: "Curved Analog Trigger" },
+      lb:       { code: "L1",  name: "L1 Bumper",           kind: "digital", detail: "Tactile Shoulder Switch" },
+      rb:       { code: "R1",  name: "R1 Bumper",           kind: "digital", detail: "Tactile Shoulder Switch" },
+      south:    { code: "×",   name: "Cross",               kind: "digital", detail: "Primary Face Button" },
+      east:     { code: "○",   name: "Circle",              kind: "digital", detail: "Cancel Face Button" },
+      west:     { code: "□",   name: "Square",              kind: "digital", detail: "Action Face Button" },
+      north:    { code: "△",   name: "Triangle",            kind: "digital", detail: "Top Face Button" },
+      up:       { code: "UP",  name: "D-Pad Up",            kind: "digital", detail: "Directional Pad" },
+      down:     { code: "DN",  name: "D-Pad Down",          kind: "digital", detail: "Directional Pad" },
+      left:     { code: "LT",  name: "D-Pad Left",          kind: "digital", detail: "Directional Pad" },
+      right:    { code: "RT",  name: "D-Pad Right",         kind: "digital", detail: "Directional Pad" },
+      view:     { code: "SHR", name: "Share",               kind: "digital", detail: "Capture & Broadcast" },
+      menu:     { code: "OPT", name: "Options",             kind: "digital", detail: "System Menu Button" },
+      guide:    { code: "PS",  name: "PlayStation Button",  kind: "digital", detail: "Home & Overlay Button" },
+      touchpad: { code: "PAD", name: "Touchpad Click",      kind: "digital", detail: "Capacitive Multi-Touch Pad" },
+      l3:       { code: "L3",  name: "Left Stick",          kind: "stick",   detail: "Symmetrical Analog Stick" },
+      r3:       { code: "R3",  name: "Right Stick",         kind: "stick",   detail: "Symmetrical Analog Stick" }
+    };
     function getOvInputMeta(id) {
-      const map = ovTestDevIdx === 1 ? DS5_INPUT_META : XBOX_INPUT_META;
+      const map = ovTestDevIdx === 2 ? DS4_INPUT_META : (ovTestDevIdx === 1 ? DS5_INPUT_META : XBOX_INPUT_META);
       return map[id] || XBOX_INPUT_META[id] || { code: id.toUpperCase(), name: id.toUpperCase(), kind: "digital", detail: "Control" };
     }
     function setOvTestDev(idx) {
@@ -7975,6 +8000,371 @@
       </div>`;
     }
 
+    // Authentic dead-straight MIT PlayStation 4 DualShock 4 CUH-ZCT2 V2 CAD paths (daidr/dualsense-tester, MIT, viewBox 36 206 1240 770)
+    const DS4_PATHS = {"shell":"M1133.28 961.12c-38.36 0 -75.99 -19.87 -98.22 -51.86c-28.18 -40.57 -52.25 -99.82 -61.29 -123.41c-13.11 -34.2 -29.25 -79.01 -29.42 -79.46c-4.3 -11.9 -20.67 -16.51 -23.73 -17.27c-21.91 18.65 -49.81 28.92 -78.64 28.92c-30.49 0 -59.62 -11.34 -82.07 -31.95H552.13c-22.45 20.6 -51.58 31.95 -82.07 31.95c-28.82 0 -56.73 -10.26 -78.64 -28.92c-3.06 0.77 -19.43 5.38 -23.72 17.27c-0.16 0.45 -16.32 45.25 -29.43 79.46c-9.04 23.59 -33.11 82.84 -61.29 123.41c-22.23 31.99 -59.86 51.86 -98.22 51.86c-10.01 0 -20.09 -1.32 -29.95 -3.94c-44.69 -11.82 -60.78 -38.15 -67.65 -49.4c-0.49 -0.8 -0.93 -1.52 -1.32 -2.15c-4.95 -7.82 -29.31 -51.32 -22.95 -139.84c3.22 -44.69 8.57 -87.99 15.49 -125.23c7.29 -39.23 37.43 -152.46 45.31 -181c8.34 -30.16 27.4 -87.8 34.57 -104.54c8.72 -20.34 18.14 -41.46 27.96 -58.12c9.11 -15.47 27.13 -45.78 27.13 -45.78c0.14 -0.23 0.36 -0.4 0.62 -0.47c0.25 -0.07 6.08 -1.63 12.18 -2.41v-9.95c0.05 -0.35 0.67 -2.83 2.54 -4.08c0.33 -0.22 38.48 -21.51 73.28 -21.51c45.09 0 71.57 13.03 71.83 13.16c0.13 0.07 3.27 1.67 3.27 4.66v13.68l9.75 1.13c0.21 0.03 0.4 0.11 0.56 0.25l7.25 6.32c0.02 0.01 5.38 4.09 20.75 4.09h53.2l7.34 -3.61c0.15 -0.07 0.3 -0.11 0.46 -0.11h371.26c0.16 0 0.32 0.03 0.46 0.11l7.34 3.61h53.2c15.37 0 20.74 -4.08 20.8 -4.12l7.22 -6.29c0.16 -0.14 0.35 -0.23 0.56 -0.25l9.75 -1.13v-13.68c0 -2.99 3.13 -4.59 3.26 -4.66c0.26 -0.13 26.74 -13.16 71.83 -13.16c34.66 0 72.97 21.29 73.29 21.51c1.88 1.25 2.48 3.74 2.5 3.84l0.03 10.19c6.1 0.78 11.93 2.34 12.18 2.41c0.26 0.07 0.49 0.24 0.62 0.47c0 0 18.03 30.31 27.14 45.78c9.84 16.69 19.25 37.8 27.95 58.12c7.18 16.74 26.24 74.38 34.57 104.54c7.55 27.34 38.09 142.08 45.32 181c6.92 37.27 12.27 80.58 15.48 125.23c6.37 88.51 -18 132.02 -22.95 139.84c-0.4 0.62 -0.83 1.34 -1.31 2.13c-6.87 11.25 -22.95 37.58 -67.66 49.41c-9.86 2.61 -19.94 3.94 -29.95 3.94Z","seamL1":"M225.99 878.63c-19.01 0 -64.37 -3.1 -111.39 -28.93c-58.68 -32.23 -55.95 -100.65 -55.91 -101.33c0.02 -0.35 0.3 -0.57 0.65 -0.6a0.63 0.63 0 0 1 0.59 0.65c-0.03 0.68 -2.71 68.33 55.27 100.18c61.18 33.61 119.47 28.52 120.06 28.47c0.65 -0.03 62.16 -2.52 76.2 -32.76a0.62 0.62 0 0 1 0.83 -0.3c0.31 0.15 0.45 0.52 0.3 0.83c-14.36 30.94 -74.69 33.39 -77.25 33.48c-0.13 0.01 -3.49 0.31 -9.35 0.31","seamL2":"M341.92 724.34a0.62 0.62 0 0 1 -0.53 -0.95c25.86 -41.35 49.26 -37.46 50.25 -37.27a0.62 0.62 0 0 1 0.5 0.72a0.65 0.65 0 0 1 -0.73 0.5c-0.24 -0.04 -23.59 -3.85 -48.96 36.7a0.62 0.62 0 0 1 -0.53 0.29","seamR1":"M1086.05 878.63c-5.88 0 -9.24 -0.3 -9.38 -0.31c-2.52 -0.09 -62.86 -2.54 -77.21 -33.48a0.63 0.63 0 0 1 0.31 -0.83a0.63 0.63 0 0 1 0.83 0.31c14.03 30.25 75.53 32.73 76.15 32.75c0.62 0.06 58.92 5.14 120.1 -28.46c58.01 -31.86 55.3 -99.5 55.27 -100.18a0.62 0.62 0 0 1 0.6 -0.65c0.32 0.03 0.64 0.25 0.65 0.59c0.03 0.69 2.77 69.1 -55.92 101.34c-47.01 25.82 -92.36 28.92 -111.4 28.92","seamR2":"M970.13 724.34a0.62 0.62 0 0 1 -0.53 -0.29c-25.36 -40.55 -48.73 -36.75 -48.96 -36.7a0.64 0.64 0 0 1 -0.73 -0.5a0.62 0.62 0 0 1 0.5 -0.72c0.99 -0.19 24.39 -4.08 50.25 37.27a0.62 0.62 0 0 1 -0.53 0.95","padBezel":"M819.49 476.87H492.55c-16.73 0 -30.35 -13.62 -30.35 -30.35V257.04a0.63 0.63 0 0 1 1.25 0c0 0.03 0 0.05 -0 0.07v189.4c0 16.05 13.05 29.1 29.1 29.1h326.94c16.05 0 29.1 -13.05 29.1 -29.1V257.04a0.62 0.62 0 1 1 1.25 0v189.47c0 16.73 -13.62 30.35 -30.35 30.35","l1":"M220.155,248.249l0,-9.95c0.054,-0.346 0.667,-2.825 2.538,-4.079c0.325,-0.217 38.479,-21.508 73.283,-21.508c45.088,-0 71.571,13.029 71.833,13.158c0.13,0.067 3.267,1.671 3.267,4.658l0,13.68c-67.903,-2.593 -117.093,-0.995 -150.921,4.041Z","r1":"M940.98,244.208l0,-13.68c0,-2.987 3.129,-4.591 3.263,-4.658c0.258,-0.129 26.741,-13.158 71.829,-13.158c34.662,-0 72.967,21.291 73.287,21.508c1.88,1.254 2.48,3.738 2.505,3.842l0.025,10.187c-43.734,-4.75 -93.667,-6.289 -150.909,-4.041Z","touchpad":"M820.042,469.996l-327.483,-0c-22,-0 -22.784,-22.75 -22.792,-22.984l-0,-193.691c-0,-0.346 373.058,-0.346 373.058,-0l0,193.679c-0.004,0.246 -0.779,22.996 -22.783,22.996Z","share":"M418.365,356.227c-10.158,0 -18.425,-8.266 -18.425,-18.425l0,-32.212c0,-10.163 8.267,-18.429 18.425,-18.429c10.159,-0 18.425,8.266 18.425,18.429l0,32.212c0,10.159 -8.266,18.425 -18.425,18.425Z","options":"M893.683,356.227c-10.159,0 -18.425,-8.266 -18.425,-18.425l-0,-32.212c-0,-10.163 8.266,-18.429 18.425,-18.429c10.162,-0 18.433,8.266 18.433,18.429l0,32.212c0,10.159 -8.271,18.425 -18.433,18.425Z","psBtn":"M655.898,627.876c-15.796,0 -28.646,-12.745 -28.646,-28.416c0,-15.667 12.85,-28.413 28.646,-28.413c15.788,0 28.629,12.746 28.629,28.413c0,15.671 -12.841,28.416 -28.629,28.416Z","psP":"M650.69 583.31c2.92 0.52 7.18 1.78 9.46 2.53c5.81 1.95 7.79 4.38 7.79 9.85c0 5.33 -3.37 7.36 -7.65 5.34v-9.94c0 -1.16 -0.22 -2.24 -1.35 -2.54c-0.85 -0.28 -1.39 0.51 -1.39 1.67v24.89l-6.86 -2.12v-29.67Z","psSR":"M658.86 610.77l11.03 -3.85c1.25 -0.44 1.44 -1.06 0.42 -1.39c-1.01 -0.32 -2.85 -0.23 -4.09 0.22l-7.36 2.52v-4.02l0.42 -0.14s2.13 -0.73 5.12 -1.05c2.99 -0.33 6.64 0.04 9.5 1.09c3.24 1.01 3.61 2.48 2.78 3.5c-0.83 1.02 -2.83 1.74 -2.83 1.74l-14.99 5.28v-3.89Z","psSL":"M638.09 610.37c-3.32 -0.93 -3.88 -2.82 -2.36 -3.92c1.4 -1.02 3.78 -1.78 3.78 -1.78l9.84 -3.42v3.9l-7.08 2.48c-1.25 0.44 -1.44 1.06 -0.42 1.39c1.01 0.32 2.86 0.23 4.11 -0.21l3.39 -1.21v3.49c-0.21 0.03 -0.45 0.07 -0.68 0.11a22.77 22.77 0 0 1 -10.59 -0.82Z","dUp":"M293.806,424.22c-5.875,0 -9.417,-3.692 -9.567,-3.85c-0.629,-0.637 -15.975,-16.112 -18.158,-18.683c-3.046,-3.584 -4.021,-8.45 -4.063,-8.654c-0.033,-0.375 -2.096,-25.955 -2.608,-30.963c-0.608,-6.012 1.125,-10.558 5.617,-14.742c6.3,-5.883 19.125,-7.12 28.779,-7.12c9.65,-0 22.479,1.237 28.779,7.12c4.483,4.188 6.212,8.734 5.604,14.742c-0.512,5.008 -2.562,30.588 -2.583,30.846c-0.059,0.325 -1.038,5.187 -4.075,8.771c-2.184,2.571 -17.538,18.046 -18.192,18.704c-0.125,0.137 -3.667,3.829 -9.533,3.829Z","dRight":"M371.882,471.979c-0.742,0 -1.496,-0.041 -2.263,-0.121c-5.008,-0.512 -30.587,-2.566 -30.845,-2.587c-0.321,-0.058 -5.192,-1.033 -8.775,-4.071c-2.567,-2.192 -18.042,-17.533 -18.7,-18.187c-0.138,-0.125 -3.83,-3.667 -3.83,-9.542c0,-5.871 3.692,-9.417 3.85,-9.567c0.638,-0.629 16.113,-15.975 18.675,-18.158c3.584,-3.038 8.455,-4.021 8.663,-4.058c0.375,-0.038 25.954,-2.096 30.962,-2.605c5.796,-0.604 10.542,1.105 14.742,5.609c5.883,6.3 7.117,19.125 7.117,28.779c-0,9.65 -1.234,22.475 -7.117,28.783c-3.646,3.904 -7.608,5.725 -12.479,5.725Z","dDown":"M293.805,535.04c-9.654,0 -22.483,-1.233 -28.779,-7.112c-4.488,-4.188 -6.221,-8.738 -5.613,-14.746c0.513,-5.004 2.571,-30.588 2.592,-30.846c0.054,-0.321 1.029,-5.183 4.079,-8.771c2.179,-2.571 17.525,-18.042 18.175,-18.704c0.129,-0.133 3.671,-3.829 9.546,-3.829c5.867,-0 9.408,3.696 9.554,3.85c0.633,0.641 15.988,16.112 18.167,18.687c3.041,3.584 4.025,8.446 4.062,8.65c0.038,0.375 2.088,25.959 2.6,30.959c0.609,6.012 -1.121,10.558 -5.604,14.75c-6.296,5.879 -19.125,7.112 -28.779,7.112Z","dLeft":"M215.725,472.286c-4.867,0 -8.833,-1.816 -12.483,-5.725c-5.884,-6.316 -7.117,-19.133 -7.117,-28.779c-0,-9.646 1.233,-22.466 7.112,-28.779c4.209,-4.508 8.95,-6.208 14.755,-5.608c5,0.512 30.579,2.566 30.837,2.587c0.321,0.059 5.192,1.034 8.775,4.071c2.575,2.183 18.046,17.533 18.708,18.188c0.134,0.125 3.821,3.666 3.821,9.541c0,5.871 -3.687,9.413 -3.841,9.563c-0.642,0.633 -16.113,15.975 -18.684,18.162c-3.587,3.042 -8.458,4.017 -8.662,4.059c-0.375,0.033 -25.954,2.091 -30.954,2.604c-0.771,0.079 -1.525,0.116 -2.267,0.116Z","arrUp":"M277.4 335.58c0.05 0.01 0.13 0.02 0.22 0.02h33.96c0.07 0 0.14 -0.01 0.19 -0.01c-0.03 -0.04 -0.07 -0.09 -0.12 -0.14l-16.66 -16.29c-0.42 -0.42 -1.18 -0.41 -1.6 0.02l-15.85 16.23a1.28 1.28 0 0 0 -0.14 0.17Z","arrRight":"M396.1 421.07a1.51 1.51 0 0 0 -0.02 0.23v33.95c0 0.08 0 0.15 0.01 0.2a1.21 1.21 0 0 0 0.14 -0.13l16.28 -16.66a1.13 1.13 0 0 0 -0.02 -1.59l-16.23 -15.85a1.29 1.29 0 0 0 -0.17 -0.15Z","arrDown":"M275.82 539.66c0.03 0.04 0.07 0.09 0.13 0.14l16.66 16.28a1.14 1.14 0 0 0 1.6 -0.02l15.85 -16.23c0.06 -0.07 0.11 -0.12 0.14 -0.17a1.5 1.5 0 0 0 -0.23 -0.02h-33.96c-0.08 0 -0.15 0.01 -0.2 0.01Z","arrLeft":"M191.51 419.8a1.1 1.1 0 0 0 -0.13 0.12l-16.3 16.66a1.14 1.14 0 0 0 0.02 1.6l16.23 15.85a0.89 0.89 0 0 0 0.17 0.14a1.52 1.52 0 0 0 0.02 -0.23v-33.95c0 -0.08 -0.01 -0.14 -0.01 -0.2Z","lsRing":"M470.032 701.394c-55.28 0-101.642-43.458-104.58-99.3-.875-16.687 2.559-40.1 8.88-47.004a.622.622 0 0 1 .883-.042c.258.238.275.63.042.884-5.938 6.487-9.413 29.687-8.555 46.096 2.996 57.012 51.834 100.983 108.817 97.975 27.613-1.45 53.013-13.571 71.513-34.125 18.508-20.559 27.9-47.084 26.445-74.696-1.445-27.617-13.562-53.021-34.12-71.529-20.55-18.509-47.075-27.884-74.696-26.45-15.888.833-40.7 8.645-43.367 12a.618.618 0 0 1-.875.095.618.618 0 0 1-.1-.875c3.121-3.925 28.796-11.658 44.279-12.47 27.929-1.442 54.792 8.041 75.596 26.77 20.804 18.734 33.067 44.442 34.533 72.392 1.467 27.946-8.037 54.796-26.762 75.6-18.729 20.8-44.433 33.067-72.379 34.533-1.863.1-3.713.146-5.554.146","rsRing":"M842.09 701.396c-1.867 0-3.738-.05-5.617-.146-57.691-3.029-102.171-52.437-99.146-110.133 3.034-57.704 52.467-102.221 110.125-99.163 15.488.813 41.167 8.542 44.28 12.471a.623.623 0 1 1-.98.775c-2.658-3.354-27.47-11.167-43.366-11.996-56.996-3.058-105.813 40.959-108.809 97.975-2.987 57.013 40.955 105.829 97.959 108.821 27.646 1.458 54.15-7.946 74.7-26.45 20.546-18.508 32.662-43.904 34.108-71.517.871-16.404-2.6-39.604-8.546-46.1a.63.63 0 0 1 .042-.883.618.618 0 0 1 .883.042c6.325 6.912 9.75 30.325 8.871 47.004-1.467 27.95-13.725 53.654-34.521 72.383-19.404 17.471-44.071 26.917-69.983 26.917","l1Seam":"M221.19 250.21a1.04 1.04 0 0 1 -0.17 -2.07c0.32 -0.05 32.17 -5.47 74.98 -5.87c42.73 -0.42 73.25 1.63 73.55 1.65c0.57 0.04 1.01 0.54 0.97 1.11c-0.04 0.57 -0.55 1 -1.11 0.97c-0.3 -0.02 -30.68 -2.07 -73.39 -1.65c-42.63 0.4 -74.33 5.79 -74.65 5.84c-0.06 0.01 -0.12 0.01 -0.18 0.01","r1Seam":"M1090.85 250.21c-0.06 0 -0.12 -0 -0.18 -0.01c-0.32 -0.06 -32.02 -5.44 -74.65 -5.84c-42.7 -0.42 -73.09 1.63 -73.39 1.65c-0.61 0.05 -1.07 -0.4 -1.11 -0.97a1.04 1.04 0 0 1 0.97 -1.11c0.3 -0.02 30.75 -2.07 73.55 -1.65c42.81 0.4 74.66 5.82 74.98 5.87a1.04 1.04 0 0 1 -0.17 2.07"};
+
+    function renderDualShock4TopAngleSVG(widthPx = 440, styleIdx = 0, uid = "ds4_top") {
+      // Exact orthographic Top-Edge Elevation aligned 1:1 horizontally to daidr's Front View (x = 36..1276, cx = 656.0)!
+      // L2/L1: x=220..371 (cx=295.6) | R2/R1: x=941..1092 (cx=1016.4) | V-Lightbar + Micro-USB: x=468..844 (cx=656.0) | Sticks: cx=470.1 & 842.1
+      const vbX = 36, vbW = 1240, vbH = 282;
+      const hPx = Math.round(widthPx * (vbH / vbW));
+      const accent = "#1c72e2";
+      const mutedTxt = isDark ? "rgba(242,244,248,0.56)" : "rgba(18,21,28,0.56)";
+      const isWhite = styleIdx === 1;
+      const isAnniv = styleIdx === 2;
+
+      const l2Clamped = Math.max(0, Math.min(1, ovTestLT));
+      const r2Clamped = Math.max(0, Math.min(1, ovTestRT));
+      const l1On = ovTestPressed.has("lb");
+      const r1On = ovTestPressed.has("rb");
+      const padOn = ovTestPressed.has("touchpad");
+
+      const maxTravel = 24;
+      const l2Travel = +(l2Clamped * maxTravel).toFixed(1);
+      const r2Travel = +(r2Clamped * maxTravel).toFixed(1);
+      const l1Travel = l1On ? 5 : 0;
+      const r1Travel = r1On ? 5 : 0;
+
+      // Sculpted PlayStation 4 flared L2 & R2 analog trigger paddles (aligned dead-on to cx=295.6 & cx=1016.4!)
+      const l2D = "M 226 146 L 236 52 C 240 24 260 12 295.6 12 C 331 12 350 24 354 52 L 365 146 Z";
+      const r2D = "M 947 146 L 958 52 C 962 24 981 12 1016.4 12 C 1052 12 1072 24 1076 52 L 1086 146 Z";
+
+      const l2VisBase = 86 - l2Travel;
+      const l2FillTop = +(l2VisBase - Math.max(20, l2VisBase - 12) * l2Clamped).toFixed(1);
+      const r2VisBase = 86 - r2Travel;
+      const r2FillTop = +(r2VisBase - Math.max(20, r2VisBase - 12) * r2Clamped).toFixed(1);
+
+      // Authentic rounded low-profile DualShock 4 L1 & R1 bumpers (exact X-aligned to Front L1 220..371 & R1 941..1092!)
+      const l1D = "M 220 198 C 221 158 242 142 295.6 142 C 348 142 370 154 371 174 L 371 200 C 371 208 363 213 351 213 L 238 213 C 225 213 219 208 220 198 Z";
+      const r1D = "M 1092 198 C 1091 158 1070 142 1016.4 142 C 964 142 942 154 941 174 L 941 200 C 941 208 949 213 961 213 L 1074 213 C 1087 213 1093 208 1092 198 Z";
+
+      // Symmetrical side-profile DualShock 4 thumbsticks peeking past front rim (aligned dead-on to Front cx=470.1 & 842.1!)
+      const lsShiftX = +(ovTestLeftStick.x * 22).toFixed(1);
+      const rsShiftX = +(ovTestRightStick.x * 22).toFixed(1);
+
+      const shTop = isWhite ? "#f0f2f7" : (isAnniv ? "#cccfd6" : "#222632");
+      const shMid = isWhite ? "#dce1eb" : (isAnniv ? "#b4b8c0" : "#151822");
+      const shBot = isWhite ? "#c4ccd9" : (isAnniv ? "#989da6" : "#0b0d13");
+      const shStr = isWhite ? "#aab4c4" : (isAnniv ? "#7d828c" : "rgba(216,226,242,0.26)");
+      const bmpFill = isAnniv ? "#5c606a" : "#13161f";
+      const bmpStr  = isAnniv ? "rgba(240,244,250,0.34)" : "rgba(216,226,242,0.28)";
+      const trTop   = isAnniv ? "#707580" : "#292f3d";
+      const trMid   = isAnniv ? "#545862" : "#161923";
+      const trBot   = isAnniv ? "#3d4048" : "#0b0d13";
+      const stickTop = isAnniv ? "#676b75" : "#252a37";
+      const stickMid = isAnniv ? "#4d515a" : "#171a24";
+      const stickBot = isAnniv ? "#383b42" : "#0e1017";
+
+      return `<svg width="${widthPx}" height="${hPx}" viewBox="${vbX} 0 ${vbW} ${vbH}" fill="none" xmlns="http://www.w3.org/2000/svg" class="ds-svg">
+        <defs>
+          <clipPath id="${uid}_l2c"><path d="${l2D}"/></clipPath>
+          <clipPath id="${uid}_r2c"><path d="${r2D}"/></clipPath>
+          <linearGradient id="${uid}_sh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${shTop}"/>
+            <stop offset="52%" stop-color="${shMid}"/>
+            <stop offset="100%" stop-color="${shBot}"/>
+          </linearGradient>
+          <linearGradient id="${uid}_tr" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${trTop}"/>
+            <stop offset="55%" stop-color="${trMid}"/>
+            <stop offset="100%" stop-color="${trBot}"/>
+          </linearGradient>
+          <linearGradient id="${uid}_lb" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${padOn ? "#8ac6ff" : "#5ca5ff"}"/>
+            <stop offset="50%" stop-color="${padOn ? "#388bff" : "#236ee0"}"/>
+            <stop offset="100%" stop-color="${padOn ? "#1f6be0" : "#164ba8"}"/>
+          </linearGradient>
+          <linearGradient id="${uid}_musb" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a2afc6" stop-opacity="0.78"/>
+            <stop offset="50%" stop-color="#434c5f" stop-opacity="0.56"/>
+            <stop offset="100%" stop-color="#c0cee4" stop-opacity="0.68"/>
+          </linearGradient>
+          <linearGradient id="${uid}_sc" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stickMid}"/>
+            <stop offset="48%" stop-color="${stickTop}"/>
+            <stop offset="100%" stop-color="${stickBot}"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 1. Flared Sculpted PlayStation 4 L2 & R2 Analog Triggers emerging cleanly from top shell -->
+        <g class="ds-btn" onclick="clickOvTriggerBar(event,'lt',true)">
+          <g transform="translate(0,${l2Travel})">
+            <path d="${l2D}" fill="url(#${uid}_tr)"/>
+            ${l2Clamped > 0.005 ? `<g clip-path="url(#${uid}_l2c)" style="pointer-events:none"><rect x="218" y="${l2FillTop}" width="156" height="${(154 - l2FillTop).toFixed(1)}" fill="${accent}" fill-opacity="0.88"/></g>` : ""}
+            <path d="${l2D}" fill="none" stroke="${l2Clamped > 0.04 ? "rgba(130,192,255,0.78)" : "rgba(216,226,242,0.30)"}" stroke-width="2.6"/>
+          </g>
+        </g>
+
+        <g class="ds-btn" onclick="clickOvTriggerBar(event,'rt',true)">
+          <g transform="translate(0,${r2Travel})">
+            <path d="${r2D}" fill="url(#${uid}_tr)"/>
+            ${r2Clamped > 0.005 ? `<g clip-path="url(#${uid}_r2c)" style="pointer-events:none"><rect x="939" y="${r2FillTop}" width="156" height="${(154 - r2FillTop).toFixed(1)}" fill="${accent}" fill-opacity="0.88"/></g>` : ""}
+            <path d="${r2D}" fill="none" stroke="${r2Clamped > 0.04 ? "rgba(130,192,255,0.78)" : "rgba(216,226,242,0.30)"}" stroke-width="2.6"/>
+          </g>
+        </g>
+
+        <!-- 2. Iconic Sculpted DualShock 4 Top-Edge Chassis Cross-Section -->
+        <path d="M 142 204 C 148 134 202 84 298 80 C 374 77 446 92 524 96 L 788 96 C 866 92 938 77 1014 80 C 1110 84 1164 134 1170 204 C 1171 222 1152 232 1114 232 L 198 232 C 160 232 141 222 142 204 Z" fill="url(#${uid}_sh)" stroke="${shStr}" stroke-width="2.6"/>
+
+        <!-- 3. Center Dark Recessed Lightbar Bay + Signature DualShock 4 Wide V-Shaped Rear Lightbar + Centered Micro-USB Port -->
+        <g>
+          <path d="M 454 128 C 454 116 466 110 486 110 L 826 110 C 846 110 858 116 858 128 L 858 206 C 858 216 848 222 832 222 L 480 222 C 464 222 454 216 454 206 Z" fill="#080a0f" stroke="rgba(216,226,242,0.22)" stroke-width="2.2"/>
+          <!-- Iconic DualShock 4 Wide V-Shaped / Trapezoidal Translucent Rear Lightbar (clickable as Touchpad/Lightbar!) -->
+          <path d="M 476 122 L 836 122 C 841 122 844 126 841 131 L 782 162 C 776 165 768 167 758 167 L 554 167 C 544 167 536 165 530 162 L 471 131 C 468 126 471 122 476 122 Z" class="ds-btn" onclick="toggleOvTestBtn('touchpad')" fill="url(#${uid}_lb)" stroke="${padOn ? "rgba(176,222,255,0.92)" : "rgba(116,184,255,0.55)"}" stroke-width="2.0"/>
+          <line x1="518" y1="136" x2="794" y2="136" stroke="rgba(220,240,255,${padOn ? "0.78" : "0.42"})" stroke-width="3.2" stroke-linecap="round" style="pointer-events:none"/>
+
+          <!-- Authentic Centered Trapezoidal D-Shaped MICRO-USB Port (wider top, 45-deg chamfered bottom corners - PS4 authentic!) -->
+          <path d="M 626 184 L 686 184 C 690 184 692 186.5 692 190 L 692 196.5 C 692 198.5 690.5 200.5 688.5 202.2 L 681.5 207.8 C 679.8 209.2 677.6 210 675 210 L 637 210 C 634.4 210 632.2 209.2 630.5 207.8 L 623.5 202.2 C 621.5 200.5 620 198.5 620 196.5 L 620 190 C 620 186.5 622 184 626 184 Z" fill="#020305" stroke="rgba(255,255,255,0.12)" stroke-width="1.4"/>
+          <path d="M 629 187.5 L 683 187.5 C 686 187.5 687.5 189 687.5 191.5 L 687.5 195.8 L 679.5 204.2 C 678.2 205.5 676.6 206.2 674.5 206.2 L 637.5 206.2 C 635.4 206.2 633.8 205.5 632.5 204.2 L 624.5 195.8 L 624.5 191.5 C 624.5 189 626 187.5 629 187.5 Z" fill="#030407" stroke="url(#${uid}_musb)" stroke-width="2.0"/>
+          <!-- Micro-USB Upper Wafer Contact Tongue -->
+          <rect x="635" y="191.8" width="42" height="4.2" rx="1.6" fill="#2b3344" stroke="rgba(220,232,250,0.34)" stroke-width="0.9"/>
+        </g>
+
+        <!-- 4. Interactive Rounded DualShock 4 L1 & R1 Shoulder Bumpers -->
+        <g class="ds-btn" onclick="toggleOvTestBtn('lb')" transform="translate(0,${l1Travel})">
+          <path d="${l1D}" fill="${l1On ? accent : bmpFill}" stroke="${l1On ? "rgba(130,192,255,0.80)" : bmpStr}" stroke-width="2.4"/>
+          <path d="M 244 156 C 266 150 286 149 314 149 L 354 152" stroke="rgba(255,255,255,${l1On ? "0.34" : "0.14"})" stroke-width="2.0" stroke-linecap="round" fill="none"/>
+        </g>
+        <g class="ds-btn" onclick="toggleOvTestBtn('rb')" transform="translate(0,${r1Travel})">
+          <path d="${r1D}" fill="${r1On ? accent : bmpFill}" stroke="${r1On ? "rgba(130,192,255,0.80)" : bmpStr}" stroke-width="2.4"/>
+          <path d="M 958 152 L 998 149 C 1026 149 1046 150 1068 156" stroke="rgba(255,255,255,${r1On ? "0.34" : "0.14"})" stroke-width="2.0" stroke-linecap="round" fill="none"/>
+        </g>
+
+        <!-- 5. Live Symmetrical Side-Profile DualShock 4 Thumbsticks peeking past Front Lip (cx=470.1 & 842.1!) -->
+        <g style="pointer-events:none">
+          <g transform="translate(${lsShiftX},0)">
+            <rect x="451" y="232" width="38" height="15" rx="5" fill="${stickBot}" stroke="rgba(216,226,242,0.18)" stroke-width="1.6"/>
+            <path d="M 410 245 C 410 239 420 237 434 237 L 506 237 C 520 237 530 239 530 245 L 527.5 258 C 525 264 510 269 470.1 269 C 430 269 415 264 412.5 258 Z" fill="url(#${uid}_sc)" stroke="rgba(216,226,242,0.28)" stroke-width="2.2"/>
+          </g>
+          <g transform="translate(${rsShiftX},0)">
+            <rect x="823" y="232" width="38" height="15" rx="5" fill="${stickBot}" stroke="rgba(216,226,242,0.18)" stroke-width="1.6"/>
+            <path d="M 782 245 C 782 239 792 237 806 237 L 878 237 C 892 237 902 239 902 245 L 899.5 258 C 897 264 882 269 842.1 269 C 802 269 787 264 784.5 258 Z" fill="url(#${uid}_sc)" stroke="rgba(216,226,242,0.28)" stroke-width="2.2"/>
+          </g>
+        </g>
+
+        <!-- 6. Clean Flanking Orthographic Readouts (L2 / L1 & R2 / R1) -->
+        <text x="196" y="66" text-anchor="end" font-size="29" font-weight="600" fill="${l2Clamped > 0.04 ? accent : mutedTxt}" class="ds-btn" onclick="clickOvTriggerBar(event,'lt',true)" style="font-family:Inter,-apple-system,sans-serif">L2 ${l2Clamped.toFixed(2)}</text>
+        <text x="116" y="192" text-anchor="end" font-size="26" font-weight="600" fill="${l1On ? accent : mutedTxt}" class="ds-btn" onclick="toggleOvTestBtn('lb')" style="font-family:Inter,-apple-system,sans-serif">L1</text>
+        <text x="1116" y="66" text-anchor="start" font-size="29" font-weight="600" fill="${r2Clamped > 0.04 ? accent : mutedTxt}" class="ds-btn" onclick="clickOvTriggerBar(event,'rt',true)" style="font-family:Inter,-apple-system,sans-serif">R2 ${r2Clamped.toFixed(2)}</text>
+        <text x="1196" y="192" text-anchor="start" font-size="26" font-weight="600" fill="${r1On ? accent : mutedTxt}" class="ds-btn" onclick="toggleOvTestBtn('rb')" style="font-family:Inter,-apple-system,sans-serif">R1</text>
+      </svg>`;
+    }
+
+    function renderDualShock4FrontAngleSVG(widthPx = 440, styleIdx = 0, uid = "ds4_front") {
+      // 100% Dead-Straight Front-On Sony PlayStation 4 DualShock 4 CUH-ZCT2 V2 CAD (daidr/dualsense-tester, MIT, viewBox 36 206 1240 770 -> true 1.61:1 proportions!)
+      const vbX = 36, vbY = 206, vbW = 1240, vbH = 770;
+      const hPx = Math.round(widthPx * (vbH / vbW));
+      const accent = "#1c72e2";
+
+      const l1On  = ovTestPressed.has("lb");
+      const r1On  = ovTestPressed.has("rb");
+      const padOn = ovTestPressed.has("touchpad");
+      const psOn  = ovTestPressed.has("guide");
+      const shrOn = ovTestPressed.has("view");
+      const optOn = ovTestPressed.has("menu");
+      const upOn  = ovTestPressed.has("up");
+      const dnOn  = ovTestPressed.has("down");
+      const ltOn  = ovTestPressed.has("left");
+      const rtOn  = ovTestPressed.has("right");
+      const triOn = ovTestPressed.has("north");
+      const cirOn = ovTestPressed.has("east");
+      const crsOn = ovTestPressed.has("south");
+      const sqrOn = ovTestPressed.has("west");
+      const l3On  = ovTestPressed.has("l3");
+      const r3On  = ovTestPressed.has("r3");
+
+      // 3 Focused Authentic DualShock 4 CUH-ZCT2 V2 Finishes: 0 = Jet Black, 1 = Glacier White, 2 = 20th Anniversary PS1 Gray
+      const isWhite = styleIdx === 1;
+      const isAnniv = styleIdx === 2;
+
+      const shellTop   = isWhite ? "#f4f6fa" : (isAnniv ? "#cccfd6" : "#222633");
+      const shellMid   = isWhite ? "#e3e7f0" : (isAnniv ? "#b8bcc4" : "#151822");
+      const shellBot   = isWhite ? "#ccd3e0" : (isAnniv ? "#9ea2ab" : "#0b0d13");
+      const shellStr   = isWhite ? "#a6b0c2" : (isAnniv ? "#7a7f8a" : "rgba(214,224,242,0.28)");
+
+      const islandFill = isWhite ? "#eceff6" : (isAnniv ? "#aeb2bb" : "#11141c");
+      const islandStr  = isWhite ? "#b7c0d0" : (isAnniv ? "rgba(68,72,82,0.42)" : "rgba(216,226,242,0.18)");
+      const seamCol    = isWhite ? "rgba(130,142,162,0.42)" : (isAnniv ? "rgba(62,66,76,0.45)" : "rgba(214,224,242,0.16)");
+
+      const padBase    = isWhite ? "#eef1f7" : (isAnniv ? "#999da6" : "#12151e");
+      const padFill    = padOn ? "#1b4079" : padBase;
+      const padStr     = padOn ? "rgba(130,192,255,0.85)" : (isWhite ? "#b2bccd" : (isAnniv ? "#6f7480" : "rgba(214,224,242,0.24)"));
+      const padDotCol  = padOn ? "rgba(190,224,255,0.34)" : (isWhite ? "rgba(85,96,118,0.22)" : (isAnniv ? "rgba(42,46,54,0.24)" : "rgba(214,224,242,0.16)"));
+
+      const l1Base     = isAnniv ? "#5c606a" : "#13161f";
+      const pillBase   = isWhite ? "#cfd5e2" : (isAnniv ? "#8a8f9a" : "#222735");
+      const pillStr    = isWhite ? "#9ca7ba" : (isAnniv ? "#5e636e" : "rgba(216,226,242,0.28)");
+      const labelCol   = isWhite ? "rgba(48,56,72,0.58)" : (isAnniv ? "rgba(38,42,50,0.68)" : "rgba(214,224,242,0.46)");
+
+      const dpadBase   = isAnniv ? "#585c66" : "#1b1f2b";
+      const dpadStr    = isAnniv ? "rgba(235,240,248,0.28)" : "rgba(216,226,242,0.24)";
+      const arrCol     = isWhite ? "rgba(58,66,82,0.46)" : (isAnniv ? "rgba(42,46,54,0.52)" : "rgba(216,226,242,0.34)");
+
+      const btnBase    = isAnniv ? "#525660" : "#191d28";
+      const btnStr     = isAnniv ? "rgba(235,240,248,0.28)" : "rgba(216,226,242,0.26)";
+
+      const psBtnFill  = psOn ? accent : (isAnniv ? "#484c55" : "#141720");
+      const psBtnStr   = psOn ? "rgba(160,212,255,0.9)" : (isAnniv ? "rgba(230,236,246,0.32)" : "rgba(216,226,242,0.26)");
+      const spkHole    = isWhite ? "#545d6e" : (isAnniv ? "#454952" : "#07080c");
+      const spkRim     = isWhite ? "rgba(130,142,162,0.35)" : (isAnniv ? "rgba(235,240,248,0.24)" : "rgba(216,226,242,0.16)");
+
+      // Classic DualShock 4 face button colors (emerald Triangle, coral Circle, PS blue Cross, dusty rose Square)
+      const cTri = triOn ? "#ffffff" : "#35d19b";
+      const cCir = cirOn ? "#ffffff" : "#f05a65";
+      const cCrs = crsOn ? "#ffffff" : "#5298ff";
+      const cSqr = sqrOn ? "#ffffff" : "#d878d8";
+
+      // 100% Concentric Straight-On DualShock 4 Thumbsticks (cx=470.10 & 842.09, cy=596.36, cap r=61.3!)
+      // Authentic DS4 raised outer rubber lip + recessed matte concave center dish (ZERO cogwheels, ZERO glass!)
+      const renderDS4Stick = (cx, cy, stick, pressed, stickId) => {
+        const dx = +(stick.x * 26).toFixed(1), dy = +(stick.y * 26).toFixed(1);
+        const capColA = isAnniv ? "#6c707a" : "#2b303e";
+        const capColB = isAnniv ? "#4e525c" : "#151822";
+        const dishA   = isAnniv ? "#434750" : "#101219";
+        const dishB   = isAnniv ? "#5c606a" : "#222734";
+        const wellBg  = isAnniv ? "#363942" : "#06070b";
+        return `
+          <g class="ds-btn" onclick="toggleOvTestBtn('${stickId}')">
+            <circle cx="${cx}" cy="${cy}" r="96" fill="${isWhite ? "#dde2ec" : (isAnniv ? "#a4a8b2" : "#11141c")}" stroke="${pressed ? "rgba(130,192,255,0.5)" : islandStr}" stroke-width="2.4"/>
+            <circle cx="${cx}" cy="${cy}" r="82" fill="${wellBg}" stroke="rgba(216,226,242,0.14)" stroke-width="2.0"/>
+            <g transform="translate(${dx},${dy})">
+              <circle cx="${cx}" cy="${cy}" r="63" fill="${pressed ? "#184182" : capColB}" stroke="${pressed ? "#78bfff" : "rgba(220,230,248,0.34)"}" stroke-width="2.8"/>
+              <circle cx="${cx}" cy="${cy}" r="56.5" fill="none" stroke="${pressed ? "rgba(180,224,255,0.45)" : capColA}" stroke-width="6.5"/>
+              <circle cx="${cx}" cy="${cy}" r="45.5" fill="${pressed ? "#14376e" : dishA}" stroke="rgba(255,255,255,0.10)" stroke-width="1.6"/>
+              <circle cx="${cx}" cy="${cy}" r="31.5" fill="${pressed ? "#1e52a0" : dishB}" fill-opacity="0.78"/>
+            </g>
+          </g>`;
+      };
+
+      // Authentic DualShock 4 5-4-3 = 12-Hole Center Speaker Grille (exact daidr coordinates!)
+      const spkPts = [
+        [614.3,520.0],[635.2,520.0],[656.0,520.0],[676.9,520.0],[697.7,520.0],
+        [624.8,536.2],[645.6,536.2],[666.5,536.2],[687.3,536.2],
+        [635.2,552.4],[656.0,552.4],[676.9,552.4]
+      ];
+      const speakerHtml = spkPts.map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="5.0" fill="${spkHole}" stroke="${spkRim}" stroke-width="1.2"/>`
+      ).join("");
+
+      return `<svg width="${widthPx}" height="${hPx}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" fill="none" xmlns="http://www.w3.org/2000/svg" class="ds-svg">
+        <defs>
+          <linearGradient id="${uid}_sh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${shellTop}"/>
+            <stop offset="48%" stop-color="${shellMid}"/>
+            <stop offset="100%" stop-color="${shellBot}"/>
+          </linearGradient>
+          <linearGradient id="${uid}_pad_lb" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${padOn ? "#5aa8ff" : "#246ee0"}"/>
+            <stop offset="50%" stop-color="${padOn ? "#9ad0ff" : "#4b98ff"}"/>
+            <stop offset="100%" stop-color="${padOn ? "#5aa8ff" : "#246ee0"}"/>
+          </linearGradient>
+          <pattern id="${uid}_dots" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.45" fill="${padDotCol}"/>
+            <circle cx="12" cy="12" r="1.45" fill="${padDotCol}"/>
+          </pattern>
+          <clipPath id="${uid}_padc"><path d="${DS4_PATHS.touchpad}"/></clipPath>
+        </defs>
+
+        <!-- 1. Authentic DualShock 4 Sculpted Outer Body Shell (true 1.61:1 proportions!) -->
+        <path d="${DS4_PATHS.shell}" fill="url(#${uid}_sh)" stroke="${shellStr}" stroke-width="2.8" stroke-linejoin="round"/>
+
+        <!-- 2. Interactive L1 & R1 Top Shoulder Crowns synced 1:1 with Top Angle -->
+        <path d="${DS4_PATHS.l1}" class="ds-btn" onclick="toggleOvTestBtn('lb')" fill="${l1On ? accent : l1Base}" stroke="${l1On ? "rgba(130,192,255,0.85)" : shellStr}" stroke-width="2.4"/>
+        <path d="${DS4_PATHS.r1}" class="ds-btn" onclick="toggleOvTestBtn('rb')" fill="${r1On ? accent : l1Base}" stroke="${r1On ? "rgba(130,192,255,0.85)" : shellStr}" stroke-width="2.4"/>
+        <path d="${DS4_PATHS.l1Seam}" fill="${seamCol}" style="pointer-events:none"/>
+        <path d="${DS4_PATHS.r1Seam}" fill="${seamCol}" style="pointer-events:none"/>
+
+        <!-- 3. Authentic Molded DualShock 4 Palm Grip Parting Seams -->
+        <path d="${DS4_PATHS.seamL1}" fill="${seamCol}" style="pointer-events:none"/>
+        <path d="${DS4_PATHS.seamL2}" fill="${seamCol}" style="pointer-events:none"/>
+        <path d="${DS4_PATHS.seamR1}" fill="${seamCol}" style="pointer-events:none"/>
+        <path d="${DS4_PATHS.seamR2}" fill="${seamCol}" style="pointer-events:none"/>
+
+        <!-- 4. Signature DualShock 4 Raised Circular Satin-Gloss D-Pad & Face Button Islands -->
+        <circle cx="294.23" cy="436.23" r="136.66" fill="${islandFill}" stroke="${islandStr}" stroke-width="2.4"/>
+        <circle cx="1017.83" cy="436.23" r="136.66" fill="${islandFill}" stroke="${islandStr}" stroke-width="2.4"/>
+
+        <!-- 5. Signature DualShock 4 CUH-ZCT2 V2 Micro-Dotted Touchpad + Translucent Top Lightbar Slit -->
+        <g class="ds-btn" onclick="toggleOvTestBtn('touchpad')">
+          <path d="${DS4_PATHS.padBezel}" fill="${seamCol}" style="pointer-events:none"/>
+          <path d="${DS4_PATHS.touchpad}" fill="${padFill}" stroke="${padStr}" stroke-width="2.6"/>
+          <g clip-path="url(#${uid}_padc)" style="pointer-events:none">
+            <rect x="480" y="284" width="352" height="174" fill="url(#${uid}_dots)"/>
+            <!-- Authentic CUH-ZCT2 V2 Translucent Top Lightbar Slit glowing through Touchpad -->
+            <rect x="492" y="261" width="328" height="8.5" rx="4.25" fill="url(#${uid}_pad_lb)"/>
+            <rect x="526" y="263.4" width="260" height="3.6" rx="1.8" fill="rgba(224,242,255,${padOn ? "0.86" : "0.52"})"/>
+          </g>
+        </g>
+
+        <!-- 6. Authentic Vertical Pill SHARE & OPTIONS Buttons + Micro-Silkscreened Labels -->
+        <text x="418.4" y="279" text-anchor="middle" font-size="14.5" font-weight="600" letter-spacing="1.2" fill="${labelCol}" style="font-family:Inter,-apple-system,sans-serif;pointer-events:none">SHARE</text>
+        <path d="${DS4_PATHS.share}" class="ds-btn" onclick="toggleOvTestBtn('view')" fill="${shrOn ? accent : pillBase}" stroke="${shrOn ? "rgba(155,208,255,0.88)" : pillStr}" stroke-width="2.4"/>
+
+        <text x="893.7" y="279" text-anchor="middle" font-size="14.5" font-weight="600" letter-spacing="1.1" fill="${labelCol}" style="font-family:Inter,-apple-system,sans-serif;pointer-events:none">OPTIONS</text>
+        <path d="${DS4_PATHS.options}" class="ds-btn" onclick="toggleOvTestBtn('menu')" fill="${optOn ? accent : pillBase}" stroke="${optOn ? "rgba(155,208,255,0.88)" : pillStr}" stroke-width="2.4"/>
+
+        <!-- 7. Authentic 12-Hole (5-4-3) Center Speaker Grille & Recessed Round PS Home Button -->
+        <g style="pointer-events:none">${speakerHtml}</g>
+        <g class="ds-btn" onclick="toggleOvTestBtn('guide')">
+          <path d="${DS4_PATHS.psBtn}" fill="${psBtnFill}" stroke="${psBtnStr}" stroke-width="2.4"/>
+          ${isAnniv && !psOn
+            ? `<path d="${DS4_PATHS.psP}" fill="#e53935"/><path d="${DS4_PATHS.psSR}" fill="#f5b800"/><path d="${DS4_PATHS.psSL}" fill="#2997ff"/>`
+            : `<path d="${DS4_PATHS.psP}" fill="${psOn ? "#ffffff" : "rgba(226,234,248,0.88)"}"/><path d="${DS4_PATHS.psSR}" fill="${psOn ? "#ffffff" : "rgba(226,234,248,0.88)"}"/><path d="${DS4_PATHS.psSL}" fill="${psOn ? "#ffffff" : "rgba(226,234,248,0.88)"}"/>`
+          }
+        </g>
+
+        <!-- 8. Authentic Sony 4-Piece DualShock 4 D-Pad + 4 Recessed Outer Arrow Triangles -->
+        <g>
+          <path d="${DS4_PATHS.arrUp}" fill="${upOn ? "#6bb3ff" : arrCol}" style="pointer-events:none"/>
+          <path d="${DS4_PATHS.arrRight}" fill="${rtOn ? "#6bb3ff" : arrCol}" style="pointer-events:none"/>
+          <path d="${DS4_PATHS.arrDown}" fill="${dnOn ? "#6bb3ff" : arrCol}" style="pointer-events:none"/>
+          <path d="${DS4_PATHS.arrLeft}" fill="${ltOn ? "#6bb3ff" : arrCol}" style="pointer-events:none"/>
+          <path d="${DS4_PATHS.dUp}" class="ds-btn" onclick="toggleOvTestBtn('up')" fill="${upOn ? accent : dpadBase}" stroke="${upOn ? "rgba(155,208,255,0.88)" : dpadStr}" stroke-width="2.4"/>
+          <path d="${DS4_PATHS.dRight}" class="ds-btn" onclick="toggleOvTestBtn('right')" fill="${rtOn ? accent : dpadBase}" stroke="${rtOn ? "rgba(155,208,255,0.88)" : dpadStr}" stroke-width="2.4"/>
+          <path d="${DS4_PATHS.dDown}" class="ds-btn" onclick="toggleOvTestBtn('down')" fill="${dnOn ? accent : dpadBase}" stroke="${dnOn ? "rgba(155,208,255,0.88)" : dpadStr}" stroke-width="2.4"/>
+          <path d="${DS4_PATHS.dLeft}" class="ds-btn" onclick="toggleOvTestBtn('left')" fill="${ltOn ? accent : dpadBase}" stroke="${ltOn ? "rgba(155,208,255,0.88)" : dpadStr}" stroke-width="2.4"/>
+        </g>
+
+        <!-- 9. Authentic Matte DualShock 4 Action Buttons (Triangle / Circle / Cross / Square - ZERO glass glare!) -->
+        <g class="ds-btn" onclick="toggleOvTestBtn('north')">
+          <circle cx="1019.84" cy="352.11" r="37.7" fill="${triOn ? "#26a87b" : btnBase}" stroke="${triOn ? "#8ef0c9" : btnStr}" stroke-width="2.5"/>
+          <polygon points="1019.84,329.5 1041.2,366.5 998.5,366.5" fill="none" stroke="${cTri}" stroke-width="5.2" stroke-linejoin="round"/>
+        </g>
+        <g class="ds-btn" onclick="toggleOvTestBtn('east')">
+          <circle cx="1105.06" cy="438.24" r="37.7" fill="${cirOn ? "#c73c48" : btnBase}" stroke="${cirOn ? "#ff9ba4" : btnStr}" stroke-width="2.5"/>
+          <circle cx="1105.06" cy="438.24" r="21.0" fill="none" stroke="${cCir}" stroke-width="5.2"/>
+        </g>
+        <g class="ds-btn" onclick="toggleOvTestBtn('south')">
+          <circle cx="1019.83" cy="523.36" r="37.7" fill="${crsOn ? accent : btnBase}" stroke="${crsOn ? "#92c8ff" : btnStr}" stroke-width="2.5"/>
+          <path d="M1002.6,506.1 L1037.1,540.6 M1037.1,506.1 L1002.6,540.6" stroke="${cCrs}" stroke-width="5.6" stroke-linecap="round"/>
+        </g>
+        <g class="ds-btn" onclick="toggleOvTestBtn('west')">
+          <circle cx="933.90" cy="437.96" r="37.7" fill="${sqrOn ? "#a94dad" : btnBase}" stroke="${sqrOn ? "#f0a6f0" : btnStr}" stroke-width="2.5"/>
+          <rect x="915.4" y="419.5" width="37.0" height="37.0" rx="2.0" fill="none" stroke="${cSqr}" stroke-width="5.2"/>
+        </g>
+
+        <!-- 10. Sculpted Circular Gimbal Collars & 100% Concentric DualShock 4 Concave Matte-Rubber Thumbsticks -->
+        ${renderDS4Stick(470.10, 596.42, ovTestLeftStick, l3On, "l3")}
+        ${renderDS4Stick(842.09, 596.31, ovTestRightStick, r3On, "r3")}
+      </svg>`;
+    }
+
+    function renderDualShock4HardwareSVG(widthPx = 440, styleIdx = 0, uid = "ds4") {
+      // Exact locked Dual-Angle Orthographic 02 · Projection Lines architecture!
+      const topSvg = renderDualShock4TopAngleSVG(widthPx, styleIdx, uid + "_top");
+      const frontSvg = renderDualShock4FrontAngleSVG(widthPx, styleIdx, uid + "_front");
+      const projStroke = isDark ? "rgba(116,184,255,0.28)" : "rgba(28,114,226,0.28)";
+      return `<div class="flex flex-col items-center">
+        <div>${topSvg}</div>
+        <svg width="${widthPx}" height="20" viewBox="36 0 1240 56" fill="none" class="my-0.5" style="pointer-events:none">
+          <line x1="295.6" y1="2" x2="295.6" y2="54" stroke="${projStroke}" stroke-width="2.5" stroke-dasharray="7 7"/>
+          <line x1="656.0" y1="2" x2="656.0" y2="54" stroke="${projStroke}" stroke-width="2.5" stroke-dasharray="7 7"/>
+          <line x1="1016.4" y1="2" x2="1016.4" y2="54" stroke="${projStroke}" stroke-width="2.5" stroke-dasharray="7 7"/>
+        </svg>
+        <div>${frontSvg}</div>
+      </div>`;
+    }
+
     function toggleOvShowCirc() {
       ovTestShowCirc = !ovTestShowCirc;
       renderOvernightStudio();
@@ -8270,20 +8660,19 @@
     }
 
     function renderOvTesterMiniThumb(idx) {
-      const shells = ["#151821", "#ebedf2", "#151821", "#181c25", "#626b7c", "#183154"];
-      const chins  = ["#0d0f15", "#12151c", "#0d0f15", "#07080c", "#0e1016", "#0b1322"];
-      const strks  = ["rgba(216,226,242,0.34)", "#aeb7c6", "rgba(216,226,242,0.34)", "rgba(226,236,252,0.46)", "rgba(226,236,252,0.46)", "rgba(176,210,255,0.44)"];
-      const sh = shells[idx] || shells[0], ch = chins[idx] || chins[0], st = strks[idx] || strks[0];
-      const symDots = idx === 2
-        ? `<circle cx="28.5" cy="9.5" r="1.15" fill="#35d19b"/><circle cx="30.6" cy="11.6" r="1.15" fill="#f05a65"/><circle cx="28.5" cy="13.7" r="1.15" fill="#5298ff"/><circle cx="26.4" cy="11.6" r="1.15" fill="#d878d8"/>`
-        : `<circle cx="28.5" cy="9.5" r="1.05" fill="${idx===1?"#2a303d":"#e4eaf6"}"/><circle cx="30.6" cy="11.6" r="1.05" fill="${idx===1?"#2a303d":"#e4eaf6"}"/><circle cx="28.5" cy="13.7" r="1.05" fill="${idx===1?"#2a303d":"#e4eaf6"}"/><circle cx="26.4" cy="11.6" r="1.05" fill="${idx===1?"#2a303d":"#e4eaf6"}"/>`;
-      return `<div class="w-full h-12 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><svg width="42" height="28" viewBox="0 0 38 27" fill="none">
-        <path d="M 9.5 6 C 6.2 6 4.4 8.2 3.2 12.2 L 1.4 20.5 C 1 23.2 3 24.8 5.2 24.4 C 7.2 24 8.6 21.8 10.6 19.6 L 27.4 19.6 C 29.4 21.8 30.8 24 32.8 24.4 C 35 24.8 37 23.2 36.6 20.5 L 34.8 12.2 C 33.6 8.2 31.8 6 28.5 6 Z" fill="${sh}" stroke="${st}" stroke-width="1.1"/>
-        <path d="M 10.2 14.5 L 27.8 14.5 L 27.4 19.6 L 10.6 19.6 Z" fill="${ch}"/>
-        <path d="M 13.4 7.4 L 24.6 7.4 L 23.8 13.4 L 14.2 13.4 Z" fill="${idx===1?"#f3f5fa":"#10131a"}" stroke="#3b82f6" stroke-width="0.85"/>
-        <circle cx="14.5" cy="17.2" r="2.2" fill="#232732" stroke="${idx===3?"#dce6f7":"rgba(255,255,255,0.24)"}" stroke-width="0.7"/>
-        <circle cx="23.5" cy="17.2" r="2.2" fill="#232732" stroke="${idx===3?"#dce6f7":"rgba(255,255,255,0.24)"}" stroke-width="0.7"/>
-        ${symDots}
+      const shells = ["#181c26", "#e8ecf4", "#babec6"];
+      const pads   = ["#10131a", "#f2f4f9", "#989ca6"];
+      const sticks = ["#222633", "#181c26", "#565a64"];
+      const strks  = ["rgba(216,226,242,0.34)", "#a8b2c4", "#7b808a"];
+      const sh = shells[idx] || shells[0], pd = pads[idx] || pads[0], sk = sticks[idx] || sticks[0], st = strks[idx] || strks[0];
+      return `<div class="w-full h-12 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><svg width="44" height="28" viewBox="0 0 40 27" fill="none">
+        <path d="M 10.2 6.2 C 6.6 6.2 4.6 8.4 3.4 12.6 L 1.6 20.6 C 1.2 23.4 3.4 25.0 5.8 24.4 C 8.0 23.8 9.6 21.4 11.8 19.0 L 28.2 19.0 C 30.4 21.4 32.0 23.8 34.2 24.4 C 36.6 25.0 38.8 23.4 38.4 20.6 L 36.6 12.6 C 35.4 8.4 33.4 6.2 29.8 6.2 Z" fill="${sh}" stroke="${st}" stroke-width="1.1"/>
+        <rect x="14.2" y="7.4" width="11.6" height="6.2" rx="1.2" fill="${pd}" stroke="${st}" stroke-width="0.6"/>
+        <line x1="15.4" y1="8.6" x2="24.6" y2="8.6" stroke="#3b82f6" stroke-width="1.1" stroke-linecap="round"/>
+        <circle cx="15.0" cy="17.0" r="2.2" fill="${sk}" stroke="rgba(255,255,255,0.24)" stroke-width="0.65"/>
+        <circle cx="25.0" cy="17.0" r="2.2" fill="${sk}" stroke="rgba(255,255,255,0.24)" stroke-width="0.65"/>
+        <circle cx="20.0" cy="17.0" r="1.0" fill="${idx===2?"#e53935":"rgba(220,230,246,0.6)"}"/>
+        <circle cx="30.6" cy="9.6" r="1.05" fill="#35d19b"/><circle cx="32.7" cy="11.7" r="1.05" fill="#f05a65"/><circle cx="30.6" cy="13.8" r="1.05" fill="#5298ff"/><circle cx="28.5" cy="11.7" r="1.05" fill="#d878d8"/>
       </svg></div>`;
     }
 
@@ -8369,7 +8758,7 @@
             </div>
           </div>`;
       } else if (ovActiveTab === 1) {
-        const dev = DRAWER_DEVICES[ovTestDevIdx] || DRAWER_DEVICES[1];
+        const dev = OV_TESTER_DEVICES[ovTestDevIdx] || OV_TESTER_DEVICES[2];
         const errL = computeOvCircAvgErr(ovTestCircL).toFixed(1);
         const errR = computeOvCircAvgErr(ovTestCircR).toFixed(1);
         const isTune = ovTestSubTab === "tune";
@@ -8588,7 +8977,11 @@
         const testPageHtml = `
           <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 pt-6 pb-2">
             <div class="lg:col-span-7 flex flex-col items-center justify-center">
-              ${ovTestDevIdx === 0 ? renderXboxHardwareSVG(476, 1, "xsx_locked") : renderDualSenseHardwareSVG(404, vIdx, "ds5_" + vIdx)}
+              ${ovTestDevIdx === 0
+                ? renderXboxHardwareSVG(476, 1, "xsx_locked")
+                : (ovTestDevIdx === 1
+                    ? renderDualSenseHardwareSVG(404, 2, "ds5_locked")
+                    : renderDualShock4HardwareSVG(440, vIdx, "ds4_" + vIdx))}
             </div>
             <div class="lg:col-span-5 lg:border-l ${lineCls} lg:pl-8 flex flex-col justify-between gap-4">
               ${rightPanelHtml}
@@ -8601,24 +8994,25 @@
               ${renderFullHeader}
               ${isTune ? tunePageHtml : testPageHtml}
             </div>
-            <div class="max-w-[960px] mx-auto flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="max-w-[960px] mx-auto flex flex-wrap items-center justify-between gap-2 px-1">
               <div class="min-w-0">
-                <p class="text-[12.5px] font-semibold tracking-tight">${spec.idx} · ${spec.name} <span class="font-normal muted ml-1.5 hidden sm:inline">${ovTestDevIdx === 0 ? 'Xbox · Locked' : 'DualSense · Locked Projection'}</span></p>
+                <p class="text-[12.5px] font-semibold tracking-tight whitespace-nowrap">${spec.idx} · ${spec.name} <span class="font-normal muted ml-1 hidden md:inline">${ovTestDevIdx === 0 ? 'Xbox · Locked' : (ovTestDevIdx === 1 ? 'DualSense · Locked' : 'DualShock 4 · V2')}</span></p>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
                 <div class="glass p-1 rounded-full flex items-center gap-0.5">
                   <button onclick="setOvTestDev(0)" class="pill-toggle ${ovTestDevIdx === 0 ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">Xbox</button>
                   <button onclick="setOvTestDev(1)" class="pill-toggle ${ovTestDevIdx === 1 ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">DualSense</button>
+                  <button onclick="setOvTestDev(2)" class="pill-toggle ${ovTestDevIdx === 2 ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">DualShock 4</button>
                 </div>
                 <div class="glass p-1 rounded-full flex items-center gap-0.5">
-                  <button onclick="setOvTestSubTab('test')" class="pill-toggle ${!isTune ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">Test</button>
-                  <button onclick="setOvTestSubTab('tune')" class="pill-toggle ${isTune ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">Tune (Navy)</button>
+                  <button onclick="setOvTestSubTab('test')" class="pill-toggle ${!isTune ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">Test</button>
+                  <button onclick="setOvTestSubTab('tune')" class="pill-toggle ${isTune ? "is-on" : "muted"} px-2.5 py-1 rounded-full cursor-pointer">Tune (Navy)</button>
                 </div>
                 <div class="glass p-1 rounded-full flex items-center gap-1">
-                  <button onclick="simulateOvCircularitySweep()" class="tactile px-3.5 py-1 rounded-full bg-[#1c72e2] text-white font-semibold cursor-pointer">Test Spin</button>
-                  <button onclick="resetOvCircularity()" class="tactile px-3 py-1 rounded-full muted hover:opacity-100 cursor-pointer">Reset</button>
+                  <button onclick="simulateOvCircularitySweep()" class="tactile px-3 py-1 rounded-full bg-[#1c72e2] text-white font-semibold cursor-pointer">Test Spin</button>
+                  <button onclick="resetOvCircularity()" class="tactile px-2.5 py-1 rounded-full muted hover:opacity-100 cursor-pointer">Reset</button>
                 </div>
-                <button onclick="toggleTheme()" class="tactile glass px-3.5 py-1.5 rounded-full cursor-pointer">Dark / Light</button>
+                <button onclick="toggleTheme()" class="tactile glass px-3 py-1.5 rounded-full cursor-pointer">Dark / Light</button>
               </div>
             </div>
           </div>`;
