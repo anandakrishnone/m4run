@@ -1992,7 +1992,13 @@
     .xsx-cb #ellipse17896 { fill: rgba(216,226,242,0.38) !important; }
     .xsx-cb #path19817 { fill: rgba(216,226,242,0.28) !important; }
     /* Straight-on Front Elevation hides the foreshortened tilted triggers & top bridge (now shown in true Top Angle above!) */
-    .xsx-front-only #g27175, .xsx-front-only #g1756 { display: none !important; }
+    .xsx-front-only #g27175,
+    .xsx-front-only #g4759-6,
+    .xsx-front-only #g5234,
+    .xsx-front-only #g5230,
+    .xsx-front-only #g95973,
+    .xsx-front-only #g4173,
+    .xsx-front-only #g4338 { display: none !important; }
 
     /* Universal Active / Pressed Tactile Illumination */
     .xsx-svg .xsx-a.is-on #path34469 { fill: #2fbf71 !important; }
@@ -6791,8 +6797,8 @@
     let ovTestDevIdx = 0; // 0: Xbox Wireless (Bluetooth 84%)
     let ovTestSubTab = "test"; // "test" | "tune"
     let ovTestPressed = new Set(["south", "rb"]);
-    let ovTestLeftStick = { x: 0.62, y: -0.44 };
-    let ovTestRightStick = { x: -0.26, y: 0.34 };
+    let ovTestLeftStick = { x: 0, y: 0 };
+    let ovTestRightStick = { x: 0, y: 0 };
     let ovTestLT = 0.24;
     let ovTestRT = 0.82;
     let ovTestDeadzone = 8;
@@ -7326,18 +7332,32 @@
     }
 
     function renderXboxFrontAngleSVG(widthPx = 476, uid = "xsx_front") {
-      // Pure Straight-On Front Elevation (cropped tightly to y=132..960 of locked Elite Carbon · Satin Cross faceplate!)
-      const vbY = 132;
-      const vbH = 828;
+      // Complete Straight-On Front Elevation (viewBox y=52..960 includes full rounded Xbox shoulder crown LB/Center/RB, excluding tilted triggers!)
+      const vbY = 52;
+      const vbH = 908;
       const hPx = Math.round(widthPx * (vbH / 1534.7274));
       const accent = "#1c72e2";
 
-      const lx = +(ovTestLeftStick.x * 34).toFixed(1);
-      const ly = +(-ovTestLeftStick.y * 34).toFixed(1);
-      const rx = +(ovTestRightStick.x * 34).toFixed(1);
-      const ry = +(-ovTestRightStick.y * 34).toFixed(1);
+      const lx = +(ovTestLeftStick.x * 30).toFixed(1);
+      const ly = +(-ovTestLeftStick.y * 30).toFixed(1);
+      const rx = +(ovTestRightStick.x * 30).toFixed(1);
+      const ry = +(-ovTestRightStick.y * 30).toFixed(1);
       const lbOn = ovTestPressed.has("lb");
       const rbOn = ovTestPressed.has("rb");
+      const l3On = ovTestPressed.has("l3");
+      const r3On = ovTestPressed.has("r3");
+
+      // Complete rounded top shoulder crown detail (matte beveled LB & RB + clean dark center crown, zero tilted USB-C glyph!)
+      const bmpDetailMarkup = `<g style="pointer-events:none">
+        <g clip-path="url(#${uid}_lbc)"><path d="${XSX_BMP_PATH_D}" fill="url(#${uid}_bmpgrad)"/><path d="M 1226 335 C 1255 300 1320 278 1472 276" stroke="rgba(255,255,255,0.18)" stroke-width="3.0" stroke-linecap="round" fill="none"/></g>
+        <g clip-path="url(#${uid}_rbc)"><path d="${XSX_BMP_PATH_D}" fill="url(#${uid}_bmpgrad)"/><path d="M 2070 276 C 2215 278 2285 300 2324 338" stroke="rgba(255,255,255,0.18)" stroke-width="3.0" stroke-linecap="round" fill="none"/></g>
+        <g clip-path="url(#${uid}_ctrclip)">
+          <path d="${XSX_BMP_PATH_D}" fill="url(#${uid}_piano)"/>
+          <line x1="1558" y1="308" x2="1986" y2="308" stroke="rgba(255,255,255,0.14)" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+      </g>`;
+
+      const bmpFillMarkup = `<g class="xsx-btn" onclick="toggleOvTestBtn('lb')" clip-path="url(#${uid}_lbc)"><path d="${XSX_BMP_PATH_D}" fill="${lbOn ? accent : "#000000"}" fill-opacity="${lbOn ? "0.84" : "0.001"}"/></g><g class="xsx-btn" onclick="toggleOvTestBtn('rb')" clip-path="url(#${uid}_rbc)"><path d="${XSX_BMP_PATH_D}" fill="${rbOn ? accent : "#000000"}" fill-opacity="${rbOn ? "0.84" : "0.001"}"/></g>`;
 
       // Elite Carbon diamond-knurled palm grips & silky cylindrical shell lighting + 3.5mm audio/expansion port
       const shellFxMarkup = `<g style="pointer-events:none" clip-path="url(#${uid}_shellc)"><g transform="matrix(0.996812,0,0,1,-1010.98,-255.90)">
@@ -7366,38 +7386,66 @@
         </g>
       </g></g>`;
 
-      // Normal smooth matte-rubber thumbsticks (zero cogwheel dashes!)
-      const lsDetailMarkup = `<g style="pointer-events:none">
-        <ellipse cx="193.35" cy="-128.21" rx="61.6" ry="55.8" fill="url(#${uid}_stickdish)"/>
-        <ellipse cx="193.35" cy="-128.21" rx="61.4" ry="55.6" fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="3.2"/>
-        <ellipse cx="194.2" cy="-131.5" rx="75.0" ry="70.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.2"/>
-      </g>`;
-      const rsDetailMarkup = `<g style="pointer-events:none">
-        <ellipse cx="988.04" cy="592.22" rx="63.1" ry="56.4" fill="url(#${uid}_stickdish)"/>
-        <ellipse cx="988.04" cy="592.22" rx="62.8" ry="56.2" fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="3.2"/>
-        <ellipse cx="987.2" cy="588.2" rx="76.5" ry="71.0" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.2"/>
-      </g>`;
-
       let body = XSX_CAD_INNER
-        .replace("__LX__", String(lx))
-        .replace("__LY__", String(ly))
-        .replace("__RX__", String(rx))
-        .replace("__RY__", String(ry))
+        .replace("__LX__", "0")
+        .replace("__LY__", "0")
+        .replace("__RX__", "0")
+        .replace("__RY__", "0")
         .replace("__SHELL_FX__", shellFxMarkup)
-        .replace("__BMP_DETAIL__", "")
-        .replace("__BMP_FILL__", "")
+        .replace("__BMP_DETAIL__", bmpDetailMarkup)
+        .replace("__BMP_FILL__", bmpFillMarkup)
         .replace("__LT_FILL__", "")
         .replace("__LT_TEXTURE__", "")
         .replace("__RT_FILL__", "")
         .replace("__RT_TEXTURE__", "")
-        .replace("__LS_DETAIL__", lsDetailMarkup)
-        .replace("__RS_DETAIL__", rsDetailMarkup);
+        .replace("__LS_DETAIL__", "")
+        .replace("__RS_DETAIL__", "");
 
       for (const k of ["north", "east", "south", "west", "guide", "view", "menu", "share", "l3", "r3"]) {
         body = body.replace("__ON_" + k + "__", ovTestPressed.has(k) ? "is-on" : "");
       }
 
       const upOn = ovTestPressed.has("up"), rtDOn = ovTestPressed.has("right"), dnOn = ovTestPressed.has("down"), ltDOn = ovTestPressed.has("left");
+
+      // Helper for 100% mathematically straight, perfectly circular, concentric Straight-On Xbox Thumbsticks!
+      const renderStraightStick = (cx, cy, dx, dy, isPressed, btnKey) => `
+        <g>
+          <!-- Concentric Anti-Friction Collar & Recessed Circular Stick Well -->
+          <circle cx="${cx}" cy="${cy}" r="102" fill="none" stroke="rgba(216,226,242,0.13)" stroke-width="2.4"/>
+          <circle cx="${cx}" cy="${cy}" r="94" fill="#06070a" stroke="rgba(216,226,242,0.26)" stroke-width="3.0"/>
+          <circle cx="${cx}" cy="${cy}" r="88" fill="none" stroke="rgba(0,0,0,0.72)" stroke-width="5"/>
+          <!-- Concentric Translating Smooth Matte-Rubber Thumbstick Cap -->
+          <g class="xsx-btn" onclick="toggleOvTestBtn('${btnKey}')" transform="translate(${dx},${dy})">
+            <circle cx="${cx}" cy="${cy}" r="76" fill="${isPressed ? accent : `url(#${uid}_stickrim)`}" stroke="${isPressed ? "rgba(155,208,255,0.85)" : "rgba(216,226,242,0.30)"}" stroke-width="2.8"/>
+            <circle cx="${cx}" cy="${cy}" r="64" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="2.0"/>
+            <circle cx="${cx}" cy="${cy}" r="54" fill="${isPressed ? "#2f8eff" : `url(#${uid}_stickdish)`}" stroke="rgba(0,0,0,0.58)" stroke-width="3.2"/>
+          </g>
+        </g>`;
+
+      // 100% Mathematically Straight, Perfectly Circular, Symmetric Satin Cross Hybrid 8-Way D-Pad (cx=557.3, cy=655.4)
+      const dcx = 557.3, dcy = 655.4;
+      const straightDpadMarkup = `<g>
+        <!-- Circular Recessed Base Well -->
+        <circle cx="${dcx}" cy="${dcy}" r="105" fill="#06070a" stroke="rgba(0,0,0,0.68)" stroke-width="5"/>
+        <!-- Circular Matte Obsidian 8-Way Concave Dish -->
+        <circle cx="${dcx}" cy="${dcy}" r="98" fill="#13161e" stroke="rgba(216,226,242,0.24)" stroke-width="2.8"/>
+        <!-- Subtle 45-degree 8-way Diagonal Facet Lines -->
+        <g stroke="rgba(216,226,242,0.14)" stroke-width="2.2" style="pointer-events:none">
+          <line x1="${(dcx - 67).toFixed(1)}" y1="${(dcy - 67).toFixed(1)}" x2="${(dcx - 31).toFixed(1)}" y2="${(dcy - 31).toFixed(1)}"/>
+          <line x1="${(dcx + 67).toFixed(1)}" y1="${(dcy - 67).toFixed(1)}" x2="${(dcx + 31).toFixed(1)}" y2="${(dcy - 31).toFixed(1)}"/>
+          <line x1="${(dcx - 67).toFixed(1)}" y1="${(dcy + 67).toFixed(1)}" x2="${(dcx - 31).toFixed(1)}" y2="${(dcy + 31).toFixed(1)}"/>
+          <line x1="${(dcx + 67).toFixed(1)}" y1="${(dcy + 67).toFixed(1)}" x2="${(dcx + 31).toFixed(1)}" y2="${(dcy + 31).toFixed(1)}"/>
+        </g>
+        <!-- Perfectly Straight Symmetric Raised Satin-Charcoal 4-Way Cross -->
+        <path d="M ${dcx - 31} ${dcy - 31} V ${dcy - 86} Q ${dcx - 31} ${dcy - 96} ${dcx - 21} ${dcy - 96} H ${dcx + 21} Q ${dcx + 31} ${dcy - 96} ${dcx + 31} ${dcy - 86} V ${dcy - 31} H ${dcx + 86} Q ${dcx + 96} ${dcy - 31} ${dcx + 96} ${dcy - 21} V ${dcy + 21} Q ${dcx + 96} ${dcy + 31} ${dcx + 86} ${dcy + 31} H ${dcx + 31} V ${dcy + 86} Q ${dcx + 31} ${dcy + 96} ${dcx + 21} ${dcy + 96} H ${dcx - 21} Q ${dcx - 31} ${dcy + 96} ${dcx - 31} ${dcy + 86} V ${dcy + 31} H ${dcx - 86} Q ${dcx - 96} ${dcy + 31} ${dcx - 96} ${dcy + 21} V ${dcy - 21} Q ${dcx - 96} ${dcy - 31} ${dcx - 86} ${dcy - 31} Z" fill="#2c3240" stroke="rgba(216,226,242,0.36)" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- Interactive Directional Press Arm Highlights -->
+        <path d="M ${dcx - 30} ${dcy - 30} V ${dcy - 85} Q ${dcx - 30} ${dcy - 95} ${dcx - 20} ${dcy - 95} H ${dcx + 20} Q ${dcx + 30} ${dcy - 95} ${dcx + 30} ${dcy - 85} V ${dcy - 30} Z" class="xsx-btn" onclick="toggleOvTestBtn('up')" fill="${upOn ? accent : "transparent"}" fill-opacity="${upOn ? "0.88" : "0"}"/>
+        <path d="M ${dcx + 30} ${dcy - 30} H ${dcx + 85} Q ${dcx + 95} ${dcy - 30} ${dcx + 95} ${dcy - 20} V ${dcy + 20} Q ${dcx + 95} ${dcy + 30} ${dcx + 85} ${dcy + 30} H ${dcx + 30} Z" class="xsx-btn" onclick="toggleOvTestBtn('right')" fill="${rtDOn ? accent : "transparent"}" fill-opacity="${rtDOn ? "0.88" : "0"}"/>
+        <path d="M ${dcx - 30} ${dcy + 30} H ${dcx + 30} V ${dcy + 85} Q ${dcx + 30} ${dcy + 95} ${dcx + 20} ${dcy + 95} H ${dcx - 20} Q ${dcx - 30} ${dcy + 95} ${dcx - 30} ${dcy + 85} Z" class="xsx-btn" onclick="toggleOvTestBtn('down')" fill="${dnOn ? accent : "transparent"}" fill-opacity="${dnOn ? "0.88" : "0"}"/>
+        <path d="M ${dcx - 30} ${dcy - 30} H ${dcx - 85} Q ${dcx - 95} ${dcy - 30} ${dcx - 95} ${dcy - 20} V ${dcy + 20} Q ${dcx - 95} ${dcy + 30} ${dcx - 85} ${dcy + 30} H ${dcx - 30} Z" class="xsx-btn" onclick="toggleOvTestBtn('left')" fill="${ltDOn ? accent : "transparent"}" fill-opacity="${ltDOn ? "0.88" : "0"}"/>
+        <!-- Center Concave Thumb Pivot Dimple -->
+        <circle cx="${dcx}" cy="${dcy}" r="15" fill="rgba(0,0,0,0.32)" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" style="pointer-events:none"/>
+      </g>`;
 
       const abxyWells = [
         { cx: 1177.1, cy: 514.6, rx: 53, ry: 50 },
@@ -7409,6 +7457,10 @@
       return `<svg width="${widthPx}" height="${hPx}" viewBox="0 ${vbY} 1534.73 ${vbH}" fill="none" xmlns="http://www.w3.org/2000/svg" class="xsx-svg xsx-cb xsx-front-only">
         <defs>
           <clipPath id="${uid}_shellc"><path d="${XSX_SHELL_PATH_D}"/></clipPath>
+          <clipPath id="${uid}_lbc"><rect x="1195" y="255" width="354.3" height="145"/></clipPath>
+          <clipPath id="${uid}_rbc"><rect x="1995.5" y="255" width="355" height="145"/></clipPath>
+          <clipPath id="${uid}_ctrclip"><rect x="1549.3" y="255" width="446.2" height="145"/></clipPath>
+
           <linearGradient id="${uid}_bodygrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#212530" stop-opacity="0.72"/>
             <stop offset="34%" stop-color="#14171f" stop-opacity="0.36"/>
@@ -7425,6 +7477,21 @@
             <stop offset="52%" stop-color="#c4d3eb" stop-opacity="0.24"/>
             <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
           </radialGradient>
+          <linearGradient id="${uid}_piano" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#181c25"/>
+            <stop offset="30%" stop-color="#080a0e"/>
+            <stop offset="100%" stop-color="#0c0e14"/>
+          </linearGradient>
+          <linearGradient id="${uid}_bmpgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#252a36"/>
+            <stop offset="45%" stop-color="#14171f"/>
+            <stop offset="100%" stop-color="#0c0e13"/>
+          </linearGradient>
+          <radialGradient id="${uid}_stickrim" cx="44%" cy="38%" r="68%">
+            <stop offset="0%" stop-color="#2b303e"/>
+            <stop offset="68%" stop-color="#1e222c"/>
+            <stop offset="100%" stop-color="#12151c"/>
+          </radialGradient>
           <radialGradient id="${uid}_stickdish" cx="58%" cy="62%" r="66%">
             <stop offset="0%" stop-color="#242935" stop-opacity="0.86"/>
             <stop offset="55%" stop-color="#151820" stop-opacity="0.92"/>
@@ -7435,24 +7502,15 @@
           </pattern>
         </defs>
 
-
-
-        <!-- Straight-On Elite Carbon Satin Cross Front Faceplate -->
+        <!-- Complete Straight-On Xbox Series X Body + Rounded Top Shoulder Crown (LB / Center / RB) -->
         ${body}
 
-        <!-- Clean Matte Satin Cross Hybrid D-Pad Depth -->
-        <g style="pointer-events:none">
-          <circle cx="557.3" cy="655.4" r="15" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
-          <ellipse cx="557.3" cy="655.4" rx="108" ry="96" fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="4.5"/>
-        </g>
+        <!-- 100% Straight, Perfectly Circular, Concentric Left & Right Thumbsticks -->
+        ${renderStraightStick(353.1, 418.4, lx, ly, l3On, "l3")}
+        ${renderStraightStick(974.8, 646.7, rx, ry, r3On, "r3")}
 
-        <!-- Interactive Hybrid D-Pad Directional Arm Highlights -->
-        <g>
-          <path d="M 526 626 L 526 564 Q 526 552 538 552 L 577 552 Q 589 552 589 564 L 589 626 Z" class="xsx-btn" onclick="toggleOvTestBtn('up')" fill="${upOn ? accent : "transparent"}" fill-opacity="${upOn ? "0.84" : "0"}"/>
-          <path d="M 589 626 L 652 626 Q 664 626 664 638 L 664 671 Q 664 683 652 683 L 589 683 Z" class="xsx-btn" onclick="toggleOvTestBtn('right')" fill="${rtDOn ? accent : "transparent"}" fill-opacity="${rtDOn ? "0.84" : "0"}"/>
-          <path d="M 526 683 L 589 683 L 589 745 Q 589 757 577 757 L 538 757 Q 526 757 526 745 Z" class="xsx-btn" onclick="toggleOvTestBtn('down')" fill="${dnOn ? accent : "transparent"}" fill-opacity="${dnOn ? "0.84" : "0"}"/>
-          <path d="M 526 626 L 463 626 Q 451 626 451 638 L 451 671 Q 451 683 463 683 L 526 683 Z" class="xsx-btn" onclick="toggleOvTestBtn('left')" fill="${ltDOn ? accent : "transparent"}" fill-opacity="${ltDOn ? "0.84" : "0"}"/>
-        </g>
+        <!-- 100% Straight, Perfectly Circular, Symmetric Satin Cross Hybrid D-Pad -->
+        ${straightDpadMarkup}
 
         <!-- Clean Matte Button Wells & Collars (Zero Glass Texture) -->
         <g style="pointer-events:none">
