@@ -300,20 +300,25 @@ public struct ControllersSideDrawerView: View {
         .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
     }
 
-    // MARK: - Minimal Connected Controllers List + Configure Button
+    // MARK: - Locked Connected Controllers List (`02 · Hairline Rows` + `Quiet Link`)
 
     private var connectedControllersListBody: some View {
-        let listContent = VStack(spacing: 10) {
-            ForEach(devices) { device in
+        let listContent = VStack(spacing: 0) {
+            ForEach(Array(devices.enumerated()), id: \.element.id) { index, device in
+                if index > 0 {
+                    Rectangle()
+                        .fill(ControllersDrawerSpec.hairlineColor(isDark: isDark))
+                        .frame(height: 1)
+                }
                 connectedControllerRow(device)
             }
         }
         .padding(.horizontal, ControllersDrawerSpec.headerHorizontalPadding)
-        .padding(.top, 18)
+        .padding(.top, 8)
         .padding(.bottom, 16)
 
         return VStack(spacing: 0) {
-            if isSnapshot || devices.count <= 5 {
+            if isSnapshot || devices.count <= 6 {
                 listContent
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
@@ -323,8 +328,8 @@ public struct ControllersSideDrawerView: View {
 
             Spacer(minLength: 8)
 
-            // Quiet footer shortcut to pair additional controllers via Bluetooth
-            compactNavyBridgeBluetoothCTA
+            // Locked Quiet Link footer when controllers are already connected
+            quietBluetoothLinkCTA
                 .padding(.bottom, ControllersDrawerSpec.headerTopPadding + 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -334,13 +339,10 @@ public struct ControllersSideDrawerView: View {
         let isLowBattery = (device.batteryPercent ?? 100) < 20
         let battColor = isLowBattery ? Color(hex: 0xF26D78) : ink
 
-        return HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(ControllersDrawerSpec.surfaceFill(isDark: isDark))
-                    .frame(width: 42, height: 42)
-                HardwareControllerIconView(kind: device.kind, baseWidth: 24, color: ink)
-            }
+        return HStack(spacing: 14) {
+            // Bare floating MIT hardware silhouette (zero nested circle/box)
+            HardwareControllerIconView(kind: device.kind, baseWidth: 30, color: ink)
+                .frame(width: 36, height: 36)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -352,7 +354,7 @@ public struct ControllersSideDrawerView: View {
 
                     ConnectionSymbolView(
                         connection: device.connection,
-                        scale: 0.85,
+                        scale: 0.84,
                         strokeOpacity: 0.72,
                         color: ink
                     )
@@ -382,28 +384,53 @@ public struct ControllersSideDrawerView: View {
 
             Spacer(minLength: 8)
 
+            // Locked 34pt hairline-ring circular tuning sliders symbol button (zero text)
             Button {
                 onConfigureDevice?(device)
             } label: {
-                Text("Configure")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundStyle(ink)
-                    .padding(.horizontal, 13)
-                    .frame(height: 30)
-                    .background(
-                        Capsule()
-                            .fill(ControllersDrawerSpec.pillSurfaceFill(isDark: isDark))
+                DrawerTuneSlidersGlyph()
+                    .stroke(
+                        ink.opacity(0.82),
+                        style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
                     )
+                    .frame(width: 15, height: 15)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        Circle()
+                            .strokeBorder(
+                                ControllersDrawerSpec.hairlineColor(isDark: isDark),
+                                lineWidth: 1
+                            )
+                    )
+                    .contentShape(Circle())
             }
-            .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.95))
-            .accessibilityLabel("Configure \(device.name)")
+            .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.94))
+            .accessibilityLabel("Tune \(device.name)")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(ControllersDrawerSpec.softSurfaceFill(isDark: isDark))
-        )
+        .padding(.horizontal, 4)
+        .padding(.vertical, 14)
+    }
+
+    private var quietBluetoothLinkCTA: some View {
+        Button(action: onOpenBluetoothSettings) {
+            HStack(spacing: 6) {
+                ConnectionSymbolView(
+                    connection: .bluetooth,
+                    scale: 0.84,
+                    strokeOpacity: 0.64,
+                    color: mutedInk
+                )
+                Text(ControllersDrawerSpec.bluetoothButtonLabel)
+                    .font(.system(size: ControllersDrawerSpec.ctaFontSize, weight: .medium))
+                    .tracking(-0.1)
+                    .foregroundStyle(mutedInk)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: ControllersDrawerSpec.ctaHeight)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(FlatTactileButtonStyle(pressedScale: 0.965))
+        .accessibilityLabel(ControllersDrawerSpec.bluetoothButtonLabel)
     }
 
     // MARK: - Locked Nothing-Connected Empty State (`Native Dual Stream`)
@@ -618,6 +645,30 @@ private struct DrawerBareCloseGlyph: Shape {
         path.addLine(to: CGPoint(x: 18.5 * sx, y: 18.5 * sy))
         path.move(to: CGPoint(x: 18.5 * sx, y: 5.5 * sy))
         path.addLine(to: CGPoint(x: 5.5 * sx, y: 18.5 * sy))
+        return path
+    }
+}
+
+// MARK: - Locked Tuning Sliders Glyph (Matches Home Hero Tune Icon, 24x24 ViewBox)
+
+private struct DrawerTuneSlidersGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24.0
+        let sy = rect.height / 24.0
+        let r = 2.1 * min(sx, sy)
+        var path = Path()
+        // Top track left & right of knob at (16, 7.5)
+        path.move(to: CGPoint(x: 4.0 * sx, y: 7.5 * sy))
+        path.addLine(to: CGPoint(x: 13.9 * sx, y: 7.5 * sy))
+        path.move(to: CGPoint(x: 18.1 * sx, y: 7.5 * sy))
+        path.addLine(to: CGPoint(x: 20.0 * sx, y: 7.5 * sy))
+        path.addEllipse(in: CGRect(x: 16.0 * sx - r, y: 7.5 * sy - r, width: r * 2, height: r * 2))
+        // Bottom track left & right of knob at (10, 16.5)
+        path.move(to: CGPoint(x: 4.0 * sx, y: 16.5 * sy))
+        path.addLine(to: CGPoint(x: 7.9 * sx, y: 16.5 * sy))
+        path.move(to: CGPoint(x: 12.1 * sx, y: 16.5 * sy))
+        path.addLine(to: CGPoint(x: 20.0 * sx, y: 16.5 * sy))
+        path.addEllipse(in: CGRect(x: 10.0 * sx - r, y: 16.5 * sy - r, width: r * 2, height: r * 2))
         return path
     }
 }
