@@ -1177,17 +1177,27 @@
       transition: opacity 280ms var(--spring-expand), transform 380ms var(--spring-glide), visibility 0s linear 0s;
     }
 
+    .theme-dark {
+      --drawer-bg-cut: #13151b;
+      --drawer-stage-cut: #1d1f26;
+      --drawer-soft-bg: rgba(255, 255, 255, 0.048);
+      --drawer-pill-bg: rgba(255, 255, 255, 0.09);
+      --drawer-hairline: rgba(255, 255, 255, 0.085);
+    }
+    .theme-light {
+      --drawer-bg-cut: #ffffff;
+      --drawer-stage-cut: #f3f4f7;
+      --drawer-soft-bg: rgba(16, 18, 23, 0.042);
+      --drawer-pill-bg: rgba(16, 18, 23, 0.075);
+      --drawer-hairline: rgba(16, 18, 23, 0.085);
+    }
+
     .theme-dark .ctrl-drawer,
     .theme-dark .ctrl-sheet,
     .theme-dark .drawer-studio-frame {
       background: #13151b;
       border: 1px solid rgba(255, 255, 255, 0.10);
       color: #f4f5f7;
-      --drawer-bg-cut: #13151b;
-      --drawer-stage-cut: #1d1f26;
-      --drawer-soft-bg: rgba(255, 255, 255, 0.045);
-      --drawer-pill-bg: rgba(255, 255, 255, 0.08);
-      --drawer-hairline: rgba(255, 255, 255, 0.08);
     }
     .theme-light .ctrl-drawer,
     .theme-light .ctrl-sheet,
@@ -1195,11 +1205,6 @@
       background: #ffffff;
       border: 1px solid rgba(16, 18, 23, 0.09);
       color: #101217;
-      --drawer-bg-cut: #ffffff;
-      --drawer-stage-cut: #f3f4f7;
-      --drawer-soft-bg: rgba(16, 18, 23, 0.042);
-      --drawer-pill-bg: rgba(16, 18, 23, 0.075);
-      --drawer-hairline: rgba(16, 18, 23, 0.08);
     }
     .drawer-studio-frame {
       width: min(372px, 100%);
@@ -5675,7 +5680,7 @@
         if (stage) stage.innerHTML = renderConnectedDrawerHTML(activeConnDrawerVar, false);
         if (liveDrawer) liveDrawer.innerHTML = renderConnectedDrawerHTML(activeConnDrawerVar, true);
         if (closeup) {
-          closeup.innerHTML = `<div class="scale-[1.05] origin-left">${renderConnectedControllerRowHTML(DRAWER_DEVICES[0], activeConnDrawerVar, 0, false)}</div>`;
+          closeup.innerHTML = `<div class="scale-[1.04] origin-center px-1">${renderConnectedControllerRowHTML(DRAWER_DEVICES[0], activeConnDrawerVar, 0, false)}</div>`;
         }
 
         const idxEl = document.getElementById("drawerIndexLabel");
