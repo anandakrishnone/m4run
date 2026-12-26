@@ -6959,12 +6959,9 @@
     ];
 
     const OV_TESTER_VARS = [
-      { id: "ds5-midnight", idx: "01", name: "Midnight Black", short: "Midnight Black", desc: "Matte obsidian DualSense matching your locked Xbox Elite Carbon tone, with PlayStation blue Touchpad Lightbar, silver legends, and smooth concentric sticks." },
-      { id: "ds5-classic-white", idx: "02", name: "Classic Two-Tone", short: "Classic White", desc: "Iconic Sony PS5 Launch White upper shell contrasted with deep matte obsidian lower chin, black thumbsticks, and crisp PlayStation blue Lightbar." },
-      { id: "ds5-classic-color", idx: "03", name: "Classic Symbols", short: "Classic Color", desc: "Midnight Black DualSense paired with classic PlayStation colored Triangle (green), Circle (red), Cross (blue), and Square (pink) face symbols." },
-      { id: "ds5-edge", idx: "04", name: "DualSense Edge", short: "DualSense Edge", desc: "Pro-tier obsidian faceplate, deep piano-black chin and micro-textured Touchpad, machined silver stick collars, and crisp pure-white face legends." },
-      { id: "ds5-sterling", idx: "05", name: "Sterling Silver", short: "Sterling Silver", desc: "Official PlayStation Sterling Silver satin-metallic upper shell paired with deep matte obsidian lower trim and luminous blue Lightbar." },
-      { id: "ds5-cobalt", idx: "06", name: "Cobalt Blue", short: "Cobalt Blue", desc: "Official Sony Cobalt Blue DualSense bridging SteaMetal's locked Steam Navy (#162A45) dialect with obsidian lower grip wrap and bright sky-blue Lightbar." }
+      { id: "ds5-midnight", idx: "01", name: "Midnight Black", short: "Midnight Black", desc: "Matte obsidian DualSense matching your locked Xbox Elite Carbon tone, with PlayStation blue Touchpad Lightbar, crisp silver symbols, and concentric sticks." },
+      { id: "ds5-classic-white", idx: "02", name: "Classic Two-Tone", short: "Classic White", desc: "Iconic Sony PS5 Launch White upper shell contrasted with deep matte obsidian lower chin, dark symbols, black thumbsticks, and blue Lightbar." },
+      { id: "ds5-classic-color", idx: "03", name: "Classic Symbols", short: "Classic Color", desc: "Matte Midnight Black DualSense paired with classic PlayStation colored Triangle (green), Circle (red), Cross (blue), and Square (pink) symbols." }
     ];
 
     const OV_PLAY_VARS = [
@@ -7875,9 +7872,10 @@
       </svg>`;
     }
 
-    function renderDualSenseFrontAngleSVG(widthPx = 476, styleIdx = 0, uid = "ds5_front") {
-      // Complete Straight-On PlayStation 5 DualSense Front Elevation (viewBox cropped to y=27..304, hiding tilted L2/R2 & USB-C!)
-      const vbW = 544.71, vbY = 27, vbH = 277;
+    function renderDualSenseFrontAngleSVG(widthPx = 446, styleIdx = 0, uid = "ds5_front") {
+      // Un-foreshortened true straight-on PS5 DualSense Front Elevation (sy = 1.20 restores real 1.63:1 DualSense handles, round △○×□, square D-Pad & tall Touchpad!)
+      const sy = 1.20;
+      const vbW = 544.71, vbY = 34, vbH = 334;
       const hPx = Math.round(widthPx * (vbH / vbW));
       const accent = "#1c72e2";
       const isWhite  = styleIdx === 1;
@@ -7917,17 +7915,17 @@
         body = body.replace("__ON_" + k + "__", ovTestPressed.has(k) ? "is-on" : "");
       }
 
-      // 100% Straight, Concentric, Perfectly Circular Smooth Matte-Rubber Symmetrical DualSense Thumbsticks!
-      const ringCol = isEdge ? "rgba(218,228,246,0.52)" : "rgba(216,226,242,0.26)";
+      // 100% Straight, Concentric, Perfectly Circular Smooth Matte-Rubber Symmetrical DualSense Thumbsticks (outside sy scale so circles stay 100% round!)
+      const ringCol = "rgba(216,226,242,0.26)";
       const renderDSStick = (cx, cy, dx, dy, isPressed, key) => `
         <g>
-          <circle cx="${cx}" cy="${cy}" r="39" fill="none" stroke="rgba(216,226,242,0.12)" stroke-width="1.0"/>
-          <circle cx="${cx}" cy="${cy}" r="35.5" fill="#06070a" stroke="${ringCol}" stroke-width="${isEdge ? "1.6" : "1.15"}"/>
-          <circle cx="${cx}" cy="${cy}" r="33" fill="none" stroke="rgba(0,0,0,0.72)" stroke-width="2.0"/>
+          <circle cx="${cx}" cy="${cy}" r="42" fill="none" stroke="rgba(216,226,242,0.13)" stroke-width="1.0"/>
+          <circle cx="${cx}" cy="${cy}" r="38" fill="#06070a" stroke="${ringCol}" stroke-width="1.2"/>
+          <circle cx="${cx}" cy="${cy}" r="35.5" fill="none" stroke="rgba(0,0,0,0.72)" stroke-width="2.0"/>
           <g class="ds-btn" onclick="toggleOvTestBtn('${key}')" transform="translate(${dx},${dy})">
-            <circle cx="${cx}" cy="${cy}" r="28.5" fill="${isPressed ? accent : `url(#${uid}_srim)`}" stroke="${isPressed ? "rgba(155,208,255,0.85)" : "rgba(216,226,242,0.30)"}" stroke-width="1.15"/>
-            <circle cx="${cx}" cy="${cy}" r="22.5" fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="1.3"/>
-            <circle cx="${cx}" cy="${cy}" r="20.5" fill="${isPressed ? "#2f8eff" : `url(#${uid}_sdom)`}"/>
+            <circle cx="${cx}" cy="${cy}" r="30.5" fill="${isPressed ? accent : `url(#${uid}_srim)`}" stroke="${isPressed ? "rgba(155,208,255,0.85)" : "rgba(216,226,242,0.30)"}" stroke-width="1.2"/>
+            <circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="1.35"/>
+            <circle cx="${cx}" cy="${cy}" r="22" fill="${isPressed ? "#2f8eff" : `url(#${uid}_sdom)`}"/>
           </g>
         </g>`;
 
@@ -7964,12 +7962,12 @@
           </pattern>
         </defs>
 
-        <!-- Authentic MIT PlayStation 5 DualSense Front Faceplate + Complete L1 / R1 Shoulders -->
-        ${body}
+        <!-- Authentic MIT PlayStation 5 DualSense Front Faceplate un-foreshortened cleanly to real 1.63:1 proportions -->
+        <g transform="scale(1,${sy})">${body}</g>
 
-        <!-- 100% Dead-Straight Concentric Symmetrical Left & Right DualSense Thumbsticks -->
-        ${renderDSStick(183.5, 224.5, lx, ly, l3On, "l3")}
-        ${renderDSStick(361.8, 224.5, rx, ry, r3On, "r3")}
+        <!-- 100% Dead-Straight Concentric Symmetrical Left & Right DualSense Thumbsticks (y = 224.5 * 1.20 = 269.4) -->
+        ${renderDSStick(183.5, 269.4, lx, ly, l3On, "l3")}
+        ${renderDSStick(361.8, 269.4, rx, ry, r3On, "r3")}
       </svg>`;
     }
 
@@ -8343,11 +8341,15 @@
       });
 
       const list = getOvCurrentList();
-      const vIdx = ovVarIdx[ovActiveTab];
+      const vIdx = Math.min(ovVarIdx[ovActiveTab] || 0, list.length - 1);
+      ovVarIdx[ovActiveTab] = vIdx;
       const spec = list[vIdx];
       const stage = document.getElementById("ovMainStage");
       const strip = document.getElementById("ovVariantStrip");
       if (!stage || !strip) return;
+      strip.className = list.length <= 3
+        ? "grid grid-cols-3 max-w-lg mx-auto gap-3"
+        : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3";
 
       // Render active studio stage
       if (ovActiveTab === 0) {
@@ -8598,7 +8600,7 @@
         const testPageHtml = `
           <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 pt-6 pb-2">
             <div class="lg:col-span-7 flex flex-col items-center justify-center">
-              ${ovTestDevIdx === 0 ? renderXboxHardwareSVG(476, 1, "xsx_locked") : renderDualSenseHardwareSVG(476, vIdx, "ds5_" + vIdx)}
+              ${ovTestDevIdx === 0 ? renderXboxHardwareSVG(476, 1, "xsx_locked") : renderDualSenseHardwareSVG(446, vIdx, "ds5_" + vIdx)}
             </div>
             <div class="lg:col-span-5 lg:border-l ${lineCls} lg:pl-8 flex flex-col justify-between gap-4">
               ${rightPanelHtml}
