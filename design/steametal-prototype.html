@@ -7221,6 +7221,20 @@
             <stop offset="32%" stop-color="#07080c"/>
             <stop offset="100%" stop-color="#0d0f15"/>
           </linearGradient>
+          <linearGradient id="${uid}_bridgein" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0c0e14"/>
+            <stop offset="50%" stop-color="#07090d"/>
+            <stop offset="100%" stop-color="#10131b"/>
+          </linearGradient>
+          <linearGradient id="${uid}_usbcrim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8c98ad" stop-opacity="0.62"/>
+            <stop offset="50%" stop-color="#3a4252" stop-opacity="0.48"/>
+            <stop offset="100%" stop-color="#b4c2d8" stop-opacity="0.58"/>
+          </linearGradient>
+          <radialGradient id="${uid}_syncbtn" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#222734"/>
+            <stop offset="100%" stop-color="#0d1016"/>
+          </radialGradient>
           <linearGradient id="${uid}_stickcap" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#151820"/>
             <stop offset="45%" stop-color="#252935"/>
@@ -7273,20 +7287,33 @@
             <line x1="158" y1="286" x2="1376" y2="286" stroke="rgba(255,255,255,0.12)" stroke-width="2.4"/>
           </g>
 
-          <!-- 3. Glossy Piano-Black Center USB-C + Wireless Sync Bridge (exact X = 543..991) -->
-          <g>
-            <path d="M 543 206 C 543 192 553 184 570 184 L 964 184 C 981 184 991 192 991 206 L 991 250 C 991 260 982 266 968 266 L 566 266 C 552 266 543 260 543 250 Z" fill="url(#${uid}_piano)" stroke="rgba(216,226,242,0.22)" stroke-width="2.8"/>
-            <line x1="566" y1="194" x2="968" y2="194" stroke="rgba(255,255,255,0.16)" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Centered Metallic USB-C Port (cx=767.4, cy=226) -->
-            <rect x="731" y="211" width="72" height="30" rx="15" fill="#040507" stroke="rgba(216,226,242,0.44)" stroke-width="2.8"/>
-            <rect x="741" y="222.5" width="52" height="7" rx="3.5" fill="#2c3342" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
-            <!-- Wireless Pair / Sync Button + ))) Waves (cx=636, cy=226) -->
-            <circle cx="636" cy="226" r="15.5" fill="#13161f" stroke="rgba(216,226,242,0.34)" stroke-width="2.4"/>
-            <circle cx="636" cy="226" r="10.5" fill="#0b0d12"/>
-            <g stroke="rgba(216,226,242,0.42)" stroke-width="2.6" stroke-linecap="round" fill="none">
-              <path d="M 664 218 A 11 11 0 0 1 664 234"/>
-              <path d="M 673 213 A 18 18 0 0 1 673 239"/>
-              <path d="M 682 208 A 25 25 0 0 1 682 244"/>
+          <!-- 3. Sculpted Glossy Piano-Black Center Bridge with Precision USB-C Receptacle & Flush Sync Button (exact X = 543..991) -->
+          <g style="pointer-events:none">
+            <!-- Outer Recessed Bridge Housing -->
+            <path d="M 543 206 C 543 192 553 184 570 184 L 964 184 C 981 184 991 192 991 206 L 991 250 C 991 260 982 266 968 266 L 566 266 C 552 266 543 260 543 250 Z" fill="url(#${uid}_piano)" stroke="rgba(216,226,242,0.20)" stroke-width="2.4"/>
+            <!-- Subtle Molded Inner Gloss Panel Inset -->
+            <rect x="556" y="193" width="422" height="64" rx="14" fill="url(#${uid}_bridgein)" stroke="rgba(255,255,255,0.06)" stroke-width="1.6"/>
+            <!-- Precision-Machined USB Type-C Female Port (dead center cx=767.4, cy=225) -->
+            <g>
+              <!-- Molded Outer Chamfer Groove -->
+              <rect x="733.4" y="212" width="68" height="26" rx="13" fill="#030406" stroke="rgba(255,255,255,0.10)" stroke-width="1.6"/>
+              <!-- Brushed Steel Inner Shielding Sleeve -->
+              <rect x="737.4" y="215.5" width="60" height="19" rx="9.5" fill="#020305" stroke="url(#${uid}_usbcrim)" stroke-width="2.2"/>
+              <!-- Recessed Center PCB Contact Tongue + Fine Metallic Pin Glint -->
+              <rect x="747.4" y="222.8" width="40" height="4.4" rx="2.2" fill="#232834" stroke="rgba(220,232,250,0.34)" stroke-width="1.0"/>
+              <line x1="752.4" y1="224.2" x2="782.4" y2="224.2" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" stroke-dasharray="2.4 2.4"/>
+            </g>
+            <!-- Compact Flush Tactile Wireless Pair / Sync Button + Delicate Laser-Etched ))) Icon -->
+            <g>
+              <circle cx="678" cy="225" r="12.2" fill="#030406" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
+              <circle cx="678" cy="225" r="9.6" fill="url(#${uid}_syncbtn)" stroke="rgba(216,226,242,0.26)" stroke-width="1.5"/>
+              <path d="M 671.5 220 A 8.2 8.2 0 0 1 684.5 220" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3" stroke-linecap="round"/>
+              <!-- Delicate Laser-Etched Wireless Pair Arcs ))) -->
+              <g stroke="rgba(216,226,242,0.34)" stroke-width="1.75" stroke-linecap="round" fill="none">
+                <path d="M 697.5 220.8 A 6.5 6.5 0 0 1 697.5 229.2"/>
+                <path d="M 703.2 217.6 A 11 11 0 0 1 703.2 232.4"/>
+                <path d="M 709.0 214.5 A 15.5 15.5 0 0 1 709.0 235.5"/>
+              </g>
             </g>
           </g>
 
@@ -7374,15 +7401,8 @@
         <path d="M 91 466 C 168 522 221 613 247 730 C 258 784 251 846 225 908" stroke="rgba(255,255,255,0.16)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
         <path d="M 1447 468 C 1370 524 1317 615 1291 732 C 1280 786 1287 848 1313 910" stroke="rgba(0,0,0,0.62)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
         <path d="M 1444 466 C 1367 522 1314 613 1288 730 C 1277 784 1284 846 1310 908" stroke="rgba(255,255,255,0.16)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <!-- Recessed Lower 3.5mm Audio Jack & Expansion Port Bay -->
-        <g opacity="0.88">
-          <rect x="688" y="796" width="158" height="26" rx="10" fill="rgba(0,0,0,0.44)" stroke="rgba(255,255,255,0.12)" stroke-width="1.8"/>
-          <circle cx="708" cy="809" r="7.5" fill="#050608" stroke="rgba(255,255,255,0.32)" stroke-width="1.8"/>
-          <circle cx="708" cy="809" r="3.4" fill="#000000"/>
-          <rect x="729" y="803" width="76" height="12" rx="4" fill="#06070a" stroke="rgba(255,255,255,0.22)" stroke-width="1.6"/>
-          <line x1="744" y1="809" x2="790" y2="809" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" stroke-dasharray="5 5"/>
-          <circle cx="822" cy="809" r="4.8" fill="#050608" stroke="rgba(255,255,255,0.22)" stroke-width="1.4"/>
-        </g>
+        <!-- Clean Seamless Matte Carbon Black Lower Chin (bottom 3.5mm/expansion ports sit hidden on the underside in true straight-on front view) -->
+        <path d="M 555 816 L 980 816" stroke="rgba(255,255,255,0.06)" stroke-width="2.0" stroke-linecap="round"/>
       </g></g>`;
 
       let body = XSX_CAD_INNER
