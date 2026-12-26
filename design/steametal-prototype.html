@@ -6806,7 +6806,7 @@
     let ovTestRumbleMsg = "Ready";
     let ovTestRumbleActive = null; // "left" | "right" | "lt_imp" | "rt_imp" | null
     let ovTestLiveHardware = false;
-    let ovTestShowCirc = false;
+    let ovTestShowCirc = true;
     let ovTestWave = [0.04,0.12,0.06,0.24,0.42,0.28,0.54,0.68,0.46,0.62,0.78,0.64,0.84,0.74,0.86,0.82]; // OFF by default so stick radars render as 100% perfect circles until Circularity Test / Sweep is enabled
     let ovTestSelectedInput = {
       id: "rt",
@@ -6817,14 +6817,8 @@
       state: "Pulling",
       detail: "Analog Hall-Effect Pull"
     };
-    let ovTestCircL = Array.from({ length: 36 }, (_, i) => {
-      const th = (i / 36) * Math.PI * 2;
-      return +(1.0 + 0.056 * Math.abs(Math.sin(2 * th)) - 0.010).toFixed(3);
-    });
-    let ovTestCircR = Array.from({ length: 36 }, (_, i) => {
-      const th = (i / 36) * Math.PI * 2;
-      return +(1.0 + 0.042 * Math.abs(Math.cos(2 * th)) - 0.008).toFixed(3);
-    });
+    let ovTestCircL = Array(36).fill(0);
+    let ovTestCircR = Array(36).fill(0);
     let ovTestCirc = ovTestCircL;
     let ovSweepRaf = null;
     let ovGamepadRaf = null;
@@ -6856,12 +6850,12 @@
     ];
 
     const OV_TESTER_VARS = [
-      { id: "silk-spline", idx: "01", name: "Silk Spline", short: "Silk Spline", desc: "Smooth Catmull-Rom cubic Bezier pressure wave with a soft vertical blue fade, leading live point, and frameless circular thumbstick scopes below." },
-      { id: "harmonic-ribbon", idx: "02", name: "Harmonic Ribbon", short: "Harmonic", desc: "Dual layered silky cubic Bezier waves (live pressure wave + subtle translucent phase-shifted echo wave) for lush fluid hardware feedback." },
-      { id: "navy-wave", idx: "03", name: "Steam Navy Wave", short: "Navy Wave", desc: "Silky cubic Bezier pressure wave set inside your locked opaque Steam Navy (#162A45) display card with luminous sky-blue gradient fade." },
-      { id: "twin-waves", idx: "04", name: "Twin Trigger Waves", short: "Twin Waves", desc: "Overlaid dual silky waves showing LT (cool silver-ice wave) and RT (electric blue wave) simultaneously on one unified oscilloscope canvas." },
-      { id: "hairline-wave", idx: "05", name: "Pure Hairline Wave", short: "Hairline Wave", desc: "Zero border box, zero filled pills: oversized thin tabular numeral floating above an open, frameless silky cubic Bezier wave." },
-      { id: "fluid-pulse", idx: "06", name: "Fluid Ribbon", short: "Fluid Ribbon", desc: "Soft symmetric acoustic-style ribbon wave that swells organically around a center baseline proportionally to live analog pressure and button presses." }
+      { id: "stick-accuracy", idx: "01", name: "Stick Accuracy", short: "Stick Accuracy", desc: "Always-on outer-rim tracking framed as positive everyday Accuracy (97.3%) instead of negative error jargon, clean perfect circles at rest." },
+      { id: "full-circle-test", idx: "02", name: "Full-Circle Test", short: "Full-Circle", desc: "Self-explanatory everyday label telling gamers immediately what spinning the stick checks, with live outer-rim trace always active." },
+      { id: "rim-tracking", idx: "03", name: "Rim Tracking", short: "Rim Tracking", desc: "Direct physical hardware phrasing describing live outer-rim stick boundary tracking with deviation % appearing once spun." },
+      { id: "stick-range", idx: "04", name: "Stick Range", short: "Stick Range", desc: "Short native macOS System Settings phrasing: always-on boundary trace that stays completely invisible until you rotate a stick." },
+      { id: "drift-and-range", idx: "05", name: "Drift & Range", short: "Drift & Range", desc: "Everyday gamer vocabulary uniting center resting drift check (0.00, 0.00) and always-on outer circular range trace in one clear label." },
+      { id: "pure-scope", idx: "06", name: "Pure Scope", short: "Pure Scope", desc: "Maximum restraint: zero secondary feature label next to Thumbsticks. Always traces silently when spun and shows a quiet Clear link only after tracing." }
     ];
 
     const OV_PLAY_VARS = [
@@ -7101,7 +7095,7 @@
         }
       }
 
-      return `<svg onclick="nudgeOvStick(event,'${stickSide}',${size})" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" class="cursor-crosshair select-none">
+      return `<svg onclick="nudgeOvStick(event,'${stickSide}',${size})" onmousemove="if(event.buttons===1)nudgeOvStick(event,'${stickSide}',${size})" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" class="cursor-crosshair select-none">
         <!-- Subtle circular scope fill + 50% concentric guide -->
         <circle cx="${cx}" cy="${cy}" r="${rad}" fill="${onNavy ? "rgba(255,255,255,0.03)" : "rgba(128,140,165,0.04)"}"/>
         <circle cx="${cx}" cy="${cy}" r="${(rad * 0.5).toFixed(2)}" stroke="${ringCol}" stroke-opacity="${onNavy ? "0.10" : "0.08"}" stroke-width="1"/>
@@ -7729,7 +7723,7 @@
 
     function resetOvCircularity() {
       if (ovSweepRaf) { cancelAnimationFrame(ovSweepRaf); ovSweepRaf = null; }
-      ovTestShowCirc = false;
+      ovTestShowCirc = true;
       ovTestCircL = Array(36).fill(0);
       ovTestCircR = Array(36).fill(0);
       ovTestCirc = ovTestCircL;
@@ -7894,22 +7888,11 @@
     }
 
     function renderOvTesterMiniThumb(idx) {
-      const scopes = `<circle cx="13" cy="21" r="3.4" fill="none" stroke="rgba(216,226,242,0.34)" stroke-width="0.9"/><circle cx="13" cy="21" r="0.9" fill="#1c72e2"/><circle cx="25" cy="21" r="3.4" fill="none" stroke="rgba(216,226,242,0.34)" stroke-width="0.9"/><circle cx="25" cy="21" r="0.9" fill="#1c72e2"/>`;
-      let top = "";
-      if (idx === 0) { // Silk Spline
-        top = `<rect x="5" y="3.5" width="28" height="11" rx="2.8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/><path d="M 7 12 C 11 12 12 8.5 16 9.5 C 20 10.5 22 5.5 27 6.5 C 29 7 30 6.2 31 6" fill="none" stroke="#1c72e2" stroke-width="1.35" stroke-linecap="round"/><circle cx="31" cy="6" r="1.2" fill="#52a8ff"/>`;
-      } else if (idx === 1) { // Harmonic Ribbon
-        top = `<rect x="5" y="3.5" width="28" height="11" rx="2.8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/><path d="M 7 11.5 C 12 9 15 12 20 8.5 C 25 5 27 9 31 7.2" fill="none" stroke="rgba(82,168,255,0.42)" stroke-width="1.0" stroke-linecap="round"/><path d="M 7 12.2 C 11 12 13 7.5 18 9 C 23 10.5 24 5.2 31 6" fill="none" stroke="#1c72e2" stroke-width="1.35" stroke-linecap="round"/>`;
-      } else if (idx === 2) { // Steam Navy Wave
-        top = `<rect x="4.5" y="2.5" width="29" height="12" rx="3" fill="#162a45" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/><path d="M 7 11.5 C 11 11.5 13 8 17.5 9.2 C 22 10.4 24 5.5 31 6.2" fill="none" stroke="#52a8ff" stroke-width="1.4" stroke-linecap="round"/>`;
-      } else if (idx === 3) { // Twin Trigger Waves
-        top = `<rect x="5" y="3.5" width="28" height="11" rx="2.8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/><path d="M 7 12 C 12 11 15 10 20 10.6 C 25 11.2 27 9.6 31 10" fill="none" stroke="rgba(220,232,250,0.55)" stroke-width="1.0" stroke-linecap="round"/><path d="M 7 11.8 C 11 11 14 7.5 19 8.6 C 24 9.7 26 5.2 31 5.8" fill="none" stroke="#1c72e2" stroke-width="1.35" stroke-linecap="round"/>`;
-      } else if (idx === 4) { // Pure Hairline Wave
-        top = `<rect x="6" y="3" width="8" height="3.2" rx="0.8" fill="#ffffff"/><path d="M 6 12.5 C 11 12.5 14 8.5 19 10 C 24 11.5 26 6.2 32 7" fill="none" stroke="#1c72e2" stroke-width="1.35" stroke-linecap="round"/><line x1="6" y1="15" x2="32" y2="15" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>`;
-      } else { // Fluid Ribbon (symmetric)
-        top = `<rect x="5" y="3.5" width="28" height="11" rx="2.8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/><path d="M 7 9 C 12 9 14 5.5 19 5.5 C 24 5.5 26 9 31 9 C 26 9 24 12.5 19 12.5 C 14 12.5 12 9 7 9 Z" fill="rgba(28,114,226,0.32)" stroke="#1c72e2" stroke-width="1.15"/>`;
-      }
-      return `<div class="w-full h-12 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><svg width="42" height="28" viewBox="0 0 38 27" fill="none">${top}${scopes}</svg></div>`;
+      const wave = `<rect x="6" y="3.2" width="7.5" height="2.8" rx="0.8" fill="#ffffff"/><path d="M 6 10.8 C 11 10.8 14 7.6 19 8.8 C 24 10 26 5.6 32 6.4" fill="none" stroke="#2c84f6" stroke-width="1.2" stroke-linecap="round"/><line x1="6" y1="13.4" x2="32" y2="13.4" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>`;
+      const labels = ["98%", "360", "RIM", "RNG", "DRF", ""];
+      const lbl = labels[idx] ? `<text x="32" y="17.2" text-anchor="end" font-size="3.6" font-weight="600" fill="#74b8ff" style="font-family:Inter,sans-serif">${labels[idx]}</text>` : "";
+      const scopes = `<circle cx="13" cy="21.4" r="3.4" fill="rgba(28,114,226,0.14)" stroke="#2c84f6" stroke-width="0.9"/><circle cx="13" cy="21.4" r="0.85" fill="#74b8ff"/><circle cx="25" cy="21.4" r="3.4" fill="rgba(28,114,226,0.14)" stroke="#2c84f6" stroke-width="0.9"/><circle cx="25" cy="21.4" r="0.85" fill="#74b8ff"/>`;
+      return `<div class="w-full h-12 rounded-xl bg-[var(--drawer-soft-bg)] flex items-center justify-center"><svg width="42" height="28" viewBox="0 0 38 27" fill="none">${wave}${lbl}${scopes}</svg></div>`;
     }
 
     function renderOvSparklineSVG(frames, h = 92) {
@@ -8054,305 +8037,88 @@
             ${activeChips.length ? `<button onclick="resetOvCircularity()" class="text-[11px] font-medium ${mutedCls} hover:opacity-100 cursor-pointer shrink-0">Clear</button>` : ""}
           </div>`;
 
-        const thumbsticksBlock = (compact = false) => `
+        const hasTraceL = ovTestCircL.filter(v => v > 0.01).length >= 3;
+        const hasTraceR = ovTestCircR.filter(v => v > 0.01).length >= 3;
+        const hasAnyTrace = hasTraceL || hasTraceR;
+        const accL = hasTraceL ? Math.max(0, 100 - parseFloat(errL)).toFixed(1) : null;
+        const accR = hasTraceR ? Math.max(0, 100 - parseFloat(errR)).toFixed(1) : null;
+
+        // Per-iteration consumer rename + readout treatment for always-on Circularity
+        const circSpecs = [
+          { tag: "Stick Accuracy",   metric: (e, a) => a ? `${a}%` : "",         useAcc: true  }, // 01 Stick Accuracy
+          { tag: "Full-Circle Test", metric: (e, a) => a ? `${a}%` : "",         useAcc: true  }, // 02 Full-Circle Test
+          { tag: "Rim Tracking",     metric: (e, a) => a ? `${e}% dev` : "",     useAcc: false }, // 03 Rim Tracking
+          { tag: "Stick Range",      metric: (e, a) => a ? `${a}%` : "",         useAcc: true  }, // 04 Stick Range
+          { tag: "Drift & Range",    metric: (e, a) => a ? `${a}%` : "",         useAcc: true  }, // 05 Drift & Range
+          { tag: "",                 metric: (e, a) => a ? `${a}%` : "",         useAcc: true  }  // 06 Pure Scope (no label)
+        ];
+        const circSpec = circSpecs[vIdx] || circSpecs[0];
+        const metL = circSpec.metric(errL, accL);
+        const metR = circSpec.metric(errR, accR);
+
+        // Chosen Pure Hairline Wave (ZERO "Ready", ZERO "Press any control", ZERO "Waiting for input"!)
+        const activeSeries = isIdle
+          ? Array(16).fill(0.03)
+          : ovTestWave;
+        const wPure = buildSmoothWavePath(activeSeries, 280, 56, 8, 6, 0.5, isIdle ? 0 : 0.05);
+
+        const rightPanelHtml = `
+          <div class="space-y-3.5">
+            <div class="flex items-baseline justify-between gap-3 min-h-[38px]">
+              <p class="text-[36px] font-medium tracking-tight leading-none tabular-nums">${displayVal}</p>
+              <div class="text-right min-w-0">
+                ${isIdle ? "" : `<p class="text-[14px] font-semibold tracking-tight truncate">${sel.name}</p><p class="text-[11px] ${mutedCls} mt-0.5 tabular-nums truncate">${pct}% ${sel.state} · 4.0 ms</p>`}
+              </div>
+            </div>
+
+            <!-- Open Frameless Silky Hairline Wave -->
+            <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="pt-1 pb-0.5 ${isAnalogTrigger ? "cursor-ew-resize" : ""}">
+              <svg width="100%" height="56" viewBox="0 0 280 56" preserveAspectRatio="none" class="block overflow-visible">
+                <defs>
+                  <linearGradient id="wf_pure_g" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1c72e2" stop-opacity="${isIdle ? "0" : "0.24"}"/>
+                    <stop offset="100%" stop-color="#1c72e2" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="${wPure.area}" fill="url(#wf_pure_g)"/>
+                <path d="${wPure.line}" fill="none" stroke="${isIdle ? (isDark ? "rgba(255,255,255,0.16)" : "rgba(18,21,28,0.16)") : "#2c84f6"}" stroke-width="${isIdle ? "1.4" : "2.2"}" stroke-linecap="round"/>
+                ${isIdle ? "" : `<circle cx="${wPure.last[0]}" cy="${wPure.last[1]}" r="3.2" fill="#52a8ff"/>`}
+                <line x1="0" y1="54" x2="280" y2="54" stroke="currentColor" stroke-opacity="0.10" stroke-width="1"/>
+              </svg>
+            </div>
+
+            <!-- Quiet Active Inputs Row (blank & calm when idle, zero placeholder nag!) -->
+            <div class="flex items-center justify-between gap-3 text-[11px] min-h-[18px]">
+              <span class="${mutedCls} truncate">${activeChips.length ? `<span class="font-semibold text-current tabular-nums">${activeChips.slice(0, 5).join("  ")}</span>` : ""}</span>
+              ${activeChips.length ? `<button onclick="resetOvCircularity()" class="${mutedCls} hover:opacity-100 cursor-pointer shrink-0">Clear</button>` : `<span class="${mutedCls} tabular-nums shrink-0">250 Hz</span>`}
+            </div>
+          </div>
+
+          <!-- Always-On Circular Thumbsticks (100% Perfect Circles at Rest, Live Outer-Rim Trace When Spun!) -->
           <div class="pt-4 border-t ${lineCls} space-y-3">
             <div class="flex items-center justify-between gap-2 text-[12px]">
-              <span class="font-semibold tracking-tight">Thumbsticks</span>
-              <div class="flex items-center gap-3 text-[11px] font-medium">
-                <button onclick="toggleOvShowCirc()" class="cursor-pointer transition-colors ${ovTestShowCirc ? "text-[#1c72e2] font-semibold" : mutedCls}">Circularity ${ovTestShowCirc ? "On" : "Off"}</button>
-                <button onclick="simulateOvCircularitySweep()" class="cursor-pointer font-semibold text-[#1c72e2]">Sweep 360°</button>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-semibold tracking-tight">Thumbsticks</span>
+                ${circSpec.tag ? `<span class="text-[11px] ${mutedCls} truncate">${circSpec.tag}</span>` : ""}
+              </div>
+              <div class="flex items-center gap-2.5 text-[11px] font-medium shrink-0">
+                ${hasAnyTrace ? `<button onclick="resetOvCircularity()" class="${mutedCls} hover:opacity-100 cursor-pointer">Reset</button>` : ""}
+                <button onclick="simulateOvCircularitySweep()" class="cursor-pointer font-semibold text-[#1c72e2]">Test Spin</button>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-4 text-center">
               <div class="flex flex-col items-center gap-1.5">
-                ${renderOvRadarSVG(ovTestLeftStick, ovTestShowCirc, compact ? 104 : 112, "L", false)}
-                <p class="text-[11.5px] font-semibold leading-none">Left${ovTestShowCirc ? ` <span class="font-normal ${mutedCls} tabular-nums">${errL}%</span>` : ""}</p>
+                ${renderOvRadarSVG(ovTestLeftStick, true, 112, "L", false)}
+                <p class="text-[11.5px] font-semibold leading-none">Left${metL ? ` <span class="font-normal text-[#2c84f6] tabular-nums ml-1">${metL}</span>` : ""}</p>
                 <p class="text-[10.5px] ${mutedCls} tabular-nums leading-none">${ovTestLeftStick.x.toFixed(2)}, ${ovTestLeftStick.y.toFixed(2)}</p>
               </div>
               <div class="flex flex-col items-center gap-1.5">
-                ${renderOvRadarSVG(ovTestRightStick, ovTestShowCirc, compact ? 104 : 112, "R", false)}
-                <p class="text-[11.5px] font-semibold leading-none">Right${ovTestShowCirc ? ` <span class="font-normal ${mutedCls} tabular-nums">${errR}%</span>` : ""}</p>
+                ${renderOvRadarSVG(ovTestRightStick, true, 112, "R", false)}
+                <p class="text-[11.5px] font-semibold leading-none">Right${metR ? ` <span class="font-normal text-[#2c84f6] tabular-nums ml-1">${metR}</span>` : ""}</p>
                 <p class="text-[10.5px] ${mutedCls} tabular-nums leading-none">${ovTestRightStick.x.toFixed(2)}, ${ovTestRightStick.y.toFixed(2)}</p>
               </div>
             </div>
           </div>`;
-
-        // Build silky wavy pressure series (smoothly responsive to idle or live pulls!)
-        const activeSeries = isIdle
-          ? [0.05,0.07,0.05,0.06,0.08,0.05,0.06,0.07,0.05,0.06,0.05,0.07,0.06,0.05,0.06,0.05]
-          : ovTestWave;
-        const ltSeries = Array.from({ length: 16 }, (_, i) => {
-          const t = i / 15;
-          const ramp = Math.pow(t, 1.35) * ovTestLT;
-          const wave = ovTestLT > 0.02 ? Math.sin(t * Math.PI * 3.2 + 0.7) * 0.06 * ovTestLT : 0.02;
-          return Math.max(0.02, Math.min(0.96, ramp + wave));
-        });
-        const rtSeries = Array.from({ length: 16 }, (_, i) => {
-          const t = i / 15;
-          const ramp = Math.pow(t, 1.25) * ovTestRT;
-          const wave = ovTestRT > 0.02 ? Math.sin(t * Math.PI * 3.6 + 1.4) * 0.07 * ovTestRT : 0.02;
-          return Math.max(0.02, Math.min(0.96, ramp + wave));
-        });
-
-        let rightPanelHtml = "";
-        if (vIdx === 0) {
-          // 01 · Silk Spline: Smooth Catmull-Rom Bezier wave + vertical blue gradient fade + glowing leading tip
-          const w1 = buildSmoothWavePath(activeSeries, 280, 62, 9, 7, 0.4, isIdle ? 0.015 : 0.045);
-          rightPanelHtml = `
-            <div class="space-y-3.5">
-              <div class="flex items-end justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="text-[10.5px] uppercase tracking-[0.12em] font-semibold ${mutedCls}">${isIdle ? "Live Monitor" : sel.code}</p>
-                  <p class="text-[15.5px] font-semibold tracking-tight mt-0.5 truncate">${displayName}</p>
-                  <p class="text-[11px] ${mutedCls} truncate">${displaySub}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-[26px] font-semibold tracking-tight leading-none tabular-nums">${displayVal}</p>
-                  <p class="text-[10.5px] ${mutedCls} mt-1 tabular-nums">${isIdle ? "Waiting" : `${pct}% ${sel.state}`}</p>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="rounded-2xl border ${lineCls} px-3 py-2.5 ${isAnalogTrigger ? "cursor-ew-resize" : ""}" style="background:${isDark ? "rgba(255,255,255,0.018)" : "rgba(18,21,28,0.018)"}">
-                <svg width="100%" height="62" viewBox="0 0 280 62" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_silk_grad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1c72e2" stop-opacity="0.34"/>
-                      <stop offset="100%" stop-color="#1c72e2" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <line x1="0" y1="31" x2="280" y2="31" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="3 5"/>
-                  <path d="${w1.area}" fill="url(#wf_silk_grad)"/>
-                  <path d="${w1.line}" fill="none" stroke="#2c84f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="${w1.last[0]}" cy="${w1.last[1]}" r="3.4" fill="#52a8ff"/>
-                </svg>
-              </div>
-
-              ${heldRowHtml}
-            </div>
-            ${thumbsticksBlock(true)}`;
-        } else if (vIdx === 1) {
-          // 02 · Harmonic Ribbon: Dual layered silky phase-shifted waves (Apple/oscilloscope fluid aesthetic!)
-          const mainW = buildSmoothWavePath(activeSeries, 280, 64, 9, 7, 0.3, isIdle ? 0.02 : 0.06);
-          const echoW = buildSmoothWavePath(activeSeries.map(v => v * 0.76), 280, 64, 11, 7, 2.2, isIdle ? 0.025 : 0.08);
-          rightPanelHtml = `
-            <div class="space-y-3.5">
-              <div class="flex items-end justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="text-[10.5px] uppercase tracking-[0.12em] font-semibold ${mutedCls}">${isIdle ? "Live Monitor" : sel.code}</p>
-                  <p class="text-[15.5px] font-semibold tracking-tight mt-0.5 truncate">${displayName}</p>
-                  <p class="text-[11px] ${mutedCls} truncate">${displaySub}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-[26px] font-semibold tracking-tight leading-none tabular-nums">${displayVal}</p>
-                  <p class="text-[10.5px] ${mutedCls} mt-1 tabular-nums">${isIdle ? "Waiting" : `${pct}% ${sel.state}`}</p>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="rounded-2xl border ${lineCls} px-3 py-2.5 ${isAnalogTrigger ? "cursor-ew-resize" : ""}" style="background:${isDark ? "rgba(255,255,255,0.018)" : "rgba(18,21,28,0.018)"}">
-                <svg width="100%" height="64" viewBox="0 0 280 64" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_harm_a" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1c72e2" stop-opacity="0.30"/>
-                      <stop offset="100%" stop-color="#1c72e2" stop-opacity="0"/>
-                    </linearGradient>
-                    <linearGradient id="wf_harm_b" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#6eb4ff" stop-opacity="0.16"/>
-                      <stop offset="100%" stop-color="#6eb4ff" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="${echoW.area}" fill="url(#wf_harm_b)"/>
-                  <path d="${echoW.line}" fill="none" stroke="rgba(116,184,255,0.44)" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="${mainW.area}" fill="url(#wf_harm_a)"/>
-                  <path d="${mainW.line}" fill="none" stroke="#2c84f6" stroke-width="2.3" stroke-linecap="round"/>
-                  <circle cx="${mainW.last[0]}" cy="${mainW.last[1]}" r="3.4" fill="#74b8ff"/>
-                </svg>
-              </div>
-
-              ${heldRowHtml}
-            </div>
-            ${thumbsticksBlock(true)}`;
-        } else if (vIdx === 2) {
-          // 03 · Steam Navy Wave: Silky harmonic wave inside locked opaque #162A45 Steam Navy card!
-          const mainW = buildSmoothWavePath(activeSeries, 280, 56, 8, 6, 0.4, isIdle ? 0.02 : 0.055);
-          const echoW = buildSmoothWavePath(activeSeries.map(v => v * 0.72), 280, 56, 10, 6, 2.3, isIdle ? 0.02 : 0.075);
-          rightPanelHtml = `
-            <div class="rounded-[20px] bg-[#162a45] text-white p-4 space-y-3 border border-white/[0.10]">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full bg-white/[0.14] text-[10px] font-semibold tracking-wider uppercase tabular-nums">${isIdle ? "Ready" : sel.code}</span>
-                    <span class="text-[10.5px] text-white/55 tabular-nums">4.0 ms</span>
-                  </div>
-                  <p class="text-[15px] font-semibold tracking-tight mt-1 truncate">${displayName}</p>
-                  <p class="text-[11px] text-white/60 truncate">${displaySub}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-[26px] font-semibold tracking-tight leading-none tabular-nums">${displayVal}</p>
-                  <p class="text-[10.5px] text-white/60 mt-1 tabular-nums">${isIdle ? "0%" : `${pct}% ${sel.state}`}</p>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="pt-0.5 ${isAnalogTrigger ? "cursor-ew-resize" : ""}">
-                <svg width="100%" height="56" viewBox="0 0 280 56" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_navy_g" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#6eb4ff" stop-opacity="0.34"/>
-                      <stop offset="100%" stop-color="#6eb4ff" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="${echoW.line}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" stroke-linecap="round"/>
-                  <path d="${mainW.area}" fill="url(#wf_navy_g)"/>
-                  <path d="${mainW.line}" fill="none" stroke="#6eb4ff" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="${mainW.last[0]}" cy="${mainW.last[1]}" r="3.4" fill="#ffffff"/>
-                </svg>
-              </div>
-
-              <div class="pt-2.5 border-t border-white/[0.12] flex items-center justify-between gap-2 min-h-[22px]">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${activeChips.length
-                    ? activeChips.slice(0, 5).map(c => `<span class="px-2 py-0.5 rounded-full bg-white/[0.14] text-white text-[10px] font-semibold tabular-nums">${c}</span>`).join("")
-                    : `<span class="text-[11px] text-white/55">No active inputs</span>`}
-                </div>
-                ${activeChips.length ? `<button onclick="resetOvCircularity()" class="text-[10.5px] font-medium text-white/65 hover:text-white cursor-pointer shrink-0">Clear</button>` : ""}
-              </div>
-            </div>
-            ${thumbsticksBlock(true)}`;
-        } else if (vIdx === 3) {
-          // 04 · Twin Trigger Waves: Overlaid LT (cool silver-ice wave) & RT (electric blue wave) on one unified scope!
-          const wLT = buildSmoothWavePath(ltSeries, 280, 62, 9, 7, 0.5, 0.02);
-          const wRT = buildSmoothWavePath(rtSeries, 280, 62, 9, 7, 1.8, 0.02);
-          const ltStroke = isDark ? "rgba(218,228,244,0.62)" : "rgba(18,21,28,0.48)";
-          rightPanelHtml = `
-            <div class="space-y-3.5">
-              <div class="flex items-end justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="text-[14.5px] font-semibold tracking-tight truncate">${displayName}</p>
-                  <p class="text-[11px] ${mutedCls} truncate">${displaySub}</p>
-                </div>
-                <div class="flex items-center gap-3 text-[11px] tabular-nums shrink-0">
-                  <button onclick="scrubOvTriggerBar(event,'lt')" class="cursor-pointer"><span class="${mutedCls}">LT</span> <span class="font-semibold">${ovTestLT.toFixed(2)}</span></button>
-                  <button onclick="scrubOvTriggerBar(event,'rt')" class="cursor-pointer"><span class="text-[#2c84f6] font-semibold">RT</span> <span class="font-semibold">${ovTestRT.toFixed(2)}</span></button>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : `onclick="scrubOvTriggerBar(event,'rt')"`} class="rounded-2xl border ${lineCls} px-3 py-2.5 cursor-ew-resize" style="background:${isDark ? "rgba(255,255,255,0.018)" : "rgba(18,21,28,0.018)"}">
-                <svg width="100%" height="62" viewBox="0 0 280 62" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_rt_g" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1c72e2" stop-opacity="0.30"/>
-                      <stop offset="100%" stop-color="#1c72e2" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="${wLT.line}" fill="none" stroke="${ltStroke}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 3"/>
-                  <path d="${wRT.area}" fill="url(#wf_rt_g)"/>
-                  <path d="${wRT.line}" fill="none" stroke="#2c84f6" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="${wLT.last[0]}" cy="${wLT.last[1]}" r="2.8" fill="${ltStroke}"/>
-                  <circle cx="${wRT.last[0]}" cy="${wRT.last[1]}" r="3.4" fill="#52a8ff"/>
-                </svg>
-              </div>
-
-              ${heldRowHtml}
-            </div>
-            ${thumbsticksBlock(true)}`;
-        } else if (vIdx === 4) {
-          // 05 · Pure Hairline Wave: Frameless editorial silky wave with zero box border (matches locked Hairline Rows!)
-          const wPure = buildSmoothWavePath(activeSeries, 280, 56, 8, 6, 0.5, isIdle ? 0.015 : 0.05);
-          rightPanelHtml = `
-            <div class="space-y-3.5">
-              <div class="flex items-baseline justify-between gap-3">
-                <p class="text-[34px] font-medium tracking-tight leading-none tabular-nums">${displayVal}</p>
-                <div class="text-right min-w-0">
-                  <p class="text-[14px] font-semibold tracking-tight truncate">${displayName}</p>
-                  <p class="text-[11px] ${mutedCls} mt-0.5 truncate">${isIdle ? "Press any control" : `${pct}% ${sel.state} · 4.0 ms`}</p>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="pt-1 pb-0.5 ${isAnalogTrigger ? "cursor-ew-resize" : ""}">
-                <svg width="100%" height="56" viewBox="0 0 280 56" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_pure_g" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1c72e2" stop-opacity="0.22"/>
-                      <stop offset="100%" stop-color="#1c72e2" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="${wPure.area}" fill="url(#wf_pure_g)"/>
-                  <path d="${wPure.line}" fill="none" stroke="#2c84f6" stroke-width="2.1" stroke-linecap="round"/>
-                  <line x1="0" y1="54" x2="280" y2="54" stroke="currentColor" stroke-opacity="0.10" stroke-width="1"/>
-                </svg>
-              </div>
-
-              <div class="flex items-center justify-between gap-3 text-[11px]">
-                <span class="${mutedCls} truncate">${activeChips.length ? `Active: <span class="font-semibold text-current tabular-nums">${activeChips.slice(0, 5).join("  ")}</span>` : "Waiting for input"}</span>
-                ${activeChips.length ? `<button onclick="resetOvCircularity()" class="${mutedCls} hover:opacity-100 cursor-pointer shrink-0">Clear</button>` : `<span class="${mutedCls} tabular-nums shrink-0">250 Hz</span>`}
-              </div>
-            </div>
-            ${thumbsticksBlock(true)}`;
-        } else {
-          // 06 · Fluid Ribbon: Symmetric centered acoustic-style fluid wave swelling organically with pressure!
-          const nPts = activeSeries.length;
-          const midY = 32;
-          const topPts = [], botPts = [];
-          for (let i = 0; i < nPts; i++) {
-            const t = i / (nPts - 1);
-            const env = Math.pow(Math.sin(t * Math.PI), 0.75);
-            const v = activeSeries[i];
-            const amp = Math.max(2, (v * 23 + Math.sin(t * Math.PI * 3.5) * 3.5 * v) * env);
-            const x = +(t * 280).toFixed(1);
-            topPts.push([x, +(midY - amp).toFixed(1)]);
-            botPts.push([x, +(midY + amp).toFixed(1)]);
-          }
-          const smoothOpen = (pts) => {
-            let d = `M ${pts[0][0]},${pts[0][1]}`;
-            for (let i = 0; i < pts.length - 1; i++) {
-              const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-              d += ` C ${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]},${p2[1]}`;
-            }
-            return d;
-          };
-          const topD = smoothOpen(topPts);
-          const botRev = [...botPts].reverse();
-          const botD = smoothOpen(botPts);
-          let closedRibbon = topD;
-          for (let i = 0; i < botRev.length - 1; i++) {
-            const p0 = botRev[Math.max(0, i - 1)], p1 = botRev[i], p2 = botRev[i + 1], p3 = botRev[Math.min(botRev.length - 1, i + 2)];
-            closedRibbon += ` C ${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]},${p2[1]}`;
-          }
-          closedRibbon += " Z";
-
-          rightPanelHtml = `
-            <div class="space-y-3.5">
-              <div class="flex items-end justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="text-[10.5px] uppercase tracking-[0.12em] font-semibold ${mutedCls}">${isIdle ? "Acoustic Ribbon" : sel.code}</p>
-                  <p class="text-[15.5px] font-semibold tracking-tight mt-0.5 truncate">${displayName}</p>
-                  <p class="text-[11px] ${mutedCls} truncate">${displaySub}</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-[26px] font-semibold tracking-tight leading-none tabular-nums">${displayVal}</p>
-                  <p class="text-[10.5px] ${mutedCls} mt-1 tabular-nums">${isIdle ? "Waiting" : `${pct}% ${sel.state}`}</p>
-                </div>
-              </div>
-
-              <div ${isAnalogTrigger ? `onclick="scrubOvTriggerBar(event,'${sel.id}')"` : ""} class="rounded-2xl border ${lineCls} px-3 py-2 ${isAnalogTrigger ? "cursor-ew-resize" : ""}" style="background:${isDark ? "rgba(255,255,255,0.018)" : "rgba(18,21,28,0.018)"}">
-                <svg width="100%" height="64" viewBox="0 0 280 64" preserveAspectRatio="none" class="block overflow-visible">
-                  <defs>
-                    <linearGradient id="wf_rib_g" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#1c72e2" stop-opacity="0.06"/>
-                      <stop offset="50%" stop-color="#2c84f6" stop-opacity="0.34"/>
-                      <stop offset="100%" stop-color="#52a8ff" stop-opacity="0.14"/>
-                    </linearGradient>
-                  </defs>
-                  <line x1="0" y1="${midY}" x2="280" y2="${midY}" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                  <path d="${closedRibbon}" fill="url(#wf_rib_g)"/>
-                  <path d="${topD}" fill="none" stroke="#2c84f6" stroke-width="2.0" stroke-linecap="round"/>
-                  <path d="${botD}" fill="none" stroke="rgba(82,168,255,0.48)" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-
-              ${heldRowHtml}
-            </div>
-            ${thumbsticksBlock(true)}`;
-        }
 
         const motorBtn = (key, title, sub) => {
           const active = ovTestRumbleActive === key;
@@ -8441,7 +8207,7 @@
             </div>
             <div class="max-w-[960px] mx-auto flex flex-wrap items-center justify-between gap-3 px-1">
               <div class="min-w-0">
-                <p class="text-[12.5px] font-semibold tracking-tight">${spec.idx} · ${spec.name} <span class="font-normal muted ml-1.5 hidden sm:inline">Wavy Telemetry Studies · Locked Projection Xbox</span></p>
+                <p class="text-[12.5px] font-semibold tracking-tight">${spec.idx} · ${spec.name} <span class="font-normal muted ml-1.5 hidden sm:inline">Always-On Circularity Rename · Hairline Wave</span></p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
                 <div class="glass p-1 rounded-full flex items-center gap-0.5">
@@ -8449,8 +8215,7 @@
                   <button onclick="setOvTestSubTab('tune')" class="pill-toggle ${isTune ? "is-on" : "muted"} px-3 py-1 rounded-full cursor-pointer">Tune (Navy)</button>
                 </div>
                 <div class="glass p-1 rounded-full flex items-center gap-1">
-                  <button onclick="toggleOvShowCirc()" class="tactile px-3 py-1 rounded-full ${ovTestShowCirc ? "bg-[#1c72e2] text-white" : "muted hover:opacity-100"} cursor-pointer">Circularity</button>
-                  <button onclick="simulateOvCircularitySweep()" class="tactile px-3 py-1 rounded-full bg-[#1c72e2] text-white cursor-pointer">Sweep 360°</button>
+                  <button onclick="simulateOvCircularitySweep()" class="tactile px-3.5 py-1 rounded-full bg-[#1c72e2] text-white font-semibold cursor-pointer">Test Spin</button>
                   <button onclick="resetOvCircularity()" class="tactile px-3 py-1 rounded-full muted hover:opacity-100 cursor-pointer">Reset</button>
                 </div>
                 <button onclick="toggleTheme()" class="tactile glass px-3.5 py-1.5 rounded-full cursor-pointer">Dark / Light</button>
