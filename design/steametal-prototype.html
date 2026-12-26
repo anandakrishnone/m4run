@@ -2893,22 +2893,24 @@
     <div id="sceneOvernight" class="scene overflow-y-auto">
       <div class="relative z-10 min-h-full w-full max-w-6xl mx-auto flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-8 gap-5">
 
-        <!-- Top Identity Header + 5 Morning Studio Switcher -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-3">
-            <div id="ovTopGlyph" class="w-7 h-7 flex items-center justify-center"></div>
-            <div class="flex items-baseline gap-2.5">
+        <!-- Top Identity Header + Dedicated Centered 5-Area Switcher (Clears Top-Right Global Pill) -->
+        <div class="flex flex-col gap-4 pt-1">
+          <div class="flex items-center gap-3 pr-0 lg:pr-[480px]">
+            <div id="ovTopGlyph" class="w-7 h-7 flex items-center justify-center shrink-0"></div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
               <span class="text-sm font-semibold tracking-tight">SteaMetal</span>
               <span class="text-xs muted">Morning Selection Studio · 5 Areas · 6 Iterations Each</span>
             </div>
           </div>
 
-          <div class="glass p-1 rounded-full flex flex-wrap items-center gap-0.5 text-xs font-medium">
-            <button id="ovTab-0" onclick="selectOvernightTab(0)" class="pill-toggle is-on px-3 py-1.5 rounded-full cursor-pointer">Splash</button>
-            <button id="ovTab-1" onclick="selectOvernightTab(1)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Tester</button>
-            <button id="ovTab-2" onclick="selectOvernightTab(2)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Playability</button>
-            <button id="ovTab-3" onclick="selectOvernightTab(3)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Performance</button>
-            <button id="ovTab-4" onclick="selectOvernightTab(4)" class="pill-toggle muted px-3 py-1.5 rounded-full cursor-pointer">Gamepad Nav</button>
+          <div class="flex justify-center">
+            <div class="glass p-1 rounded-full inline-flex flex-wrap items-center gap-0.5 text-xs font-medium">
+              <button id="ovTab-0" onclick="selectOvernightTab(0)" class="pill-toggle is-on px-3.5 py-1.5 rounded-full cursor-pointer">Splash</button>
+              <button id="ovTab-1" onclick="selectOvernightTab(1)" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Tester</button>
+              <button id="ovTab-2" onclick="selectOvernightTab(2)" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Playability</button>
+              <button id="ovTab-3" onclick="selectOvernightTab(3)" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Performance</button>
+              <button id="ovTab-4" onclick="selectOvernightTab(4)" class="pill-toggle muted px-3.5 py-1.5 rounded-full cursor-pointer">Gamepad Nav</button>
+            </div>
           </div>
         </div>
 
